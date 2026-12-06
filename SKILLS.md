@@ -1,4 +1,4 @@
-# SKILLS.md — CyberGuard AI Skill Map
+# SKILLS.md — JunTech.AI Skill Map
 
 This file is the project-specific skill index. The detailed procedures live in the original repository's `.agents/skills/<skill-name>/SKILL.md` files. Read the relevant skill file before using a workflow. Do not assume a skill exists if its file is missing.
 

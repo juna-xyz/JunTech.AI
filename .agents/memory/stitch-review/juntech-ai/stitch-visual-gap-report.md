@@ -1,6 +1,6 @@
-# Laporan Audit Desain Stitch & Gap Visual — CyberGuard AI
+# Laporan Audit Desain Stitch & Gap Visual — JunTech.AI
 
-**Proyek:** CyberGuard AI (`cyberguard-ai`)  
+**Proyek:** JunTech.AI (`juntech-ai`)  
 **Kategori:** Edukasi & Riset (Edukasi Keamanan Siber Nasional)  
 **Tanggal Audit:** 2026-10-22  
 **Auditor:** Principal Full-Stack Engineer & System Architect  
@@ -21,10 +21,10 @@ Tiga layar MVP telah berhasil dirancang dan di-generate secara deterministik mel
 | `screen-03-quiz` | Kuis Keputusan Siber Interaktif | `/quiz` | `projects/16810620299229705722/screens/4f6b071d261144e6802a5e97c3e4090e` | **SUCCESS** |
 
 Semua berkas mentah HTML dan screenshot telah diunduh dan dipersistensikan ke repositori:
-- `.agents/memory/stitch/cyberguard-ai/project-metadata.json`
-- `.agents/memory/screens/cyberguard-ai/screen-01-dashboard/source.html` & `design.md`
-- `.agents/memory/screens/cyberguard-ai/screen-02-analyzer/source.html` & `design.md`
-- `.agents/memory/screens/cyberguard-ai/screen-03-quiz/source.html` & `design.md`
+- `.agents/memory/stitch/juntech-ai/project-metadata.json`
+- `.agents/memory/screens/juntech-ai/screen-01-dashboard/source.html` & `design.md`
+- `.agents/memory/screens/juntech-ai/screen-02-analyzer/source.html` & `design.md`
+- `.agents/memory/screens/juntech-ai/screen-03-quiz/source.html` & `design.md`
 
 ---
 
@@ -36,7 +36,7 @@ Semua berkas mentah HTML dan screenshot telah diunduh dan dipersistensikan ke re
   - Brand Accent: Restrained Teal `#176B68`, Tipografi: Plus Jakarta Sans + Inter.
   - Bebas klise hacker Hollywood (tidak ada background hitam pekat, matrix neon, atau gradasi ungu-pink).
 - **Temuan Gap Visual & Rekomendasi:**
-  - *Temuan:* Pada Stitch Screen 1, kolom kanan Hero Section memvisualisasikan kartu preview simulasi pesan WhatsApp mencurigakan (modus resi `.apk` dengan indikator serangan), sedangkan implementasi React saat ini menampilkan foto editorial Google Imagen (`hero-cyberguard.jpg`) dengan badge telemetri melayang.
+  - *Temuan:* Pada Stitch Screen 1, kolom kanan Hero Section memvisualisasikan kartu preview simulasi pesan WhatsApp mencurigakan (modus resi `.apk` dengan indikator serangan), sedangkan implementasi React saat ini menampilkan foto editorial Google Imagen (`hero-juntech.jpg`) dengan badge telemetri melayang.
   - *Rekomendasi:* Pertahankan foto Imagen autentik di Hero Section React sebagai visual anchor manusiawi (sesuai `AGENTS.md` Fase 7), dan letakkan kartu preview simulasi pesan pada modul *Quick Scanner Teaser* di bawahnya. Ini memberikan pengalaman visual terbaik tanpa duplikasi.
 
 ### B. Screen 2: Suspicious Message Analyzer (`/analyzer`)
