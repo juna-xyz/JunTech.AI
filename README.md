@@ -1,4 +1,16 @@
-# Antigravity Agentic UI/UX & Engineering Pipeline
+# JunTech.AI — Think Before You Click.
+
+> **Kenali Ancamannya. Pahami Risikonya. Lindungi Dirimu.**
+
+## Riwayat Proyek & Rebranding
+
+Proyek ini pada awalnya dibuat hanya untuk memenuhi tugas **OsJur (Ospek Jurusan)** dengan fokus edukasi keamanan siber dan analisis pesan mencurigakan bagi mahasiswa maupun pengguna umum.
+
+Seiring pengembangan lebih lanjut, proyek ini resmi di-rebranding menjadi **JunTech.AI** dengan peningkatan fungsionalitas dan antarmuka modern, serta akan terus dikembangkan dan diintegrasikan ke dalam ekosistem **JunSpace**.
+
+---
+
+## Antigravity Agentic UI/UX & Engineering Pipeline
 
 Repositori ini menggunakan arsitektur alur kerja agen terstruktur (*deterministic agentic workflow*) yang menghubungkan perumusan kebutuhan bisnis, pembuatan prototipe desain AI di **Google Stitch**, hingga konversi ke kode produksi **React + TypeScript** di **Antigravity IDE**.
 
@@ -176,5 +188,3 @@ Pipeline ini dirancang untuk mencegah tampilan umum template AI murah:
 - **Disiplin Font Tunggal:** Satu font family utama Sans-Serif (misal: *Plus Jakarta Sans* atau *Inter*) untuk konsistensi seluruh dashboard.
 - **Hierarki Bobot & Spasi:** Pembedaan hierarki visual dilakukan lewat bobot (`font-medium` vs `font-bold`), kontras teks semantik, dan whitespace ritmis, bukan menambah font acak.
 - **Aturan 60-30-10:** Mencegah tampilan UI yang terlalu ramai atau penuh gradasi neon yang menyakitkan mata.
-# CyberGuard.AI
-# CyberGuard.AI
