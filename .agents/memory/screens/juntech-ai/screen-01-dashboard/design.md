@@ -65,7 +65,7 @@
 ## 5. Visual Asset Manifest
 
 1. **Hero Photographic Asset:**
-   - **Path:** `public/assets/images/hero-cyberguard.jpg` (Google Imagen 3:2 daylight photo of Indonesian student critically analyzing digital communications on a laptop in a modern study space).
+   - **Path:** `public/assets/images/hero-juntech.jpg` (Google Imagen 3:2 daylight photo of Indonesian student critically analyzing digital communications on a laptop in a modern study space).
 2. **Bespoke Semantic SVGs:**
    - `public/assets/images/shield-trust.svg`: Verified shield emblem with teal gradient and inner padlock.
    - `public/assets/images/radar-gauge.svg`: Heuristic security meter dial with risk sector indicators.

@@ -1,11 +1,11 @@
-# Functional Requirements Specification (FR-Spec) — CyberGuard AI
+# Functional Requirements Specification (FR-Spec) — JunTech.AI
 
-**Project Name:** CyberGuard AI  
-**Project Slug:** `cyberguard-ai`  
+**Project Name:** JunTech.AI  
+**Project Slug:** `juntech-ai`  
 **Category:** Edukasi & Riset  
 **Tagline:** Think Before You Click.  
 **Language:** Bahasa Indonesia  
-**Source Rules & Context:** [AGENTS.md](file:///home/rejuna/Documents/CyberGuard.AI/AGENTS.md) & [DESIGN.md](file:///home/rejuna/Documents/CyberGuard.AI/DESIGN.md)  
+**Source Rules & Context:** [AGENTS.md](file:///home/rejuna/Documents/JunTech.AI/AGENTS.md) & [DESIGN.md](file:///home/rejuna/Documents/JunTech.AI/DESIGN.md)  
 **Total FRs:** 3  
 **Total Target UI Screens:** 3 (Strict 1:1 Deterministic Ratio Guaranteed)
 
@@ -13,7 +13,7 @@
 
 ## 1. Executive Summary & Scope Certification
 
-CyberGuard AI adalah platform edukasi keamanan digital interaktif yang dirancang untuk pelajar, mahasiswa, dan masyarakat umum di Indonesia. Tujuannya adalah membangun kebiasaan kritis digital (*digital skepticism*) dan melatih pengguna mengenali taktik rekayasa sosial (*social engineering*) serta pesan penipuan (*phishing/smishing*) sebelum mengambil tindakan berisiko.
+JunTech.AI adalah platform edukasi keamanan digital interaktif yang dirancang untuk pelajar, mahasiswa, dan masyarakat umum di Indonesia. Tujuannya adalah membangun kebiasaan kritis digital (*digital skepticism*) dan melatih pengguna mengenali taktik rekayasa sosial (*social engineering*) serta pesan penipuan (*phishing/smishing*) sebelum mengambil tindakan berisiko.
 
 ### Prinsip Utama Cakupan MVP:
 1. **Strict 1:1 Screen Mapping:** 3 Functional Requirements dipetakan secara deterministik ke tepat 3 layar antarmuka di Stitch MCP.
@@ -75,7 +75,7 @@ CyberGuard AI adalah platform edukasi keamanan digital interaktif yang dirancang
   - *Input:* Klik navigasi, interaksi *hover* pada kartu taktik.
   - *Output:* Tampilan statis terstruktur dengan micro-interactions, navigasi lintas halaman yang mulus.
 - **Struktur Antarmuka (UI Blueprint):**
-  - **Zone A (Navigation Header):** Logo CyberGuard AI, badge kategori "Edukasi & Riset", link cepat ke Beranda, Analisis, dan Kuis.
+  - **Zone A (Navigation Header):** Logo JunTech.AI, badge kategori "Edukasi & Riset", link cepat ke Beranda, Analisis, dan Kuis.
   - **Zone B (Hero & Education Pillars):**
     - *Asymmetric Split Hero (60/40):* Kolom kiri memuat *tagline*, judul utama, paragraf pengantar singkat, dan tombol CTA ganda. Kolom kanan memuat kartu ilustrasi *Digital Trust Shield* dengan aksen hairline border.
     - *3-Step Framework Container:* 3 kartu langkah terurut horizontal (1. Salin & Tempel $\rightarrow$ 2. Deteksi Indikator $\rightarrow$ 3. Langkah Mitigasi).
