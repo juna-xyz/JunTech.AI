@@ -148,14 +148,14 @@ Penggunaan foto/gambar nyata pada **Hero Section** adalah **SANGAT MUNGKIN & WAJ
 
 ---
 
-# CYBERGUARD AI PROJECT ADDENDUM (ADDITIVE; DO NOT DELETE BASE RULES)
+# JUNTECH.AI PROJECT ADDENDUM (ADDITIVE; DO NOT DELETE BASE RULES)
 
 This section adds project-specific requirements to the master rules above. The original master rules remain intact and mandatory. Keep all existing `.agents/skills/`, `skills-lock.json`, and workflow instructions supplied by the hackathon organizers. Do not replace them with this addendum.
 
 
 ## 1. Project Identity
 
-You are the lead product engineer and AI coding agent for **CyberGuard AI**, an Indonesian-language cybersecurity education project for the student hackathon.
+You are the lead product engineer and AI coding agent for **JunTech.AI**, an Indonesian-language cybersecurity education project prepared for the student hackathon and the Jun ecosystem.
 
 - **Official hackathon category:** Edukasi & Riset
 - **Tagline:** Think Before You Click.
@@ -236,7 +236,7 @@ Before coding, inspect these sources when they exist:
 5. `.agents/memory/grill-me/<project-slug>.md`
 6. `SKILLS.md` and the applicable `.agents/skills/<skill-name>/SKILL.md`
 
-Use `cyberguard-ai` as the project slug unless the user asks otherwise. Save generated workflow artifacts in the locations required by the original skills; do not scatter them arbitrarily.
+Use `juntech-ai` as the project slug unless the user asks otherwise. Save generated workflow artifacts in the locations required by the original skills; do not scatter them arbitrarily.
 
 ## 7. Communication Style
 

@@ -101,7 +101,7 @@ export const TRANSLATIONS = {
       'Hadapi 5 skenario kasus nyata Indonesia (kurir .APK, SMS bank palsu, invoice fiktif, hoaks subsidi, dan peniruan rekan kerja) lengkap dengan bedah taktik.',
     trustTitle: 'Komitmen Transparansi & Batasan Sistem',
     trustBody:
-      'CyberGuard.AI diposisikan sebagai platform edukasi keamanan siber berbantuan AI, bukan antivirus maupun sistem verifikasi mutlak. Selalu konfirmasi informasi penting melalui saluran resmi.',
+      'JunTech.AI diposisikan sebagai platform edukasi keamanan siber berbantuan AI, bukan antivirus maupun sistem verifikasi mutlak. Selalu konfirmasi informasi penting melalui saluran resmi.',
 
     // Analyzer Screen
     analyzerBadge: 'Meja Kerja Forensik Teks',
@@ -286,7 +286,7 @@ export const TRANSLATIONS = {
       'Keadaan darurat perbankan: Segera hubungi call center resmi yang tercetak di kartu ATM atau aplikasi m-banking Anda.',
     footerDisclaimer:
       'Disclaimer: Hasil analisis bersifat edukatif berbasis indikator teks umum dan estimasi risiko, bukan jaminan keamanan mutlak.',
-    footerCopyright: 'CyberGuard.AI — Edukasi & Riset Keamanan Digital.',
+    footerCopyright: 'JunTech.AI — Edukasi & Riset Keamanan Digital.',
   },
   en: {
     // Skip link & A11y
@@ -387,7 +387,7 @@ export const TRANSLATIONS = {
       'Practice with 5 realistic everyday scenarios (.APK courier bait, bank smishing, bogus invoices, subsidy chains, and coworker impersonation) with full tactic breakdowns.',
     trustTitle: 'Transparency Commitment & Detection Boundaries',
     trustBody:
-      'CyberGuard.AI is an AI-assisted cybersecurity education platform, not an antivirus or absolute verification system. Always verify sensitive requests through independent official channels.',
+      'JunTech.AI is an AI-assisted cybersecurity education platform, not an antivirus or absolute verification system. Always verify sensitive requests through independent official channels.',
 
     // Analyzer Screen
     analyzerBadge: 'Forensic Text Workbench',
@@ -572,7 +572,7 @@ export const TRANSLATIONS = {
       'Banking emergency: Call only the official hotline printed on the back of your ATM card or inside your official banking app.',
     footerDisclaimer:
       'Disclaimer: Analysis outputs are educational risk estimates based on common text patterns, never an absolute guarantee of safety or fraud.',
-    footerCopyright: 'CyberGuard.AI — Cybersecurity Education & Research.',
+    footerCopyright: 'JunTech.AI — Cybersecurity Education & Research.',
   },
 } as const;
 

@@ -1,180 +1,74 @@
-# Antigravity Agentic UI/UX & Engineering Pipeline
+# JunTech.AI — Think Before You Click.
 
-Repositori ini menggunakan arsitektur alur kerja agen terstruktur (*deterministic agentic workflow*) yang menghubungkan perumusan kebutuhan bisnis, pembuatan prototipe desain AI di **Google Stitch**, hingga konversi ke kode produksi **React + TypeScript** di **Antigravity IDE**.
+> **Kenali Ancamannya. Pahami Risikonya. Lindungi Dirimu.**
 
-Setiap langkah dalam siklus ini menghasilkan memori persisten di `.agents/memory/` sehingga seluruh proses dapat diaudit (*traceable*), deterministik, dan bebas dari halusinasi atau "AI Slop".
+**JunTech.AI** adalah platform literasi keamanan siber dan analisis pesan mencurigakan berbantuan AI (*AI-assisted Cybersecurity Awareness and Suspicious Message Analysis Platform*) untuk pengguna umum, pelajar, dan pemula.
 
----
+Aplikasi ini menggunakan alur **Analyze → Explain → Educate** dengan memadukan **Mesin Heuristik Deterministik Lokal** (transparan dan berbasis bukti teks) serta lapisan **Penjelasan Kontekstual Gemini AI** yang terisolasi di sisi server.
 
-## 🚀 Alur Kerja Master (End-to-End Pipeline)
-
-```mermaid
-flowchart TD
-    subgraph Discovery ["Fase Penemuan & Persiapan"]
-        G["Fase 1: @grill-me\n(OPSIONAL: Hanya jika ide belum jelas)"]
-        Brief["User Brief / Dokumen Spesifikasi\n(Jika ide sudah matang)"]
-        G -.->|Hasilkan ADR| FR
-        Brief -->|Input Langsung| FR
-    end
-
-    subgraph Specification ["Fase Spesifikasi & Desain Global"]
-        FR["Fase 2: @fr-spec\n- Rumuskan FR-01 s/d FR-N\n- Strict 1:1 Screen Mapping\n- Simpan screen-matrix.json"]
-        FR --> FD["Fase 3: @frontend-design\n- Visual Theme & Google Fonts\n- 60-30-10 Color Tokens\n- Simpan design-draft.md"]
-    end
-
-    subgraph StitchCloud ["Fase Stitch AI Generation"]
-        FD --> Fusion["Fase 4: Stitch MCP (Design + FR Fusion)\n- Inject Design Tokens (Hex, Fonts)\n- Inject Spesifikasi FR (Actors, Widgets, Flows)\n- Generate N Layar di Stitch"]
-    end
-
-    subgraph AntigravityExtraction ["Fase Antigravity Spec & Review"]
-        Fusion --> Extract["Fase 5: @stitch-screen-spec\n- Tarik Source HTML & Screenshot\n- Dekonstruksi Layout & Komponen\n- Buat design.md PER HALAMAN"]
-        Extract --> Audit["Fase 6: @stitch-review\n- Audit Visual 5-Pilar Anti-Slop\n- Cek Kontras & Token Fidelity"]
-    end
-
-    subgraph Production ["Fase Eksekusi Kode"]
-        Audit --> React["Fase 7: @stitch::react-components\n- Konversi ke React + Vite / Next.js\n- Strict TypeScript (No Any)\n- 4-State UI (Loading, Error, Empty, Success)"]
-    end
-```
-
----
-
-## 📖 Rincian 7 Fase Eksekusi
-
-### Fase 1: Uji Kebutuhan & Arsitektur (`@grill-me`) — *OPSIONAL*
-> [!NOTE]
-> **Fase ini tidak wajib.** Gunakan hanya jika ide proyek masih abstrak, belum jelas, atau arsitekturnya belum teruji. Jika Anda sudah memiliki brief proyek atau PRD yang jelas, Anda bisa langsung memulai dari **Fase 2**.
-
-- **Tujuan:** Menguji asumsi arsitektur melalui interogasi 3 ronde (skalabilitas, data flow, auth, edge cases).
-- **Skill:** `@grill-me`
-- **Output Memori:** `.agents/memory/grill-me/<project-slug>.md`
-
----
-
-### Fase 2: Perumusan FR & Pemetaan Layar 1:1 (`@fr-spec`)
-- **Tujuan:** Memecah cakupan sistem menjadi Functional Requirements (FR) atomik (`FR-01`, `FR-02`, ..., `FR-N`).
-- **Aturan Deterministik:** **Jumlah halaman UI wajib persis sama dengan jumlah FR.** Jika terdapat 5 FR yang disepakati, sistem akan merencanakan tepat 5 layar UI di Stitch.
-- **Skill:** `@fr-spec`
-- **Output Memori:**
-  - `.agents/memory/fr-spec/<project-slug>/fr-spec.md` (Dokumen FR lengkap & UI blueprint).
-  - `.agents/memory/fr-spec/<project-slug>/screen-matrix.json` (Kontrak mesin untuk otomatisasi Stitch).
-
----
-
-### Fase 3: Perumusan Desain Global Sementara (`@frontend-design`)
-- **Tujuan:** Menetapkan arah estetika, sistem tipografi (Google Fonts), aturan border-radius, dan palet warna semantik (60% Canvas, 30% Surface, 10% Brand Accent).
-- **Skill:** `@frontend-design` atau `@stitch-design-taste`
-- **Output Memori:** `.agents/memory/frontend-design/<project-slug>/design-draft.md`
-
----
-
-### Fase 4: Generasi Layar di Stitch (Design + FR Fusion)
 > [!IMPORTANT]
-> **Kunci Keselarasan Stitch:** Prompt generasi ke Stitch **DILARANG HANYA** menyertakan token warna/desain. Agen wajib menyuntikkan **gabungan antara token visual (`design-draft.md`) BERSAMA spesifikasi fungsional atomik (`fr-spec.md`)** ke dalam setiap prompt layar.
-
-- **Proses:**
-  1. `StitchMCP:create_project` (Inisialisasi project Stitch).
-  2. `StitchMCP:upload_design_md` (Upload draft design tokens).
-  3. `StitchMCP:generate_screen_from_text` untuk setiap screen di `screen-matrix.json`.
-- **Skill Pendukung:** `@enhance-prompt` + Stitch MCP.
-- **Output Memori:** `.agents/memory/stitch/<project-slug>/project-metadata.json` (Project ID, Screen IDs, URL aset).
+> **Positioning & Batasan Deteksi:** JunTech.AI adalah alat edukasi estimasi risiko, **bukan** antivirus, SIEM/EDR, atau sistem deteksi dengan jaminan keamanan mutlak. Hasil evaluasi selalu menyajikan indikator teramati dan estimasi risiko kualitatif (`LOW` / `MEDIUM` / `HIGH`).
 
 ---
 
-### Fase 5: Ekstraksi Desain Per Halaman ke Antigravity (`@stitch-screen-spec`)
-- **Tujuan:** Menarik hasil generasi Stitch kembali ke Antigravity IDE, mendownload source HTML dan visual screenshot, lalu mendekonstruksi setiap halaman menjadi spesifikasi teknis modular.
-- **Skill:** `@stitch-screen-spec`
-- **Output Memori:**
-  - `.agents/memory/screens/<project-slug>/<screen-slug>/source.html` (HTML mentah dari Stitch).
-  - `.agents/memory/screens/<project-slug>/<screen-slug>/design.md` (**Spesifikasi per halaman**, mencakup hierarki komponen atomik, micro-interactions, dan token Tailwind lokal).
+## Fitur Utama
+
+1. **Beranda Edukasi & Sandbox Pemindaian Cepat (`/`)**:
+   - Pengenalan kerangka kerja **Analyze → Explain → Educate** 3 langkah.
+   - **Quick Inspection Sandbox**: Uji preset skenario ancaman nyata maupun teks kustom secara instan dengan sorotan kata pemicu langsung di peramban.
+   - **Pustaka Taktik Rekayasa Sosial**: Kartu interaktif untuk membedah pola manipulasi populer (*Urgensi Palsu*, *Permintaan OTP/Kredensial*, *Berkas .APK*, *Umpan Hadiah/Bansos*) yang terhubung langsung ke Analyzer.
+2. **Penganalisis Pesan Berbasis Bukti (`/analyzer`)**:
+   - Normalisasi teks dengan pemetaan indeks presisi untuk **Trigger Word Highlighting** tanpa menggeser posisi teks asli.
+   - Deteksi 6 pilar indikator (`URGENCY`, `CREDENTIAL`, `MALICIOUS_LINK`, `FINANCIAL_LURE`, `IMPERSONATION`, `SECRECY`) dan taktik psikologis.
+   - **Keamanan Input**: Tautan URL tidak pernah dikunjungi/di-fetch otomatis, dan pesan pengguna diperlakukan ketat sebagai data mentah (*untrusted data*).
+   - **Pemisahan Jelas Heuristik vs Gemini AI**: Penjelasan Gemini AI bersifat opsional dengan persetujuan eksplisit, hanya mengirim ringkasan indikator tersanitasi, serta memiliki **Local Deterministic Fallback** jika API key tidak tersedia atau limit tercapai.
+3. **Kuis Keputusan Siber Interaktif (`/quiz`)**:
+   - 5 skenario realistis lintas kanal (`WhatsApp`, `SMS`, `Email`, `Group Chat`, `Telegram`) dalam Bahasa Indonesia dan Inggris.
+   - Umpan balik langsung, bedah mekanisme jebakan (*Trap Anatomy Breakdown*), dukungan pintasan keyboard (`1–3` & `Enter`), dan rekap skor ketahanan siber.
+4. **Pengaturan Bilingual & Tema (`/settings` modal)**:
+   - Pergantian Bahasa **Indonesia ↔ English** secara langsung pada seluruh antarmuka dan hasil analisis.
+   - Mode **Command Dark** (default Dark Navy `#080F1F` + Electric Blue `#2563EB` + Cyan `#22D3EE` + White `#FFFFFF`) dan **Light Clarity**.
+   - Kontrol **Reduced Motion** serta pembersihan cache sesi AI.
 
 ---
 
-### Fase 6: Audit Visual & Anti-AI Slop (`@stitch-review`)
-- **Tujuan:** Memvalidasi setiap layar sebelum dikonversi ke kode produksi. Memastikan tidak ada gradasi klise (ungu-ke-pink rendahan), penempatan icon/panah tanpa fungsi, font acak, atau pelanggaran aksesibilitas (WCAG).
-- **Skill:** `@stitch-review`
-- **Output Memori:** `.agents/memory/stitch-review/<project-slug>/review-report.md`
+## Arsitektur & Tech Stack
+
+- **Frontend:** React 18, TypeScript (Strict), Vite, Tailwind CSS, Lucide React
+- **Heuristic Engine:** [`src/services/analyzer/heuristicEngine.ts`](src/services/analyzer/heuristicEngine.ts)
+- **Server-Side Gemini Proxy:** [`server/geminiProxyHandler.ts`](server/geminiProxyHandler.ts), middleware lokal di [`vite.config.ts`](vite.config.ts), dan Vercel Serverless Function [`api/analyze.ts`](api/analyze.ts)
+- **Routing SPA:** [`vercel.json`](vercel.json)
+
+### Palet Desain Modern Cybersecurity Command Center
+
+| Peran Token | Nilai Hex | Penggunaan |
+| :--- | :--- | :--- |
+| Canvas Utama | `#080F1F` | Background utama Dark Navy Command Center |
+| Permukaan Kartu | `#0E1930` / `#132240` | Kartu elevasi, panel analisis, dan modal |
+| Aksen Interaktif | `#2563EB` | Tombol CTA primer dan status navigasi aktif |
+| Highlight Teknologi | `#22D3EE` | Fokus kontrol, badge teknologi, aksen indikator |
+| Teks Utama | `#FFFFFF` | Judul, label penting, dan keterbacaan utama |
+| Aksen Aman Terbatas | `#34D399` | Feedback aman, status risiko rendah, checklist selesai |
 
 ---
 
-### Fase 7: Konversi UI ke Kode Produksi React (`@stitch::react-components`)
-- **Tujuan:** Menulis kode produksi React + TypeScript di `/src/` dengan merujuk langsung pada `design.md` per halaman dan template `source.html`.
-- **Standar Kode (Sesuai `AGENTS.md`):**
-  - Strict TypeScript (Dilarang menggunakan `any` atau `@ts-ignore`).
-  - Maksimal 200–250 baris per file (pecah menjadi sub-komponen jika lebih).
-  - Wajib menyediakan **4 State UI**: *Loading Skeleton*, *Error State*, *Empty State*, dan *Success State*.
-  - Pemisahan data fetching ke *Custom Hooks* atau *Service Layer*.
+## Menjalankan Proyek Secara Lokal
 
----
-
-## 📂 Struktur Memori Proyek (`.agents/memory/`)
-
-Setiap tahapan menuliskan hasil kerjanya ke folder memori yang terstandarisasi:
-
-```text
-.agents/memory/
-├── grill-me/
-│   └── <project-slug>.md                    # ADR arsitektur (jika Fase 1 dijalankan)
-│
-├── fr-spec/
-│   └── <project-slug>/
-│       ├── fr-spec.md                       # Daftar FR & spesifikasi antarmuka
-│       └── screen-matrix.json               # Matriks pemetaan 1 FR : 1 Screen
-│
-├── frontend-design/
-│   └── <project-slug>/
-│       └── design-draft.md                  # Token desain global & tema awal
-│
-├── stitch/
-│   └── <project-slug>/
-│       └── project-metadata.json            # ID Project & metadata layar dari Stitch
-│
-├── screens/
-│   └── <project-slug>/
-│       ├── screen-01-dashboard/
-│       │   ├── source.html                  # Source code HTML dari Stitch
-│       │   └── design.md                    # DESIGN SPEC KHUSUS HALAMAN 1
-│       └── screen-02-management/
-│           ├── source.html                  # Source code HTML dari Stitch
-│           └── design.md                    # DESIGN SPEC KHUSUS HALAMAN 2
-│
-└── stitch-review/
-    └── <project-slug>/
-        └── review-report.md                 # Hasil audit kelayakan visual & anti-slop
-```
-
----
-
-## 💡 Panduan Memulai Cepat (Quick Start)
-
-### Jalur A: Ide Belum Jelas (Mulai dari Grill-Me)
-```markdown
-1. "@grill-me Saya ingin membuat platform analitik portofolio multi-aset."
-   -> Jawab interogasi 3 ronde sampai file ADR tersimpan di .agents/memory/grill-me/
-2. "@fr-spec portfolio-app"
-   -> Menghasilkan FR dan 1:1 Screen Matrix
-3. "@frontend-design portfolio-app"
-   -> Menghasilkan token visual awal di design-draft.md
-4. "Lempar ke Stitch untuk generate screens"
-   -> Agent memanggil Stitch MCP dengan menyuntikkan token + FR spec
-5. "@stitch-screen-spec portfolio-app"
-   -> Mengambil aset dan membuat design.md per halaman
-6. "Lakukan eksekusi kode komponen React"
-   -> Agent memproduksi kode produksi di /src/
-```
-
-### Jalur B: Ide / PRD Sudah Jelas (Langsung ke FR-Spec)
-```markdown
-1. "@fr-spec fintech-pos dengan brief: [tempelkan brief/fitur proyek Anda di sini]"
-   -> Langsung membuat FR atomik dan 1:1 Screen Matrix tanpa sesi grill-me
-2. Lanjutkan ke langkah 3 s/d 6 seperti biasa.
-```
-
----
-
-## 🛡️ Anti-AI Slop Guardrails
-Pipeline ini dirancang untuk mencegah tampilan umum template AI murah:
-- **Disiplin Font Tunggal:** Satu font family utama Sans-Serif (misal: *Plus Jakarta Sans* atau *Inter*) untuk konsistensi seluruh dashboard.
-- **Hierarki Bobot & Spasi:** Pembedaan hierarki visual dilakukan lewat bobot (`font-medium` vs `font-bold`), kontras teks semantik, dan whitespace ritmis, bukan menambah font acak.
-- **Aturan 60-30-10:** Mencegah tampilan UI yang terlalu ramai atau penuh gradasi neon yang menyakitkan mata.
-# CyberGuard.AI
-# CyberGuard.AI
+1. **Instalasi dependensi:**
+   ```bash
+   pnpm install
+   ```
+2. **Konfigurasi environment (opsional untuk Gemini AI):**
+   ```bash
+   cp .env.example .env
+   ```
+   Isi `GEMINI_API_KEY` di `.env` jika ingin mengaktifkan endpoint server `/api/analyze`. Jangan pernah meletakkan kunci API di variabel `VITE_*` atau melakukan commit `.env` ke Git.
+   Jika `.env` tidak diisi, aplikasi tetap berjalan penuh menggunakan **Mesin Heuristik Lokal** dan **Local Deterministic Fallback**.
+3. **Jalankan server pengembangan:**
+   ```bash
+   pnpm run dev
+   ```
+4. **Build & typecheck produksi:**
+   ```bash
+   pnpm run build
+   ```

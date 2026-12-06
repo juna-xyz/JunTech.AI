@@ -19,7 +19,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
               <span className="font-bold text-base text-ink">
-                CyberGuard<span className="text-cyan">.AI</span>
+                JunTech<span className="text-cyan">.AI</span>
               </span>
               <span className="text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border">
                 {t('categoryBadge')}

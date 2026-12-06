@@ -48,7 +48,7 @@ export class GeminiApiError extends Error {
 }
 
 const TIMEOUT_MS = 15_000;
-const SESSION_CACHE_PREFIX = 'cg_ai_exp_v2_';
+const SESSION_CACHE_PREFIX = 'jt_ai_exp_v2_';
 const memoryCache = new Map<string, GeminiExplanation>();
 const inflightRequests = new Map<string, Promise<GeminiExplanation | null>>();
 
@@ -165,7 +165,7 @@ export function clearExplanationCache(): void {
       const keysToRemove: string[] = [];
       for (let i = 0; i < window.sessionStorage.length; i += 1) {
         const k = window.sessionStorage.key(i);
-        if (k && k.startsWith('cg_ai_exp_')) {
+        if (k && (k.startsWith('jt_ai_exp_') || k.startsWith('cg_ai_exp_'))) {
           keysToRemove.push(k);
         }
       }

@@ -1,136 +1,76 @@
-# DESIGN.md — CyberGuard AI
+# DESIGN.md — JunTech.AI
 
 ## 1. Product and Experience
 
-**Product:** CyberGuard AI  
+**Product:** JunTech.AI  
 **Category:** Edukasi & Riset  
 **Tagline:** Think Before You Click.  
-**Interface language:** Bahasa Indonesia  
-**Audience:** Students and everyday internet users learning to recognize phishing and social engineering.
+**Interface language:** Bilingual (Bahasa Indonesia default + English toggle in Settings)  
+**Audience:** Indonesian students, everyday internet users, and the Jun technology ecosystem learning to recognize phishing and social engineering.
 
-CyberGuard AI should feel like a trustworthy digital-safety learning product, not a hacker movie dashboard. The experience should be calm, credible, approachable, and practical. Help users understand *why* a message is suspicious instead of frightening them with dramatic threat graphics.
+JunTech.AI delivers a **Modern Cybersecurity Command Center** experience that feels like a credible SaaS security product—clean, sleek, approachable, and practical—while remaining completely friendly to non-technical users. Help users understand *why* a message is suspicious instead of frightening them with dark hacker clichés or exaggerated threat graphics.
 
 ## 2. Visual Direction
 
-- Use a polished, light-first interface with a strong editorial hierarchy.
-- Build a recognizable security-learning identity using deep navy ink, clean off-white surfaces, and a restrained teal accent.
-- Use red and amber only for meaningful risk and warning states; green for safer guidance or successful quiz feedback.
-- Avoid cliché neon-green-on-black hacker visuals, excessive gradients, glassmorphism everywhere, glowing borders, and generic AI landing-page layouts.
-- Use real spacing, clear grouping, deliberate asymmetry where appropriate, and strong readable typography.
-- Use one consistent sans-serif family. Prefer Plus Jakarta Sans or Inter if available and licensed/loaded appropriately; do not introduce extra font families without a reason.
-- Default to light mode. Do not add a dark-mode toggle unless approved.
+- Default to the **Command Dark** theme anchored in Deep Dark Navy (`#080F1F`), layered elevated surfaces (`#0E1930`, `#132240`), Electric Blue (`#2563EB`) interactive accents, Cyan (`#22D3EE`) technology highlights, and crisp White (`#FFFFFF`) primary ink, with sparse Green (`#34D399`) for safe mitigation and clean feedback.
+- Provide a clean **Light Clarity** mode toggle in Settings for bright-room readability while maintaining WCAG AA contrast across both themes.
+- Use moderate glassmorphism (`rgba(14, 25, 48, 0.72)` + `backdrop-blur-md`) with crisp 1px hairline borders and rounded cards.
+- Strictly avoid hooded-hacker stock imagery, excessive neon glow, matrix code rain, heavy distracting animations, and dominant all-red alerts.
+- Use one primary modern sans-serif family (`Plus Jakarta Sans` / `Inter`), reserving `JetBrains Mono` strictly for highlighted message evidence snippets, URLs, and `.apk` filenames.
 
-## 3. Suggested Design Tokens
-
-These are initial direction tokens. The generated Stitch design may refine them, but document any material changes before implementation.
+## 3. Design Tokens
 
 ```css
-:root {
-  --color-canvas: #F7F9FC;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #EEF3F8;
-  --color-ink: #152238;
-  --color-ink-muted: #5D6B80;
-  --color-hairline: #DCE4ED;
-  --color-brand: #176B68;
-  --color-brand-hover: #105653;
-  --color-brand-soft: #E2F3F0;
-  --color-risk-high: #B93838;
-  --color-risk-high-soft: #FDECEC;
-  --color-risk-medium: #9A5B08;
-  --color-risk-medium-soft: #FFF3D8;
-  --color-risk-low: #24734A;
-  --color-risk-low-soft: #E6F6EC;
-  --radius-card: 16px;
-  --radius-control: 10px;
+.dark {
+  --color-canvas: #080F1F;
+  --color-surface: #0E1930;
+  --color-surface-elevated: #132240;
+  --color-surface-muted: #0B1428;
+  --color-glass: rgba(14, 25, 48, 0.72);
+  --color-hairline: rgba(148, 163, 184, 0.16);
+  --color-hairline-strong: rgba(148, 163, 184, 0.28);
+  --color-ink: #FFFFFF;
+  --color-ink-secondary: #E2E8F0;
+  --color-ink-muted: #94A3B8;
+  --color-ink-subtle: #7B8FA9;
+  --color-brand: #2563EB;
+  --color-brand-hover: #3B82F6;
+  --color-cyan: #22D3EE;
+  --color-risk-high: #FB7185;
+  --color-risk-medium: #FBBF24;
+  --color-risk-low: #34D399;
 }
 ```
 
-Use semantic tokens rather than scattering raw color values across components. Maintain accessible text contrast and visible keyboard focus states.
+Use semantic tokens across components rather than scattering raw color values. Maintain accessible text contrast, visible keyboard focus rings, and `prefers-reduced-motion` support.
 
 ## 4. Typography and Layout
 
-- Use a clear, modern sans-serif family consistently.
-- Hero heading should be confident and concise, with a readable line length.
-- Body copy should be plain Indonesian, avoiding jargon unless explained.
-- Desktop: centered content container around 1120–1240px; use a balanced two-column layout only when it improves comprehension.
-- Mobile: single-column flow, touch-friendly controls, no horizontal overflow, and readable analysis cards.
-- Keep spacing systematic, with enough whitespace around analysis results and quiz feedback.
-- Use responsive layouts rather than shrinking desktop UI into a phone viewport.
+- Maintain a clear sans-serif typographic hierarchy (`Plus Jakarta Sans`).
+- Body copy uses plain Indonesian (or English when toggled), avoiding unexplained security jargon.
+- Desktop: centered container (`max-w-6xl`), asymmetric split hero (`7/12` + `5/12`), balanced workbench columns (`5/12` + `7/12` in Analyzer, `8/12` + `4/12` in Quiz).
+- Mobile (`390px` and down): single-column responsive stacking, ≥40–44px touch targets, and zero horizontal overflow.
 
 ## 5. Screen Requirements
 
-### A. Home / Learning Dashboard
-Purpose: explain the product and help the user start learning quickly.
+### A. Home / Learning Dashboard (`/`)
+- Asymmetric Command Center hero with tagline *"Think Before You Click."*, *"Kenali Ancamannya. Pahami Risikonya. Lindungi Dirimu."*, primary CTA **Analisis Pesan Sekarang**, secondary CTA **Mulai Kuis Interaktif**, and framed hero visual (`/assets/images/hero-juntech.jpg`).
+- 3-step **Analyze → Explain → Educate** framework.
+- Interactive Quick Inspection Sandbox evaluating presets and custom messages live with direct Analyzer handoff.
+- Expandable 4-pattern Social Engineering Playbook with red flags, practical defenses, and one-click Analyzer testing.
+- Transparent educational disclaimer explaining results are risk estimates, never absolute guarantees.
 
-Required content:
-- Brand and simple navigation.
-- Hero headline explaining the benefit in plain Indonesian.
-- Primary CTA: **Analisis Pesan**.
-- Secondary CTA: **Mulai Kuis**.
-- A concise three-step explanation: paste a suspicious message, review the indicators, learn a safer next step.
-- A small learning section covering common warning signs such as urgency, requests for OTP/passwords, suspicious sender identity, and unexpected rewards.
-- Trust note explaining that results are educational estimates, not a guarantee.
+### B. Suspicious-Message Analyzer (`/analyzer`)
+- Labeled multiline input (`10`–`2000` chars), 4 realistic test scenarios (including a safe baseline), privacy safety notice, and `Ctrl+Enter` shortcut.
+- Four explicit UI states: Empty, Loading (scan beam + skeleton), Error, and Success.
+- Qualitative risk evaluation (`RiskRadarGauge` + icon-paired `Badge`), interactive `TriggerHighlighter` (`[start, end]` span inspection), evidence indicators, psychological tactics, mitigation checklist, and clearly separated optional **Gemini AI** contextual panel with deterministic local fallback.
 
-Avoid fake statistics, fabricated user counts, and unverified claims about detection accuracy.
+### C. Interactive Cyber Quiz (`/quiz`)
+- One realistic Indonesian/English scenario at a time across 5 channels (`WhatsApp`, `SMS`, `Email`, `Group Chat`, `Telegram`) without threat-level spoilers prior to selection.
+- Keyboard shortcuts (`1–3` and `Enter`), accessible `role="radiogroup"`, instant feedback drawer with Trap Anatomy Breakdown, `0%–100%` progress bar, final Scorecard, and Retake flow.
 
-### B. Suspicious-message Analyzer
-Purpose: let users examine message text and learn from its warning signs.
+## 6. Accessibility, Security, and Verification
 
-Required content:
-- Clearly labeled multiline input.
-- Example-message action using a fictional, harmless sample.
-- Character limit and helpful input guidance.
-- Analyze button with disabled/loading states.
-- Result area with risk level, short summary, evidence-based warning indicators, plain-language explanation, and recommended next steps.
-- Error state with retry guidance and empty state before analysis.
-- Safety reminder: never paste passwords, OTPs, recovery codes, or private personal data.
-
-Risk levels should be presented as estimates. Do not use a single color alone to communicate risk; include text and accessible icons/labels.
-
-### C. Interactive Cyber Quiz
-Purpose: turn the lesson into active practice.
-
-Required content:
-- One scenario/question at a time.
-- Clear answer options and selected state.
-- Immediate feedback explaining why the answer is safer or riskier.
-- Progress indicator and final score.
-- Restart action and a short learning summary.
-- Keyboard-accessible controls and mobile-friendly tap targets.
-
-Use fictional scenarios with no live phishing links or real personal information.
-
-## 6. Components and Interaction
-
-Expected reusable components may include:
-- `AppShell`, `Header`, `PrimaryButton`, `SectionHeading`
-- `RiskBadge`, `WarningIndicator`, `AnalysisResult`, `SafetyNotice`
-- `MessageInput`, `LoadingState`, `ErrorState`, `EmptyState`
-- `QuizQuestion`, `AnswerOption`, `QuizProgress`, `QuizSummary`
-
-Component names are suggestions, not a mandate to create every component as a separate file. Keep the implementation appropriately sized for the MVP.
-
-Interactions must have real behavior. Avoid decorative buttons, fake links, nonfunctional navigation, and animations that delay the task. Use subtle transitions for focus, hover, and result changes. Respect reduced-motion preferences.
-
-## 7. Visual Assets and Icons
-
-- Prefer purposeful UI diagrams, small illustrations, or bespoke SVGs that explain a security concept.
-- Use Lucide React consistently if available.
-- Do not use random stock photos of hooded hackers, fake terminal screenshots, or decorative imagery that adds no explanatory value.
-- Do not invent partner logos, certification badges, security seals, or institutional endorsements.
-- If Stitch generates assets, inspect and document them before implementation according to the repository's approval gates.
-
-## 8. Accessibility and Responsive Quality
-
-- Semantic HTML, labeled form controls, keyboard navigation, visible focus indicators, and appropriate ARIA only where needed.
-- Risk information must remain understandable without color.
-- Meet WCAG AA contrast where practical.
-- Test narrow mobile widths, tablet, and desktop.
-- Provide loading, error, empty, and success states for asynchronous features.
-
-## 9. Stitch Workflow
-
-The Google Stitch design must be generated through the configured Stitch MCP, as required by the hackathon. Do not substitute a manually coded mockup for the required Stitch workflow.
-
-Before calling Stitch, obtain explicit approval for the functional specification and this design direction. After generating screens, show them to the user and wait for approval before implementation. Record actual Stitch project/screen identifiers and asset locations only when they are returned by the tool. Never fabricate successful MCP execution.
+- Semantic HTML, `skip-to-content` link, `aria-current`, `aria-live="polite"`, visible keyboard focus indicators, and non-color-only risk markers.
+- Pasted URLs are never fetched or opened automatically; user input is strictly treated as untrusted data.
+- Server-side `/api/analyze` reads `GEMINI_API_KEY` from environment variables and never exposes secrets to browser bundles.

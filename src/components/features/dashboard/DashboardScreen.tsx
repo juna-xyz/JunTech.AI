@@ -113,7 +113,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           <div className="lg:col-span-5">
             <div className="relative rounded-card overflow-hidden border border-hairline-strong shadow-card bg-surface group">
               <img
-                src="/assets/images/hero-cyberguard.jpg"
+                src="/assets/images/hero-juntech.jpg"
                 alt={
                   language === 'en'
                     ? 'Student inspecting a digital message carefully on a laptop before clicking'

@@ -477,7 +477,7 @@ export function analyzeMessageLocally(
 
   // 1. Urgency & Time Coercion
   const urgencyRegex =
-    /\b(?:segera|dalam\s+(?:waktu\s+)?(?:1x)?24\s+jam|1x24\s+jam|15\s+menit|hari\s+ini\s+juga|sebelum\s+diblokir|dinonaktifkan|terkunci\s+permanen|batas\s+waktu|sebelum\s+terlambat|sekarang\s+juga|sebelum\s+kami\s+retur|sebelum\s+dibatalkan|mendesak\s+banget|urgent|immediately|within\s+24\s+hours|15\s+minutes|today\s+only|before\s+it\s+is\s+(?:returned|cancelled)|before\s+permanent\s+(?:lockout|restriction)|permanently\s+suspended|deactivated|expires\s+soon|act\s+now|right\s+now|hurry|asap)\b/gi;
+    /\b(?:segera|dalam\s+(?:waktu\s+)?(?:1x)?24\s+jam|1x24\s+jam|15\s+menit|hari\s+ini\s+juga|sebelum\s+diblokir|diblokir\s+permanen|dinonaktifkan|terkunci\s+permanen|batas\s+waktu|sebelum\s+terlambat|sekarang\s+juga|sebelum\s+kami\s+retur|sebelum\s+dibatalkan|mendesak\s+banget|urgent|immediately|within\s+24\s+hours|15\s+minutes|today\s+only|before\s+it\s+is\s+(?:returned|cancelled)|before\s+permanent\s+(?:lockout|restriction)|permanently\s+suspended|deactivated|expires\s+soon|act\s+now|right\s+now|hurry|asap)\b/gi;
   const urgencyRanges = collectRegexRanges(trimmed, mapping, urgencyRegex);
   registerIndicator('ind-urgency', 'URGENCY', 'WARNING', urgencyRanges);
 

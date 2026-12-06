@@ -50,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-base sm:text-lg text-ink tracking-tight whitespace-nowrap">
-                    CyberGuard<span className="text-cyan">.AI</span>
+                    JunTech<span className="text-cyan">.AI</span>
                   </span>
                   <span className="hidden sm:inline-flex text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border whitespace-nowrap">
                     {t('categoryBadge')}
