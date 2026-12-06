@@ -1,14 +1,14 @@
-# DESIGN.md — CyberGuard AI
+# DESIGN.md — JunTech.AI
 
 ## 1. Product and Experience
 
-**Product:** CyberGuard AI  
+**Product:** JunTech.AI  
 **Category:** Edukasi & Riset  
 **Tagline:** Think Before You Click.  
 **Interface language:** Bahasa Indonesia  
 **Audience:** Students and everyday internet users learning to recognize phishing and social engineering.
 
-CyberGuard AI should feel like a trustworthy digital-safety learning product, not a hacker movie dashboard. The experience should be calm, credible, approachable, and practical. Help users understand *why* a message is suspicious instead of frightening them with dramatic threat graphics.
+JunTech.AI should feel like a trustworthy digital-safety learning product, not a hacker movie dashboard. The experience should be calm, credible, approachable, and practical. Help users understand *why* a message is suspicious instead of frightening them with dramatic threat graphics.
 
 ## 2. Visual Direction
 

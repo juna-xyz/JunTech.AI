@@ -98,7 +98,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-card overflow-hidden border border-hairline shadow-card bg-surface group">
               <img
-                src="/assets/images/hero-cyberguard.jpg"
+                src="/assets/images/hero-juntech.jpg"
                 alt={language === 'en' ? 'Teen boy looking at laptop with WhatsApp message thinking critically' : 'Remaja laki-laki menatap layar laptop berisi pesan WhatsApp sambil berpikir kritis sebelum mengklik'}
                 className="w-full h-[320px] sm:h-[380px] object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                 loading="eager"
