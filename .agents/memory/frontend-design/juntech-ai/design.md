@@ -1,19 +1,19 @@
-# Design System Specification (`design.md`) — CyberGuard AI
+# Design System Specification (`design.md`) — JunTech.AI
 
-**Project Name:** CyberGuard AI  
-**Project Slug:** `cyberguard-ai`  
+**Project Name:** JunTech.AI  
+**Project Slug:** `juntech-ai`  
 **Category:** Edukasi & Riset  
 **Tagline:** Think Before You Click.  
 **Language:** Bahasa Indonesia  
 **Approved Aesthetic Direction:** Trust-First Editorial Security (Modern Academic & Practical Safety)  
 **Creation Date:** 2026-10-21  
-**Source Rules:** [AGENTS.md](file:///home/rejuna/Documents/CyberGuard.AI/AGENTS.md) & [DESIGN.md](file:///home/rejuna/Documents/CyberGuard.AI/DESIGN.md)
+**Source Rules:** [AGENTS.md](file:///home/rejuna/Documents/JunTech.AI/AGENTS.md) & [DESIGN.md](file:///home/rejuna/Documents/JunTech.AI/DESIGN.md)
 
 ---
 
 ## 1. Visual Philosophy & Anti-Slop Guardrails
 
-CyberGuard AI dirancang sebagai produk edukasi keamanan digital yang menenangkan, berwibawa, dan mudah dipahami oleh masyarakat umum maupun pelajar. Desain ini secara sadar menolak tampilan klise "hacker film Hollywood" (latar gelap gulita, teks hijau neon bercahaya, kode terminal berjatuhan) serta layout SaaS AI generik murahan (gradasi ungu-ke-pink, kartu seragam berbayang tebal, dan panah `→` di setiap tombol).
+JunTech.AI dirancang sebagai produk edukasi keamanan digital yang menenangkan, berwibawa, dan mudah dipahami oleh masyarakat umum maupun pelajar. Desain ini secara sadar menolak tampilan klise "hacker film Hollywood" (latar gelap gulita, teks hijau neon bercahaya, kode terminal berjatuhan) serta layout SaaS AI generik murahan (gradasi ungu-ke-pink, kartu seragam berbayang tebal, dan panah `→` di setiap tombol).
 
 ### Prinsip Estetika Inti:
 1. **Light Mode First:** Kanvas default adalah putih bersih (`#FFFFFF`) dan slate-50 yang sejuk (`#F7F9FC`), dipadukan dengan border hairline presisi (`#DCE4ED`) dan tipografi *deep navy* (`#152238`).
@@ -158,7 +158,7 @@ module.exports = {
 
 ## 4. Visual & Imagery Architecture (Anti-Placeholder Protocol)
 
-Sesuai dengan ketentuan [AGENTS.md](file:///home/rejuna/Documents/CyberGuard.AI/AGENTS.md) Bagian 4D & 4E, seluruh antarmuka bebas dari kotak abu-abu polos atau teks *"Image Placeholder"*.
+Sesuai dengan ketentuan [AGENTS.md](file:///home/rejuna/Documents/JunTech.AI/AGENTS.md) Bagian 4D & 4E, seluruh antarmuka bebas dari kotak abu-abu polos atau teks *"Image Placeholder"*.
 
 ### A. Hero Imagery Specification (Google Imagen `generate_image`)
 Hero section pada `screen-01-dashboard` menerapkan **Pola 1 — Asymmetric 2-Column Split Hero (60/40)**.
@@ -167,11 +167,11 @@ Hero section pada `screen-01-dashboard` menerapkan **Pola 1 — Asymmetric 2-Col
 - **Komposisi Subjek:** Seorang pelajar/profesional muda Indonesia sedang meninjau pesan digital di laptop dalam ruang belajar modern yang rapi. Terdapat ruang kosong bersih (*clean negative space*) yang elegan, berpadu harmonis dengan kartu bingkai ber-border hairline slate-200.
 - **Rumusan Prompt Resmi Google Imagen:**
   > "A realistic editorial photograph of a young Indonesian student thoughtfully analyzing a digital message on a modern laptop in a bright, clean, sunlit study room. Natural morning window lighting, calm and focused expression, authentic modern interior with minimal books and plants. High resolution 3:2 framing, clean negative space on the edges, no dark hacker clichés or neon lights."
-- **Penyimpanan Berkas:** `public/assets/images/hero-cyberguard.webp`.
+- **Penyimpanan Berkas:** `public/assets/images/hero-juntech.webp`.
 - **Implementasi Komponen:** Tag `<img>` dengan `loading="eager"`, `alt="Pelajar menganalisis pesan digital dengan kritis"`, dan *skeleton shimmer fallback*.
 
 ### B. Bespoke Parametric SVG Components
-Alih-alih menggunakan ilustrasi vektor generik, CyberGuard AI mengintegrasikan komponen SVG parametrik kustom yang bermakna fungsional:
+Alih-alih menggunakan ilustrasi vektor generik, JunTech.AI mengintegrasikan komponen SVG parametrik kustom yang bermakna fungsional:
 1. **`DigitalTrustShieldSvg` (Hero Visual Companion):**
    - Vektor perisai digital berlapis ganda dengan garis hairline teal halus (`#176B68`), titik simpul koneksi terverifikasi, dan ikon gembok terbuka menjadi tertutup.
 2. **`RiskRadarGaugeSvg` (Analyzer Result Viewport):**
@@ -196,7 +196,7 @@ Konsistensi penuh dengan library **Lucide React**. Tidak mencampur dengan FontAw
 | 1. SCREEN-01: BERANDA EDUKASI (screen-01-dashboard)                                               |
 +----------------------------------------------------------------------------------------------------+
 |  [Header / AppShell]                                                                               |
-|    - Logo Shield CyberGuard AI + Tagline "Think Before You Click"                                  |
+|    - Logo Shield JunTech.AI + Tagline "Think Before You Click"                                  |
 |    - Navigasi: [Beranda] [Analisis Pesan] [Kuis Siber]                                             |
 |                                                                                                    |
 |  [Hero Asymmetric 60/40]                                                                           |
@@ -213,7 +213,7 @@ Konsistensi penuh dengan library **Lucide React**. Tidak mencampur dengan FontAw
 |    - 3. Unduhan Berkas Berbahaya (.APK) | 4. Jebakan Hadiah/Subsidi                                |
 |                                                                                                    |
 |  [Trust Disclaimer Footer Card]                                                                    |
-|    - Penegasan bahwa CyberGuard AI adalah instrumen literasi, bukan jaminan verifikasi mutlak.     |
+|    - Penegasan bahwa JunTech.AI adalah instrumen literasi, bukan jaminan verifikasi mutlak.     |
 +----------------------------------------------------------------------------------------------------+
 ```
 
@@ -290,5 +290,5 @@ Konsistensi penuh dengan library **Lucide React**. Tidak mencampur dengan FontAw
   - Utama: "Analisis Pesan Sekarang", "Mulai Kuis Keputusan", "Lanjut ke Skenario Berikutnya".
   - Sekunder: "Muat Contoh Kasus", "Bersihkan Teks", "Ulangi Kuis", "Pelajari Kerangka Kerja".
 - **Pesan Panduan Keamanan (Security Micro-copy):**
-  - *"CyberGuard AI menganalisis struktur bahasa dan pola manipulasi umum. Jangan pernah mengirimkan kata sandi, kode OTP, atau informasi finansial rahasia ke sistem mana pun."*
+  - *"JunTech.AI menganalisis struktur bahasa dan pola manipulasi umum. Jangan pernah mengirimkan kata sandi, kode OTP, atau informasi finansial rahasia ke sistem mana pun."*
   - *"Hasil ini merupakan estimasi edukatif mandiri. Selalu konfirmasikan kejanggalan transaksi ke kontak resmi lembaga terkait."*

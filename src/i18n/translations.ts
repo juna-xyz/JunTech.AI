@@ -246,7 +246,7 @@ export const TRANSLATIONS = {
     footerHotlineTitle: 'Saluran Aduan Siber Resmi',
     footerEmergency: 'Layanan perbankan darurat: Hubungi kontak resmi di balik kartu ATM Anda.',
     footerDisclaimer: 'Catatan: Hasil analisis adalah instrumen edukasi estimasi risiko, bukan jaminan verifikasi mutlak.',
-    footerCopyright: 'CyberGuard AI. Hackathon Edukasi & Riset.',
+    footerCopyright: 'JunTech.AI. Hackathon Edukasi & Riset.',
   },
   en: {
     // Header & Navigation
@@ -464,7 +464,7 @@ export const TRANSLATIONS = {
     footerHotlineTitle: 'Official Cyber Incident Reporting',
     footerEmergency: 'Emergency banking service: Call the official phone number printed on the back of your ATM card.',
     footerDisclaimer: 'Note: Analysis results are educational risk estimation tools, not an absolute guarantee of fraud or safety.',
-    footerCopyright: 'CyberGuard AI. Education & Research Hackathon.',
+    footerCopyright: 'JunTech.AI. Education & Research Hackathon.',
   }
 };
 

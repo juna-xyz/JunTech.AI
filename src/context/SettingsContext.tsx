@@ -13,8 +13,8 @@ interface SettingsContextValue {
 
 const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
 
-const STORAGE_KEY_LANG = 'cyberguard_language';
-const STORAGE_KEY_THEME = 'cyberguard_theme';
+const STORAGE_KEY_LANG = 'juntech_language';
+const STORAGE_KEY_THEME = 'juntech_theme';
 
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
