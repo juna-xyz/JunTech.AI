@@ -1,34 +1,102 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AnalysisReport } from '../../../types';
-import { analyzeMessageLocally, SAMPLE_MESSAGES } from '../../../services/analyzer/heuristicEngine';
-import { SAMPLE_MESSAGES_EN } from '../../../i18n/translations';
+import { analyzeMessageLocally, getSampleMessages } from '../../../services/analyzer/heuristicEngine';
 import { useSettings } from '../../../context/SettingsContext';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { AnalyzerInputPanel } from './AnalyzerInputPanel';
 import { EvidenceReportView } from './EvidenceReportView';
-import { Search, RotateCcw, Sparkles, Lock, Cpu, FileText, AlertCircle } from 'lucide-react';
+import { FileText, AlertCircle } from 'lucide-react';
 
-export const AnalyzerScreen: React.FC = () => {
+interface AnalyzerScreenProps {
+  initialText?: string | null;
+  onConsumeInitialText?: () => void;
+}
+
+export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
+  initialText,
+  onConsumeInitialText,
+}) => {
   const { t, language } = useSettings();
-  const sampleList = language === 'en' ? SAMPLE_MESSAGES_EN : SAMPLE_MESSAGES;
+  const sampleList = getSampleMessages(language);
 
   const [inputText, setInputText] = useState('');
   const [analyzedText, setAnalyzedText] = useState('');
   const [uiState, setUiState] = useState<'empty' | 'loading' | 'error' | 'success'>('empty');
   const [report, setReport] = useState<AnalysisReport | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const scanTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const MAX_CHAR = 2000;
   const MIN_CHAR = 10;
 
+  useEffect(() => {
+    return () => {
+      if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
+    };
+  }, []);
+
+  const runAnalysis = useCallback(
+    (rawText: string) => {
+      const trimmed = rawText.trim();
+      if (trimmed.length < MIN_CHAR) {
+        setErrorMessage(t('minCharError'));
+        setUiState('error');
+        return;
+      }
+
+      if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
+      setUiState('loading');
+      setErrorMessage('');
+
+      scanTimerRef.current = setTimeout(() => {
+        try {
+          const localResult = analyzeMessageLocally(trimmed, language);
+          setReport(localResult);
+          setAnalyzedText(trimmed);
+          setUiState('success');
+        } catch (err: unknown) {
+          const message =
+            err instanceof Error
+              ? err.message
+              : language === 'en'
+                ? 'An error occurred while analyzing the message.'
+                : 'Terjadi kendala saat menganalisis pesan.';
+          setErrorMessage(message);
+          setUiState('error');
+        }
+      }, 320);
+    },
+    [language, t]
+  );
+
+  useEffect(() => {
+    if (!initialText) return;
+    const clipped = initialText.slice(0, MAX_CHAR);
+    setInputText(clipped);
+    onConsumeInitialText?.();
+    if (clipped.trim().length >= MIN_CHAR) {
+      runAnalysis(clipped);
+    } else {
+      setUiState('empty');
+      setReport(null);
+    }
+  }, [initialText, onConsumeInitialText, runAnalysis]);
+
+  useEffect(() => {
+    if (uiState === 'success' && analyzedText) {
+      setReport(analyzeMessageLocally(analyzedText, language));
+    }
+  }, [language, uiState, analyzedText]);
+
   const handleSelectSample = (sampleText: string) => {
     setInputText(sampleText);
-    setUiState('empty');
-    setReport(null);
     setErrorMessage('');
+    runAnalysis(sampleText);
   };
 
   const handleClear = () => {
+    if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
     setInputText('');
     setAnalyzedText('');
     setUiState('empty');
@@ -36,43 +104,21 @@ export const AnalyzerScreen: React.FC = () => {
     setErrorMessage('');
   };
 
-  const handleAnalyze = async () => {
-    const trimmed = inputText.trim();
-    if (trimmed.length < MIN_CHAR) {
-      setErrorMessage(t('minCharError'));
-      setUiState('error');
-      return;
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && uiState !== 'loading') {
+      e.preventDefault();
+      runAnalysis(inputText);
     }
-
-    setUiState('loading');
-    setErrorMessage('');
-
-    // Jeda UX realistis (400ms) untuk pemindaian aturan heuristik
-    setTimeout(() => {
-      try {
-        const localResult = analyzeMessageLocally(trimmed);
-        setReport(localResult);
-        setAnalyzedText(trimmed);
-        setUiState('success');
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : (language === 'en' ? 'An error occurred while analyzing message.' : 'Terjadi kendala saat menganalisis pesan.');
-        setErrorMessage(message);
-        setUiState('error');
-      }
-    }, 400);
   };
 
   return (
     <div className="space-y-6">
-      {/* HEADER SECTION */}
       <div className="space-y-2 border-b border-hairline pb-5">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand px-2 py-0.5 rounded bg-brand-soft border border-brand-border">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-cyan px-2.5 py-0.5 rounded-badge bg-cyan-soft border border-cyan-border">
             {t('analyzerBadge')}
           </span>
-          <span className="text-xs text-ink-muted">
-            {language === 'en' ? 'Client-Side Self-Analysis Module' : 'Modul Analisis Mandiri Sisi-Klien'}
-          </span>
+          <span className="text-xs text-ink-muted">{t('analyzerSubtitle')}</span>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
@@ -83,182 +129,75 @@ export const AnalyzerScreen: React.FC = () => {
               {t('analyzerDesc')}
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-control bg-surface border border-hairline text-xs font-medium text-ink-muted shrink-0 shadow-subtle">
-            <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
-            <span>{language === 'en' ? 'Heuristic Engine: v2.4 (Autonomous)' : 'Mesin Heuristik: v2.4 (Otonom)'}</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-control bg-surface border border-hairline text-xs font-medium text-ink-secondary shrink-0 shadow-subtle">
+            <span className="w-2 h-2 rounded-full bg-cyan animate-cg-pulse" aria-hidden="true" />
+            <span>{t('engineStatusPill')}</span>
           </div>
         </div>
       </div>
 
-      {/* 12-COLUMN WORKSTATION LAYOUT */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* ================= LEFT FORM COLUMN (5/12 cols) ================= */}
-        <section aria-label={t('inputBoxTitle')} className="lg:col-span-5 space-y-4">
-          {/* Privacy Callout Alert */}
-          <div className="bg-risk-medium-soft border-l-4 border-risk-medium p-4 rounded-control border border-risk-medium-border/60 shadow-subtle space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold text-risk-medium">
-              <Lock className="w-4 h-4 shrink-0" />
-              <span>{language === 'en' ? 'Privacy & Security Notice' : 'Perhatian Privasi Keamanan'}</span>
-            </div>
-            <p className="text-[11px] text-ink leading-relaxed">
-              {language === 'en'
-                ? 'Never enter real passwords, SMS OTP codes, banking PINs, or national ID numbers into any online input box.'
-                : 'Jangan pernah memasukkan kata sandi, kode OTP, PIN perbankan, atau nomor identitas (NIK/KTP) pribadi ke dalam kotak formulir.'}
-            </p>
-          </div>
+        <AnalyzerInputPanel
+          inputText={inputText}
+          maxChar={MAX_CHAR}
+          isLoading={uiState === 'loading'}
+          sampleList={sampleList}
+          onInputChange={setInputText}
+          onSelectSample={handleSelectSample}
+          onAnalyze={() => runAnalysis(inputText)}
+          onClear={handleClear}
+          onKeyDown={handleKeyDown}
+        />
 
-          {/* Quick Scenario Preset Chips */}
-          <Card className="space-y-2.5 border-hairline shadow-card">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-ink">
-                {language === 'en' ? 'Load Test Case Scenario:' : 'Muat Contoh Skenario Nyata:'}
-              </span>
-              <span className="text-[11px] text-brand font-semibold">
-                {sampleList.length} {t('casesAvailable')}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {sampleList.map((sample) => (
-                <button
-                  key={sample.id}
-                  type="button"
-                  onClick={() => handleSelectSample(sample.fullText)}
-                  className="text-xs px-3 py-1.5 rounded-full bg-surface hover:bg-brand-soft hover:text-brand border border-hairline hover:border-brand-border text-ink-muted font-medium transition-all cursor-pointer focus-ring"
-                >
-                  <Sparkles className="w-3 h-3 inline mr-1 text-brand" />
-                  {sample.title}
-                </button>
-              ))}
-            </div>
-          </Card>
-
-          {/* Textarea Form Card */}
-          <Card className="space-y-4 border-hairline shadow-card">
-            <div className="flex items-center justify-between pb-2 border-b border-hairline">
-              <label htmlFor="message-input" className="text-xs font-bold text-ink uppercase tracking-wider block">
-                {t('inputBoxTitle')}
-              </label>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-ink-muted border border-hairline">
-                <Cpu className="w-3 h-3 text-brand" />
-                {language === 'en' ? 'Heuristic Engine' : 'Mode Heuristik'}
-              </span>
-            </div>
-
-            <div className="relative">
-              <textarea
-                id="message-input"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value.slice(0, MAX_CHAR))}
-                placeholder={language === 'en' ? 'Paste message text from WhatsApp, SMS, or email here to inspect...' : 'Tempelkan teks pesan dari WhatsApp, SMS, atau email di sini untuk diuji...'}
-                rows={6}
-                className="w-full p-3.5 rounded-control border border-hairline bg-surface text-ink placeholder:text-ink-subtle text-xs sm:text-sm leading-relaxed focus-ring transition-colors resize-none font-sans"
-              />
-            </div>
-
-            {/* Counter and Clear action */}
-            <div className="flex items-center justify-between text-xs text-ink-muted pt-0.5">
-              <span className={inputText.length > MAX_CHAR * 0.9 ? 'text-risk-high font-semibold' : ''}>
-                {inputText.length} / {MAX_CHAR} {t('charCount')}
-              </span>
-              {inputText && (
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  disabled={uiState === 'loading'}
-                  className="text-ink-muted hover:text-risk-high transition-colors inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{t('clearBtn')}</span>
-                </button>
-              )}
-            </div>
-
-            {/* Submit Action */}
-            <div className="pt-2">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={handleAnalyze}
-                disabled={uiState === 'loading' || !inputText.trim()}
-                className="w-full justify-center shadow-sm"
-              >
-                <Search className="w-4 h-4 mr-2" />
-                {uiState === 'loading' ? t('analyzingBtn') : t('analyzeBtn')}
-              </Button>
-            </div>
-
-            {/* Micro Trust Badge */}
-            <div className="pt-3 border-t border-hairline flex items-center gap-2 text-[11px] text-ink-muted">
-              <Lock className="w-3.5 h-3.5 text-brand shrink-0" />
-              <span>{t('privacyPill')}</span>
-            </div>
-          </Card>
-        </section>
-
-        {/* ================= RIGHT FORENSIC RESULTS COLUMN (7/12 cols) ================= */}
-        <section aria-label={t('analysisVerdictTitle')} className="lg:col-span-7">
-          {/* STATE 1: EMPTY STATE */}
+        <section aria-label={t('evidenceStatusTitle')} className="lg:col-span-7">
           {uiState === 'empty' && (
-            <Card variant="muted" className="text-center py-14 px-6 space-y-3 border-hairline">
-              <div className="w-12 h-12 rounded-full bg-surface border border-hairline flex items-center justify-center mx-auto text-ink-muted shadow-subtle">
-                <FileText className="w-6 h-6 text-brand" />
+            <Card variant="muted" className="text-center py-14 px-6 space-y-3">
+              <div className="w-12 h-12 rounded-control bg-surface border border-hairline-strong flex items-center justify-center mx-auto shadow-subtle">
+                <FileText className="w-6 h-6 text-cyan" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-ink">
-                {language === 'en' ? 'Forensic Workbench Ready' : 'Meja Kerja Forensik Siap'}
-              </h3>
+              <h2 className="text-base font-bold text-ink">{t('emptyTitle')}</h2>
               <p className="text-xs text-ink-muted max-w-md mx-auto leading-relaxed">
-                {language === 'en'
-                  ? 'Paste a suspicious message into the input box on the left, or pick one of the sample scenarios to begin scanning for threat indicators.'
-                  : 'Tempelkan teks pesan mencurigakan pada formulir di sebelah kiri, atau pilih salah satu skenario contoh untuk memulai pemindaian indikator bahaya rekayasa sosial.'}
+                {t('emptyDesc')}
               </p>
             </Card>
           )}
 
-          {/* STATE 2: LOADING SKELETON STATE */}
           {uiState === 'loading' && (
-            <Card className="p-6 space-y-4 animate-pulse border-hairline">
+            <Card className="p-6 space-y-4 relative overflow-hidden">
+              <div className="relative h-1 w-full rounded-full bg-surface-muted overflow-hidden">
+                <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-cyan to-transparent animate-cg-scan-beam" />
+              </div>
               <div className="flex items-center justify-between pb-3 border-b border-hairline">
-                <div className="h-5 bg-surface-muted rounded w-1/3" />
-                <div className="h-6 bg-surface-muted rounded-full w-28" />
+                <div className="h-5 bg-surface-elevated rounded w-1/3 animate-pulse" />
+                <div className="h-6 bg-surface-elevated rounded-badge w-28 animate-pulse" />
               </div>
-              <div className="h-20 bg-surface-muted rounded-control" />
-              <div className="space-y-2 pt-2">
-                <div className="h-4 bg-surface-muted rounded w-full" />
-                <div className="h-4 bg-surface-muted rounded w-4/5" />
+              <div className="h-24 bg-surface-muted rounded-control animate-pulse" />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="h-16 bg-surface-muted rounded-control animate-pulse" />
+                <div className="h-16 bg-surface-muted rounded-control animate-pulse" />
               </div>
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="h-16 bg-surface-muted rounded-control" />
-                <div className="h-16 bg-surface-muted rounded-control" />
+              <div className="text-center space-y-1 pt-2">
+                <p className="text-xs font-bold text-cyan">{t('loadingTitle')}</p>
+                <p className="text-[11px] text-ink-muted">{t('loadingDesc')}</p>
               </div>
-              <p className="text-center text-xs text-brand font-medium pt-2">
-                {language === 'en'
-                  ? 'Deconstructing social engineering tactics, panic urgency, and manipulative links...'
-                  : 'Membedah pola rekayasa sosial, urgensi palsu, dan tautan manipulatif...'}
-              </p>
             </Card>
           )}
 
-          {/* STATE 3: ERROR STATE */}
           {uiState === 'error' && (
-            <Card className="border-risk-high-border bg-risk-high-soft p-5 space-y-3">
+            <Card className="border-risk-high-border bg-risk-high-soft space-y-3" role="alert">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-risk-high shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-risk-high shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-risk-high">
-                    {language === 'en' ? 'Inspection Cannot Proceed' : 'Pemeriksaan Tidak Dapat Dilanjutkan'}
-                  </h4>
-                  <p className="text-xs text-ink leading-relaxed">
-                    {errorMessage || (language === 'en' ? 'An issue occurred with the entered text. Please check the message content.' : 'Terdapat kesalahan pada teks yang dimasukkan. Silakan periksa kembali isi pesan.')}
-                  </p>
+                  <h2 className="text-sm font-bold text-risk-high">{t('errorTitle')}</h2>
+                  <p className="text-xs text-ink-secondary leading-relaxed">{errorMessage}</p>
                 </div>
               </div>
               <Button variant="outline" size="sm" onClick={() => setUiState('empty')}>
-                {t('close')}
+                {t('dismissBtn')}
               </Button>
             </Card>
           )}
 
-          {/* STATE 4: SUCCESS REPORT VIEW */}
           {uiState === 'success' && report && (
             <EvidenceReportView report={report} analyzedText={analyzedText} />
           )}

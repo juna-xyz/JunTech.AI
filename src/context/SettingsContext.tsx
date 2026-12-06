@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Language, Theme, TRANSLATIONS, TranslationKey } from '../i18n/translations';
 
 interface SettingsContextValue {
@@ -6,6 +6,8 @@ interface SettingsContextValue {
   setLanguage: (lang: Language) => void;
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  reducedMotion: boolean;
+  setReducedMotion: (reduced: boolean) => void;
   t: (key: TranslationKey) => string;
   isSettingsOpen: boolean;
   setIsSettingsOpen: (open: boolean) => void;
@@ -15,6 +17,7 @@ const SettingsContext = createContext<SettingsContextValue | undefined>(undefine
 
 const STORAGE_KEY_LANG = 'cyberguard_language';
 const STORAGE_KEY_THEME = 'cyberguard_theme';
+const STORAGE_KEY_REDUCED_MOTION = 'cyberguard_reduced_motion';
 
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
@@ -22,7 +25,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const saved = localStorage.getItem(STORAGE_KEY_LANG);
       if (saved === 'en' || saved === 'id') return saved;
     } catch {
-      // Fallback
+      // Fallback to Indonesian default
     }
     return 'id';
   });
@@ -30,16 +33,30 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [theme, setThemeState] = useState<Theme>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_THEME);
-      if (saved === 'dark' || saved === 'light') return saved;
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // Fallback to Command Center dark navy default
+    }
+    return 'dark';
+  });
+
+  const [reducedMotion, setReducedMotionState] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_REDUCED_MOTION);
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+      if (typeof window !== 'undefined' && window.matchMedia) {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
     } catch {
       // Fallback
     }
-    return 'light';
+    return false;
   });
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // Sinkronisasi kelas dark pada <html>
+  // Sync dark class & theme-color meta tag on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -47,34 +64,62 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } else {
       root.classList.remove('dark');
     }
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#080F1F' : '#F4F7FB');
+    }
+
     try {
       localStorage.setItem(STORAGE_KEY_THEME, theme);
     } catch {
-      // Ignore storage error
+      // Ignore storage write error
     }
   }, [theme]);
 
-  // Sinkronisasi atribut lang pada <html>
+  // Sync reduced-motion class on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (reducedMotion) {
+      root.classList.add('reduced-motion');
+    } else {
+      root.classList.remove('reduced-motion');
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY_REDUCED_MOTION, String(reducedMotion));
+    } catch {
+      // Ignore storage write error
+    }
+  }, [reducedMotion]);
+
+  // Sync lang attribute on <html>
   useEffect(() => {
     document.documentElement.lang = language;
     try {
       localStorage.setItem(STORAGE_KEY_LANG, language);
     } catch {
-      // Ignore storage error
+      // Ignore storage write error
     }
   }, [language]);
 
-  const setLanguage = (lang: Language) => {
+  const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
-  };
+  }, []);
 
-  const setTheme = (t: Theme) => {
-    setThemeState(t);
-  };
+  const setTheme = useCallback((nextTheme: Theme) => {
+    setThemeState(nextTheme);
+  }, []);
 
-  const t = (key: TranslationKey): string => {
-    return TRANSLATIONS[language][key] ?? TRANSLATIONS.id[key] ?? key;
-  };
+  const setReducedMotion = useCallback((reduced: boolean) => {
+    setReducedMotionState(reduced);
+  }, []);
+
+  const t = useCallback(
+    (key: TranslationKey): string => {
+      return TRANSLATIONS[language][key] ?? TRANSLATIONS.id[key] ?? key;
+    },
+    [language]
+  );
 
   return (
     <SettingsContext.Provider
@@ -83,6 +128,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setLanguage,
         theme,
         setTheme,
+        reducedMotion,
+        setReducedMotion,
         t,
         isSettingsOpen,
         setIsSettingsOpen,
