@@ -1,7 +1,7 @@
-# Visual & Anti-Slop Audit Report — CyberGuard AI
+# Visual & Anti-Slop Audit Report — JunTech.AI
 
-**Project Name:** CyberGuard AI  
-**Project Slug:** `cyberguard-ai`  
+**Project Name:** JunTech.AI  
+**Project Slug:** `juntech-ai`  
 **Audit Date:** 2026-10-21  
 **Auditor Role:** Principal Design QA & Visual Systems Auditor  
 **Audit Context:** Pre-Code Verification of Specifications & Visual Architecture (`design.md` & `fr-spec.md`)  
@@ -12,7 +12,7 @@
 
 ## 1. Executive Summary
 
-Audit ini dilakukan berdasarkan protokol 5 Pilar Anti-Slop dari skill `stitch-review` dan guardrails [AGENTS.md](file:///home/rejuna/Documents/CyberGuard.AI/AGENTS.md). Evaluasi dilakukan terhadap cetak biru desain global [design.md](file:///home/rejuna/Documents/CyberGuard.AI/.agents/memory/frontend-design/cyberguard-ai/design.md) dan spesifikasi fungsional [fr-spec.md](file:///home/rejuna/Documents/CyberGuard.AI/.agents/memory/fr-spec/cyberguard-ai/fr-spec.md) untuk memastikan tidak ada cacat estetika AI murahan (*AI-tells*), pelanggaran aksesibilitas, atau kotak abu-abu placeholder sebelum kode komponen React ditulis.
+Audit ini dilakukan berdasarkan protokol 5 Pilar Anti-Slop dari skill `stitch-review` dan guardrails [AGENTS.md](file:///home/rejuna/Documents/JunTech.AI/AGENTS.md). Evaluasi dilakukan terhadap cetak biru desain global [design.md](file:///home/rejuna/Documents/JunTech.AI/.agents/memory/frontend-design/juntech-ai/design.md) dan spesifikasi fungsional [fr-spec.md](file:///home/rejuna/Documents/JunTech.AI/.agents/memory/fr-spec/juntech-ai/fr-spec.md) untuk memastikan tidak ada cacat estetika AI murahan (*AI-tells*), pelanggaran aksesibilitas, atau kotak abu-abu placeholder sebelum kode komponen React ditulis.
 
 ---
 
@@ -65,7 +65,7 @@ Pemeriksaan ketat terhadap ciri khas template AI murahan:
 
 | Prioritas | Kategori | Temuan Audit | Rekomendasi Solusi untuk Fase 8 |
 |---|---|---|---|
-| **P1 (Major)** | Visual Asset | Hero section membutuhkan *visual anchor* nyata agar tidak terasa sepi. | Hasilkan foto editorial riil via Google Imagen (`generate_image`) pada Fase 7 dan simpan di `public/assets/images/hero-cyberguard.webp`. |
+| **P1 (Major)** | Visual Asset | Hero section membutuhkan *visual anchor* nyata agar tidak terasa sepi. | Hasilkan foto editorial riil via Google Imagen (`generate_image`) pada Fase 7 dan simpan di `public/assets/images/hero-juntech.webp`. |
 | **P1 (Major)** | Accessibility | Hasil analisis pesan membutuhkan pembacaan non-warna. | Lengkapi badge risiko kualitatif dengan ikon status semantik Lucide React (`ShieldAlert`, `AlertTriangle`, `ShieldCheck`). |
 | **P2 (Polish)** | Performance | Pemuatan gambar hero dapat memperlambat LCP jika tidak dioptimalkan. | Pasang atribut `loading="eager"` dan `fetchpriority="high"` khusus pada gambar hero di layar beranda. |
 
@@ -73,4 +73,4 @@ Pemeriksaan ketat terhadap ciri khas template AI murahan:
 
 ## 4. Kesimpulan Audit
 
-Spesifikasi desain dan fungsional CyberGuard AI dinyatakan **LULUS AUDIT (APPROVED)** dengan nilai **96/100**. Proyek memiliki fondasi visual yang kuat, bersih dari klise AI, ramah aksesibilitas, dan siap untuk tahap sintesis aset visual nyata (Fase 7).
+Spesifikasi desain dan fungsional JunTech.AI dinyatakan **LULUS AUDIT (APPROVED)** dengan nilai **96/100**. Proyek memiliki fondasi visual yang kuat, bersih dari klise AI, ramah aksesibilitas, dan siap untuk tahap sintesis aset visual nyata (Fase 7).

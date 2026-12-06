@@ -11,6 +11,14 @@ Aplikasi ini menggunakan alur **Analyze → Explain → Educate** dengan memaduk
 
 ---
 
+## Riwayat Proyek & Rebranding
+
+Proyek ini pada awalnya dibangun secara khusus untuk memenuhi tugas **OsJur (Ospek Jurusan)** dengan tujuan membantu mahasiswa dan pengguna umum memahami ancaman pesan mencurigakan secara praktis.
+
+Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis bukti, pemisahan integrasi Gemini AI di sisi server, serta perombakan desain menjadi *Modern Cybersecurity Command Center*—proyek ini resmi di-rebranding menjadi **JunTech.AI**. Ke depannya, **JunTech.AI** dipersiapkan untuk terus dikembangkan secara berkelanjutan dan terintegrasi ke dalam ekosistem **JunSpace**.
+
+---
+
 ## Fitur Utama
 
 1. **Beranda Edukasi & Sandbox Pemindaian Cepat (`/`)**:
