@@ -1,84 +1,137 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { handleGeminiAnalyze } from '../server/geminiProxyHandler.js';
-
-interface VercelLikeRequest extends IncomingMessage {
-  body?: unknown;
-}
-
-interface VercelLikeResponse extends ServerResponse {
-  status?: (code: number) => VercelLikeResponse;
-  json?: (data: unknown) => void;
-}
 
 const MAX_BODY_BYTES = 16 * 1024;
 
-function readRequestBody(req: VercelLikeRequest): Promise<unknown> {
-  if (req.body !== undefined) {
-    if (typeof req.body === 'string') {
-      return Promise.resolve(JSON.parse(req.body));
-    }
-    return Promise.resolve(req.body);
+class PayloadTooLargeError extends Error {
+  constructor() {
+    super('Request body exceeds 16KB limit.');
+    this.name = 'PayloadTooLargeError';
   }
-
-  return new Promise((resolve, reject) => {
-    let raw = '';
-    let byteCount = 0;
-
-    req.on('data', (chunk: Buffer | string) => {
-      const str = typeof chunk === 'string' ? chunk : chunk.toString('utf8');
-      byteCount += Buffer.byteLength(str, 'utf8');
-      if (byteCount > MAX_BODY_BYTES) {
-        reject(new Error('PAYLOAD_TOO_LARGE'));
-        return;
-      }
-      raw += str;
-    });
-
-    req.on('end', () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : {});
-      } catch {
-        reject(new Error('INVALID_JSON'));
-      }
-    });
-
-    req.on('error', reject);
-  });
 }
 
-function sendJson(res: VercelLikeResponse, statusCode: number, payload: Record<string, unknown>): void {
-  if (typeof res.status === 'function') {
-    const statusRes = res.status(statusCode);
-    if (typeof statusRes.json === 'function') {
-      statusRes.json(payload);
-      return;
-    }
-  }
-  res.statusCode = statusCode;
-  res.setHeader('Content-Type', 'application/json');
-  res.end(JSON.stringify(payload));
-}
-
-export default async function handler(req: VercelLikeRequest, res: VercelLikeResponse): Promise<void> {
-  if (req.method !== 'POST') {
-    sendJson(res, 405, { error: 'Method not allowed' });
-    return;
+async function readBodyTextWithLimit(request: Request, maxBytes: number): Promise<string> {
+  if (!request.body) {
+    return '';
   }
 
-  let parsedBody: unknown;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
   try {
-    parsedBody = await readRequestBody(req);
-  } catch (err: unknown) {
-    const isTooLarge = err instanceof Error && err.message === 'PAYLOAD_TOO_LARGE';
-    sendJson(res, isTooLarge ? 413 : 400, {
-      error: isTooLarge ? 'Request payload exceeds 16KB limit.' : 'Invalid JSON payload.',
-    });
-    return;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      if (value) {
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel();
+          throw new PayloadTooLargeError();
+        }
+        chunks.push(value);
+      }
+    }
+  } finally {
+    reader.releaseLock();
   }
 
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
 
-  const result = await handleGeminiAnalyze(parsedBody, apiKey, model);
-  sendJson(res, result.status, result.payload);
+  return new TextDecoder().decode(merged);
 }
+
+export default {
+  async fetch(request: Request): Promise<Response> {
+    if (request.method !== 'POST') {
+      return Response.json(
+        {
+          configured: false,
+          available: false,
+          error: 'Method not allowed. Use POST.',
+        },
+        {
+          status: 405,
+          headers: { Allow: 'POST' },
+        }
+      );
+    }
+
+    const contentLengthHeader = request.headers.get('content-length');
+    if (contentLengthHeader !== null) {
+      const declaredLength = Number(contentLengthHeader);
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+        return Response.json(
+          {
+            configured: false,
+            available: false,
+            error: 'Request payload too large (maximum 16KB).',
+          },
+          { status: 413 }
+        );
+      }
+    }
+
+    let rawBody = '';
+    try {
+      rawBody = await readBodyTextWithLimit(request, MAX_BODY_BYTES);
+    } catch (error: unknown) {
+      if (error instanceof PayloadTooLargeError) {
+        return Response.json(
+          {
+            configured: false,
+            available: false,
+            error: 'Request payload too large (maximum 16KB).',
+          },
+          { status: 413 }
+        );
+      }
+
+      return Response.json(
+        {
+          configured: false,
+          available: false,
+          error: 'Failed to read request body.',
+        },
+        { status: 400 }
+      );
+    }
+
+    if (rawBody.trim().length === 0) {
+      return Response.json(
+        {
+          configured: false,
+          available: false,
+          error: 'Request body must contain valid JSON.',
+        },
+        { status: 400 }
+      );
+    }
+
+    let parsedBody: unknown;
+    try {
+      parsedBody = JSON.parse(rawBody);
+    } catch {
+      return Response.json(
+        {
+          configured: false,
+          available: false,
+          error: 'Invalid JSON request body.',
+        },
+        { status: 400 }
+      );
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY || '';
+    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+
+    const result = await handleGeminiAnalyze(parsedBody, apiKey, model);
+    return Response.json(result.payload, { status: result.status });
+  },
+};
