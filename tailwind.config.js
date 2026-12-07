@@ -9,7 +9,6 @@ export default {
     extend: {
       colors: {
         canvas: 'var(--color-canvas)',
-        glass: 'var(--color-glass)',
         surface: {
           DEFAULT: 'var(--color-surface)',
           elevated: 'var(--color-surface-elevated)',
@@ -33,26 +32,41 @@ export default {
           deep: 'var(--color-brand-deep)',
           highlight: 'var(--color-brand-highlight)',
         },
-        cyan: {
-          DEFAULT: 'var(--color-cyan)',
-          soft: 'var(--color-cyan-soft)',
-          border: 'var(--color-cyan-border)',
+        accent: {
+          DEFAULT: 'var(--color-accent)',
+          soft: 'var(--color-accent-soft)',
+          border: 'var(--color-accent-border)',
         },
         risk: {
           high: {
             DEFAULT: 'var(--color-risk-high)',
+            ink: 'var(--color-risk-high-ink)',
             soft: 'var(--color-risk-high-soft)',
             border: 'var(--color-risk-high-border)',
           },
           medium: {
             DEFAULT: 'var(--color-risk-medium)',
+            ink: 'var(--color-risk-medium-ink)',
             soft: 'var(--color-risk-medium-soft)',
             border: 'var(--color-risk-medium-border)',
           },
           low: {
             DEFAULT: 'var(--color-risk-low)',
+            ink: 'var(--color-risk-low-ink)',
             soft: 'var(--color-risk-low-soft)',
             border: 'var(--color-risk-low-border)',
+          },
+        },
+        trigger: {
+          crit: {
+            bg: 'var(--color-trigger-crit-bg)',
+            ink: 'var(--color-trigger-crit-ink)',
+            border: 'var(--color-trigger-crit-border)',
+          },
+          warn: {
+            bg: 'var(--color-trigger-warn-bg)',
+            ink: 'var(--color-trigger-warn-ink)',
+            border: 'var(--color-trigger-warn-border)',
           },
         },
       },
@@ -63,7 +77,7 @@ export default {
         modal: 'var(--radius-modal)',
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       boxShadow: {

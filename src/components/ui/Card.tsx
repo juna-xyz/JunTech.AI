@@ -16,9 +16,9 @@ export const Card: React.FC<CardProps> = ({
   const variantStyles = {
     surface: 'bg-surface border border-hairline shadow-card',
     muted: 'bg-surface-muted border border-hairline',
-    glass: 'bg-glass backdrop-blur-md border border-hairline-strong shadow-card',
+    glass: 'bg-surface border border-hairline-strong shadow-card',
     interactive:
-      'bg-surface border border-hairline hover:border-cyan-border hover:bg-surface-elevated hover:shadow-card hover:-translate-y-0.5 transition-all duration-150 cursor-pointer',
+      'bg-surface border border-hairline hover:border-hairline-strong hover:bg-surface-elevated transition-colors duration-150 cursor-pointer',
   }[variant];
 
   const paddingStyles = {

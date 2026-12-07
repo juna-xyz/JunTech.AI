@@ -26,13 +26,13 @@ export const AiResultCard: React.FC<AiResultCardProps> = ({
   const { t } = useSettings();
 
   return (
-    <Card variant="glass" className="border-brand-border space-y-3.5">
+    <Card variant="surface" className="border-brand-border space-y-3.5">
       <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline flex-wrap">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
-          <span className="text-xs font-bold text-cyan">{t('aiResultHeader')}</span>
+          <Sparkles className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+          <span className="text-xs font-bold text-accent">{t('aiResultHeader')}</span>
           {aiStatus === 'error' && (
-            <span className="text-[10px] text-risk-medium font-semibold bg-risk-medium-soft px-1.5 py-0.5 rounded border border-risk-medium-border">
+            <span className="text-[10px] text-risk-medium-ink font-semibold bg-risk-medium-soft px-1.5 py-0.5 rounded border border-risk-medium-border">
               {t('aiPrevResultBadge')}
             </span>
           )}
@@ -53,7 +53,7 @@ export const AiResultCard: React.FC<AiResultCardProps> = ({
       </div>
 
       <div className="flex items-start gap-2 px-3 py-2 rounded-control bg-surface-muted border border-hairline text-[11px] text-ink-muted">
-        <Info className="w-3.5 h-3.5 shrink-0 text-cyan mt-0.5" aria-hidden="true" />
+        <Info className="w-3.5 h-3.5 shrink-0 text-brand mt-0.5" aria-hidden="true" />
         <span>{t('aiDisclaimer')}</span>
       </div>
 
@@ -76,7 +76,7 @@ export const AiResultCard: React.FC<AiResultCardProps> = ({
               <ul className="space-y-1">
                 {aiResult.indicators.map((ind, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-ink-secondary">
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-cyan shrink-0" aria-hidden="true" />
+                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                     <span className="leading-relaxed">{ind}</span>
                   </li>
                 ))}
@@ -115,7 +115,7 @@ export const AiResultCard: React.FC<AiResultCardProps> = ({
               className={`text-xs inline-flex items-center gap-1.5 font-semibold focus-ring rounded ${
                 cooldownSeconds > 0
                   ? 'text-ink-muted opacity-50 cursor-not-allowed'
-                  : 'text-cyan hover:underline cursor-pointer'
+                  : 'text-accent hover:underline cursor-pointer'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />

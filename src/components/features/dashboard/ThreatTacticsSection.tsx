@@ -25,7 +25,7 @@ const TACTIC_ICONS = [
   <Clock className="w-5 h-5 text-risk-medium" key="clock" aria-hidden="true" />,
   <KeyRound className="w-5 h-5 text-risk-high" key="key" aria-hidden="true" />,
   <FileWarning className="w-5 h-5 text-risk-high" key="file" aria-hidden="true" />,
-  <Gift className="w-5 h-5 text-cyan" key="gift" aria-hidden="true" />,
+  <Gift className="w-5 h-5 text-brand" key="gift" aria-hidden="true" />,
 ];
 
 export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({
@@ -45,7 +45,7 @@ export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({
     <section className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge bg-brand-soft border border-brand-border text-brand-highlight text-[11px] font-bold tracking-wider">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-accent">
             {t('tacticsBadge')}
           </span>
           <h2 className="text-2xl font-bold text-ink tracking-tight">{t('tacticsHeading')}</h2>
@@ -69,7 +69,7 @@ export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({
             <Card
               key={tactic.id}
               className={`space-y-4 transition-colors ${
-                isExpanded ? 'border-cyan-border bg-surface-elevated' : 'border-hairline'
+                isExpanded ? 'border-brand-border bg-surface' : 'border-hairline'
               }`}
             >
               <button
@@ -83,7 +83,7 @@ export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({
                     {TACTIC_ICONS[idx]}
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan block">
+                    <span className="text-[11px] font-semibold text-ink-muted block">
                       {badge}
                     </span>
                     <h3 className="text-base font-bold text-ink">{title}</h3>
@@ -102,8 +102,8 @@ export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({
               {isExpanded && (
                 <div className="pt-3 border-t border-hairline space-y-3 animate-cg-fade-up">
                   <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold text-risk-medium uppercase tracking-wider flex items-center gap-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="text-[11px] font-bold text-risk-medium-ink uppercase tracking-wider flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 text-risk-medium" aria-hidden="true" />
                       {t('tacticsRedFlagsLabel')}
                     </span>
                     <ul className="space-y-1 text-xs text-ink-secondary pl-1">
@@ -117,8 +117,8 @@ export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({
                   </div>
 
                   <div className="p-3 rounded-control bg-risk-low-soft/60 border border-risk-low-border space-y-1">
-                    <span className="text-[11px] font-bold text-risk-low uppercase tracking-wider flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="text-[11px] font-bold text-risk-low-ink uppercase tracking-wider flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-risk-low" aria-hidden="true" />
                       {t('tacticsDefenseLabel')}
                     </span>
                     <p className="text-xs text-ink-secondary leading-relaxed">{defense}</p>

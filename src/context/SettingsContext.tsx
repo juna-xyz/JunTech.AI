@@ -67,7 +67,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#080F1F' : '#F4F7FB');
+      themeMeta.setAttribute('content', theme === 'dark' ? '#0B0F17' : '#F7F8FA');
     }
 
     try {

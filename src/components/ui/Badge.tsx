@@ -4,7 +4,7 @@ import { ShieldAlert, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 
 export interface BadgeProps {
-  variant?: 'brand' | 'cyan' | 'neutral' | 'high' | 'medium' | 'low';
+  variant?: 'brand' | 'accent' | 'neutral' | 'high' | 'medium' | 'low';
   riskLevel?: RiskLevel;
   className?: string;
   children?: React.ReactNode;
@@ -27,12 +27,12 @@ export const Badge: React.FC<BadgeProps> = ({
     : variant || 'neutral';
 
   const variantStyles = {
-    brand: 'bg-brand-soft text-brand-highlight border-brand-border',
-    cyan: 'bg-cyan-soft text-cyan border-cyan-border',
+    brand: 'bg-brand-soft text-accent border-brand-border',
+    accent: 'bg-accent-soft text-accent border-accent-border',
     neutral: 'bg-surface-muted text-ink-muted border-hairline',
-    high: 'bg-risk-high-soft text-risk-high border-risk-high-border',
-    medium: 'bg-risk-medium-soft text-risk-medium border-risk-medium-border',
-    low: 'bg-risk-low-soft text-risk-low border-risk-low-border',
+    high: 'bg-risk-high-soft text-risk-high-ink border-risk-high-border',
+    medium: 'bg-risk-medium-soft text-risk-medium-ink border-risk-medium-border',
+    low: 'bg-risk-low-soft text-risk-low-ink border-risk-low-border',
   }[activeVariant];
 
   const renderIcon = () => {

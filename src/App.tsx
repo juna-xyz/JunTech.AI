@@ -50,7 +50,7 @@ export const AppContent: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink command-grid-bg transition-colors duration-150">
+    <div className="min-h-screen flex flex-col bg-canvas text-ink transition-colors duration-150">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-control focus:bg-brand focus:text-white focus:font-semibold"

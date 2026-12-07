@@ -3,45 +3,56 @@
 @tailwind utilities;
 
 :root {
-  /* Light Clarity Palette */
-  --color-canvas: #F4F7FB;
+  /* Swiss Editorial Light + Klein Blue */
+  --color-canvas: #F7F8FA;
   --color-surface: #FFFFFF;
-  --color-surface-elevated: #F8FAFC;
-  --color-surface-muted: #EDF2F8;
-  --color-glass: rgba(255, 255, 255, 0.86);
+  --color-surface-elevated: #F1F5F9;
+  --color-surface-muted: #F8FAFC;
 
   /* Structural Hairlines & Typography Ink */
-  --color-hairline: #DCE4F0;
-  --color-hairline-strong: #C3D0E2;
-  --color-ink: #0B1528;
-  --color-ink-secondary: #1E293B;
+  --color-hairline: #E2E8F0;
+  --color-hairline-strong: #CBD5E1;
+  --color-ink: #0F172A;
+  --color-ink-secondary: #334155;
   --color-ink-muted: #475569;
-  --color-ink-subtle: #64748B;
+  --color-ink-subtle: #5B6B80;
 
-  /* Primary Brand & Tech Highlights */
-  --color-brand: #2563EB;
-  --color-brand-hover: #1D4ED8;
+  /* Primary Brand (Klein Blue) & Secondary Accent */
+  --color-brand: #1D4ED8;
+  --color-brand-hover: #1E40AF;
   --color-brand-soft: #EFF6FF;
   --color-brand-border: #BFDBFE;
-  --color-brand-deep: #1E40AF;
-  --color-brand-highlight: #3B82F6;
+  --color-brand-deep: #1E3A8A;
+  --color-brand-highlight: #1D4ED8;
 
-  --color-cyan: #0891B2;
-  --color-cyan-soft: #ECFEFF;
-  --color-cyan-border: #A5F3FC;
+  --color-accent: #1D4ED8;
+  --color-accent-soft: #EFF6FF;
+  --color-accent-border: #BFDBFE;
 
   /* Semantic Qualitative Risk Colors */
-  --color-risk-high: #DC2626;
-  --color-risk-high-soft: #FEF2F2;
-  --color-risk-high-border: #FECACA;
+  --color-risk-high: #BE123C;
+  --color-risk-high-ink: #9F1239;
+  --color-risk-high-soft: #FFF1F2;
+  --color-risk-high-border: #FECDD3;
 
-  --color-risk-medium: #B45309;
+  --color-risk-medium: #D97706;
+  --color-risk-medium-ink: #9A4D05;
   --color-risk-medium-soft: #FFFBEB;
   --color-risk-medium-border: #FDE68A;
 
   --color-risk-low: #059669;
+  --color-risk-low-ink: #047857;
   --color-risk-low-soft: #ECFDF5;
   --color-risk-low-border: #A7F3D0;
+
+  /* High-Contrast Trigger Word Highlight Tokens */
+  --color-trigger-crit-bg: #FFE4E6;
+  --color-trigger-crit-ink: #9F1239;
+  --color-trigger-crit-border: #FDA4AF;
+
+  --color-trigger-warn-bg: #FEF3C7;
+  --color-trigger-warn-ink: #92400E;
+  --color-trigger-warn-border: #F59E0B;
 
   /* Corner Radii */
   --radius-badge: 6px;
@@ -49,57 +60,68 @@
   --radius-card: 16px;
   --radius-modal: 20px;
 
-  /* Elevation & Shadows */
-  --shadow-subtle: 0 1px 3px rgba(11, 21, 40, 0.06), 0 1px 2px rgba(11, 21, 40, 0.04);
-  --shadow-card: 0 6px 20px rgba(11, 21, 40, 0.05), 0 1px 3px rgba(11, 21, 40, 0.03);
-  --shadow-popover: 0 18px 38px rgba(11, 21, 40, 0.14), 0 4px 12px rgba(11, 21, 40, 0.06);
+  /* Minimal Hairline Elevation */
+  --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --shadow-popover: 0 12px 28px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
 .dark {
-  /* Modern Cybersecurity Command Center — Dark Navy (#080F1F) */
-  --color-canvas: #080F1F;
-  --color-surface: #0E1930;
-  --color-surface-elevated: #132240;
-  --color-surface-muted: #0B1428;
-  --color-glass: rgba(14, 25, 48, 0.72);
+  /* Deep Slate & Sapphire + Ice Periwinkle */
+  --color-canvas: #0B0F17;
+  --color-surface: #131A26;
+  --color-surface-elevated: #1A2333;
+  --color-surface-muted: #0F1520;
 
   /* Structural Hairlines & Typography Ink */
-  --color-hairline: rgba(148, 163, 184, 0.16);
-  --color-hairline-strong: rgba(148, 163, 184, 0.28);
-  --color-ink: #FFFFFF;
-  --color-ink-secondary: #E2E8F0;
-  --color-ink-muted: #94A3B8;
-  --color-ink-subtle: #7B8FA9;
+  --color-hairline: rgba(255, 255, 255, 0.08);
+  --color-hairline-strong: rgba(255, 255, 255, 0.14);
+  --color-ink: #F8FAFC;
+  --color-ink-secondary: #CBD5E1;
+  --color-ink-muted: #9CA3AF;
+  --color-ink-subtle: #848D9D;
 
-  /* Electric Blue Interactive Accent & Cyan Technology Highlight */
-  --color-brand: #2563EB;
-  --color-brand-hover: #3B82F6;
-  --color-brand-soft: rgba(37, 99, 235, 0.16);
-  --color-brand-border: rgba(59, 130, 246, 0.40);
+  /* Sapphire Blue Primary & Ice Periwinkle Accent */
+  --color-brand: #3B82F6;
+  --color-brand-hover: #2563EB;
+  --color-brand-soft: rgba(59, 130, 246, 0.14);
+  --color-brand-border: rgba(59, 130, 246, 0.30);
   --color-brand-deep: #1D4ED8;
-  --color-brand-highlight: #60A5FA;
+  --color-brand-highlight: #93C5FD;
 
-  --color-cyan: #22D3EE;
-  --color-cyan-soft: rgba(34, 211, 238, 0.12);
-  --color-cyan-border: rgba(34, 211, 238, 0.34);
+  --color-accent: #93C5FD;
+  --color-accent-soft: rgba(147, 197, 253, 0.10);
+  --color-accent-border: rgba(147, 197, 253, 0.22);
 
   /* Semantic Qualitative Risk Colors */
   --color-risk-high: #FB7185;
-  --color-risk-high-soft: rgba(244, 63, 94, 0.14);
-  --color-risk-high-border: rgba(244, 63, 94, 0.34);
+  --color-risk-high-ink: #FB7185;
+  --color-risk-high-soft: rgba(251, 113, 133, 0.14);
+  --color-risk-high-border: rgba(251, 113, 133, 0.32);
 
   --color-risk-medium: #FBBF24;
-  --color-risk-medium-soft: rgba(245, 158, 11, 0.14);
-  --color-risk-medium-border: rgba(245, 158, 11, 0.34);
+  --color-risk-medium-ink: #FBBF24;
+  --color-risk-medium-soft: rgba(251, 191, 36, 0.12);
+  --color-risk-medium-border: rgba(251, 191, 36, 0.28);
 
   --color-risk-low: #34D399;
-  --color-risk-low-soft: rgba(16, 185, 129, 0.14);
-  --color-risk-low-border: rgba(16, 185, 129, 0.34);
+  --color-risk-low-ink: #34D399;
+  --color-risk-low-soft: rgba(52, 211, 153, 0.12);
+  --color-risk-low-border: rgba(52, 211, 153, 0.28);
 
-  /* Elevation Shadows */
-  --shadow-subtle: 0 2px 6px rgba(2, 6, 18, 0.40);
-  --shadow-card: 0 10px 28px rgba(2, 6, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-popover: 0 24px 48px rgba(2, 6, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* High-Contrast Trigger Word Highlight Tokens */
+  --color-trigger-crit-bg: rgba(251, 113, 133, 0.16);
+  --color-trigger-crit-ink: #FB7185;
+  --color-trigger-crit-border: rgba(251, 113, 133, 0.40);
+
+  --color-trigger-warn-bg: rgba(251, 191, 36, 0.14);
+  --color-trigger-warn-ink: #FBBF24;
+  --color-trigger-warn-border: rgba(251, 191, 36, 0.34);
+
+  /* Flat Hairline Elevation */
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-popover: 0 16px 36px rgba(0, 0, 0, 0.56);
 }
 
 @layer base {
@@ -110,30 +132,21 @@
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+    font-family: Inter, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
   }
 }
 
-/* Subtle Command Center atmospheric grid (<=4% opacity, zero clutter) */
-.command-grid-bg {
-  background-image:
-    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(37, 99, 235, 0.14), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 85% 10%, rgba(34, 211, 238, 0.08), transparent 65%),
-    radial-gradient(circle, rgba(148, 163, 184, 0.10) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 28px 28px;
-}
-
 /* Accessible focus visible utility */
 .focus-ring {
-  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
 }
 
-/* GPU-accelerated Motion Choreography */
+/* Crisp GPU-accelerated UI transitions */
 @keyframes cgFadeUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
@@ -144,7 +157,7 @@
 @keyframes cgModalIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.98);
+    transform: translate3d(0, 4px, 0) scale(0.99);
   }
   to {
     opacity: 1;
@@ -152,40 +165,12 @@
   }
 }
 
-@keyframes cgScanBeam {
-  0% {
-    transform: translate3d(-100%, 0, 0);
-  }
-  100% {
-    transform: translate3d(200%, 0, 0);
-  }
-}
-
-@keyframes cgPulseSoft {
-  0%, 100% {
-    opacity: 0.75;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-
 .animate-cg-fade-up {
-  animation: cgFadeUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cgFadeUp 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-cg-modal-in {
-  animation: cgModalIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-cg-scan-beam {
-  animation: cgScanBeam 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-.animate-cg-pulse {
-  animation: cgPulseSoft 2.2s ease-in-out infinite;
+  animation: cgModalIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Reduced motion support (OS preference + explicit Settings toggle) */

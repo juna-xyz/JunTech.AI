@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/assets/images/juntech-shield.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080F1F" />
+    <meta name="theme-color" content="#0B0F17" />
     <title>JunTech.AI — Think Before You Click | Platform Edukasi & Analisis Keamanan Siber</title>
     <meta name="description" content="JunTech.AI adalah platform edukasi keamanan digital dan analisis pesan mencurigakan untuk mengenali taktik rekayasa sosial, phishing, dan tautan berbahaya berbasis bukti." />
     <script>
@@ -15,7 +15,7 @@
           if (savedTheme === 'light') {
             root.classList.remove('dark');
             var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#F4F7FB');
+            if (meta) meta.setAttribute('content', '#F7F8FA');
           } else {
             root.classList.add('dark');
           }
@@ -30,12 +30,12 @@
         }
       })();
     </script>
-    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Google Fonts: Inter, Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-canvas text-ink antialiased selection:bg-brand-soft selection:text-cyan font-sans min-h-screen">
+  <body class="bg-canvas text-ink antialiased selection:bg-brand-soft selection:text-ink font-sans min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

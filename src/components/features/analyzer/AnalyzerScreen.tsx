@@ -115,10 +115,10 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
     <div className="space-y-6">
       <div className="space-y-2 border-b border-hairline pb-5">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-cyan px-2.5 py-0.5 rounded-badge bg-cyan-soft border border-cyan-border">
+          <span className="text-xs font-semibold uppercase tracking-wider text-accent">
             {t('analyzerBadge')}
           </span>
-          <span className="text-xs text-ink-muted">{t('analyzerSubtitle')}</span>
+          <span className="text-xs text-ink-muted">· {t('analyzerSubtitle')}</span>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
@@ -130,7 +130,7 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
             </p>
           </div>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-control bg-surface border border-hairline text-xs font-medium text-ink-secondary shrink-0 shadow-subtle">
-            <span className="w-2 h-2 rounded-full bg-cyan animate-cg-pulse" aria-hidden="true" />
+            <span className="w-2 h-2 rounded-full bg-risk-low" aria-hidden="true" />
             <span>{t('engineStatusPill')}</span>
           </div>
         </div>
@@ -153,7 +153,7 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
           {uiState === 'empty' && (
             <Card variant="muted" className="text-center py-14 px-6 space-y-3">
               <div className="w-12 h-12 rounded-control bg-surface border border-hairline-strong flex items-center justify-center mx-auto shadow-subtle">
-                <FileText className="w-6 h-6 text-cyan" aria-hidden="true" />
+                <FileText className="w-6 h-6 text-brand" aria-hidden="true" />
               </div>
               <h2 className="text-base font-bold text-ink">{t('emptyTitle')}</h2>
               <p className="text-xs text-ink-muted max-w-md mx-auto leading-relaxed">
@@ -163,10 +163,7 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
           )}
 
           {uiState === 'loading' && (
-            <Card className="p-6 space-y-4 relative overflow-hidden">
-              <div className="relative h-1 w-full rounded-full bg-surface-muted overflow-hidden">
-                <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-cyan to-transparent animate-cg-scan-beam" />
-              </div>
+            <Card className="p-6 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-hairline">
                 <div className="h-5 bg-surface-elevated rounded w-1/3 animate-pulse" />
                 <div className="h-6 bg-surface-elevated rounded-badge w-28 animate-pulse" />
@@ -177,7 +174,7 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
                 <div className="h-16 bg-surface-muted rounded-control animate-pulse" />
               </div>
               <div className="text-center space-y-1 pt-2">
-                <p className="text-xs font-bold text-cyan">{t('loadingTitle')}</p>
+                <p className="text-xs font-bold text-accent">{t('loadingTitle')}</p>
                 <p className="text-[11px] text-ink-muted">{t('loadingDesc')}</p>
               </div>
             </Card>
@@ -188,7 +185,7 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-risk-high shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
-                  <h2 className="text-sm font-bold text-risk-high">{t('errorTitle')}</h2>
+                  <h2 className="text-sm font-bold text-risk-high-ink">{t('errorTitle')}</h2>
                   <p className="text-xs text-ink-secondary leading-relaxed">{errorMessage}</p>
                 </div>
               </div>

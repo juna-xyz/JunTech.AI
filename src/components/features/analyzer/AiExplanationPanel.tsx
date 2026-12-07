@@ -117,19 +117,19 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
     <div className="border-t-2 border-dashed border-hairline-strong pt-6 space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
+          <Sparkles className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
           <h3 className="text-xs font-bold text-ink uppercase tracking-wider">{t('aiTitle')}</h3>
         </div>
-        <span className="text-[11px] text-cyan font-medium bg-cyan-soft px-2.5 py-0.5 rounded-badge border border-cyan-border">
+        <span className="text-[11px] text-accent font-medium bg-accent-soft px-2.5 py-0.5 rounded-badge border border-accent-border">
           {t('aiOptional')}
         </span>
       </div>
 
       {aiStatus === 'idle' && (
-        <Card variant="glass" className="border-cyan-border/70 space-y-3.5">
+        <Card variant="surface" className="border-brand-border space-y-3.5">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-control bg-cyan-soft border border-cyan-border flex items-center justify-center shrink-0 mt-0.5">
-              <Sparkles className="w-4 h-4 text-cyan" aria-hidden="true" />
+            <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center shrink-0 mt-0.5">
+              <Sparkles className="w-4 h-4 text-brand" aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <p className="text-xs sm:text-sm font-bold text-ink">{t('aiConsentPrompt')}</p>
@@ -146,7 +146,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
               href="https://policies.google.com/privacy"
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-hairline bg-surface text-xs text-ink-muted hover:text-cyan transition-colors focus-ring"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-hairline bg-surface text-xs text-ink-muted hover:text-accent transition-colors focus-ring"
             >
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('privacyPolicy')}</span>
@@ -157,7 +157,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
 
       {aiStatus === 'loading' && (
         <Card className="flex items-center gap-3 py-5">
-          <Loader2 className="w-5 h-5 text-cyan animate-spin shrink-0" aria-hidden="true" />
+          <Loader2 className="w-5 h-5 text-brand animate-spin shrink-0" aria-hidden="true" />
           <div className="space-y-0.5 min-w-0 flex-1">
             <p className="text-xs font-bold text-ink">{t('aiLoading')}</p>
             <p className="text-[11px] text-ink-muted">{t('aiLoadingSub')}</p>
@@ -180,7 +180,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="text-xs font-semibold text-cyan hover:underline cursor-pointer focus-ring rounded"
+            className="text-xs font-semibold text-accent hover:underline cursor-pointer focus-ring rounded"
           >
             {t('aiBack')}
           </button>
@@ -195,7 +195,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
               <p className="text-xs font-bold text-ink">{t('aiErrorTitle')}</p>
               <p className="text-xs text-ink-secondary leading-relaxed">{aiError}</p>
               {isRateLimited && (
-                <p className="text-xs text-risk-medium font-medium leading-relaxed">
+                <p className="text-xs text-risk-medium-ink font-medium leading-relaxed">
                   {t('rateLimitCooldownText')}
                 </p>
               )}

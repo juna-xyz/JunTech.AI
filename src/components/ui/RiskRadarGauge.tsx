@@ -75,7 +75,7 @@ export const RiskRadarGauge: React.FC<RiskRadarGaugeProps> = ({ riskLevel, class
         <path
           d="M 48 114 A 72 72 0 0 1 192 114"
           fill="none"
-          stroke="var(--color-cyan-border)"
+          stroke="var(--color-hairline-strong)"
           strokeWidth="1.5"
           strokeDasharray="3 5"
         />
@@ -85,7 +85,7 @@ export const RiskRadarGauge: React.FC<RiskRadarGaugeProps> = ({ riskLevel, class
           x="26"
           y="133"
           textAnchor="middle"
-          fill="var(--color-risk-low)"
+          fill="var(--color-risk-low-ink)"
           fontSize="10"
           fontWeight="700"
         >
@@ -95,7 +95,7 @@ export const RiskRadarGauge: React.FC<RiskRadarGaugeProps> = ({ riskLevel, class
           x="120"
           y="12"
           textAnchor="middle"
-          fill="var(--color-risk-medium)"
+          fill="var(--color-risk-medium-ink)"
           fontSize="10"
           fontWeight="700"
         >
@@ -105,7 +105,7 @@ export const RiskRadarGauge: React.FC<RiskRadarGaugeProps> = ({ riskLevel, class
           x="214"
           y="133"
           textAnchor="middle"
-          fill="var(--color-risk-high)"
+          fill="var(--color-risk-high-ink)"
           fontSize="10"
           fontWeight="700"
         >
@@ -129,7 +129,7 @@ export const RiskRadarGauge: React.FC<RiskRadarGaugeProps> = ({ riskLevel, class
             strokeWidth="3.5"
             strokeLinecap="round"
           />
-          <circle cx="120" cy="34" r="4.5" fill="var(--color-cyan)" stroke="var(--color-surface)" strokeWidth="1.5" />
+          <circle cx="120" cy="34" r="4.5" fill="var(--color-brand)" stroke="var(--color-surface)" strokeWidth="1.5" />
         </g>
 
         {/* Pivot Hub */}

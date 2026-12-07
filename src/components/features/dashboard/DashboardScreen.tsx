@@ -52,20 +52,18 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   return (
     <div className="space-y-14 sm:space-y-16">
-      {/* SECTION 1: Asymmetric 60/40 Command Center Hero */}
+      {/* SECTION 1: Asymmetric 60/40 Editorial Hero */}
       <section className="pt-2 sm:pt-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-soft border border-cyan-border">
-              <span className="w-2 h-2 rounded-full bg-cyan animate-cg-pulse" aria-hidden="true" />
-              <span className="text-xs font-semibold text-cyan tracking-wide">
-                {t('heroBadge')}
-              </span>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-accent">
+              <ShieldCheck className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+              <span>{t('heroBadge')}</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-ink leading-[1.16] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-ink leading-[1.15] tracking-tight">
               {t('heroHeadingLead')}{' '}
-              <span className="text-cyan">{t('heroHeadingAccent')}</span>
+              <span className="text-accent">{t('heroHeadingAccent')}</span>
             </h1>
 
             <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-xl">
@@ -99,19 +97,19 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                 <span>{t('heroPill1')}</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
+                <CheckCircle2 className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
                 <span>{t('heroPill2')}</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-brand-highlight shrink-0" aria-hidden="true" />
+                <CheckCircle2 className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
                 <span>{t('heroPill3')}</span>
               </span>
             </div>
           </div>
 
-          {/* Right Column: Framed Hero Visual + Dark Navy Glass Overlay */}
+          {/* Right Column: Clean Editorial Framed Hero Visual */}
           <div className="lg:col-span-5">
-            <div className="relative rounded-card overflow-hidden border border-hairline-strong shadow-card bg-surface group">
+            <div className="rounded-card overflow-hidden border border-hairline bg-surface shadow-card">
               <img
                 src="/assets/images/hero-juntech.jpg"
                 alt={
@@ -119,23 +117,19 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                     ? 'Student inspecting a digital message carefully on a laptop before clicking'
                     : 'Pelajar memeriksa pesan digital di layar laptop dengan kritis sebelum mengeklik'
                 }
-                className="w-full h-[300px] sm:h-[360px] object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                className="w-full h-[240px] sm:h-[290px] object-cover object-center"
                 loading="eager"
               />
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-[#080F1F]/90 via-[#080F1F]/25 to-transparent pointer-events-none"
-                aria-hidden="true"
-              />
-              <div className="absolute bottom-4 left-4 right-4 bg-[#080F1F]/88 backdrop-blur-md p-3.5 rounded-control border border-cyan/30 shadow-card flex items-start gap-3">
-                <div className="w-9 h-9 rounded-control bg-brand/25 border border-cyan/40 flex items-center justify-center shrink-0 mt-0.5">
-                  <ShieldCheck className="w-5 h-5 text-cyan" aria-hidden="true" />
+              <div className="p-4 border-t border-hairline bg-surface flex items-start gap-3">
+                <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center shrink-0 mt-0.5">
+                  <ShieldCheck className="w-5 h-5 text-brand" aria-hidden="true" />
                 </div>
                 <div className="space-y-0.5 min-w-0">
-                  <span className="text-[10px] font-bold tracking-wider uppercase text-cyan block">
+                  <span className="text-[10px] font-bold tracking-wider uppercase text-accent block">
                     {t('heroOverlayStatus')}
                   </span>
-                  <h2 className="text-xs font-bold text-white">{t('heroOverlayTitle')}</h2>
-                  <p className="text-[11px] text-slate-300 leading-snug">
+                  <h2 className="text-xs font-bold text-ink">{t('heroOverlayTitle')}</h2>
+                  <p className="text-[11px] text-ink-muted leading-snug">
                     {t('heroOverlaySubtitle')}
                   </p>
                 </div>
@@ -148,7 +142,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       {/* SECTION 2: Analyze -> Explain -> Educate 3-Step Framework */}
       <section className="space-y-6">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge bg-cyan-soft border border-cyan-border text-cyan text-[11px] font-bold tracking-wider">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-accent">
             {t('frameworkBadge')}
           </span>
           <h2 className="text-2xl font-bold text-ink tracking-tight">{t('frameworkHeading')}</h2>
@@ -160,15 +154,15 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <Card
               key={step.num}
               className={`space-y-3 ${
-                step.highlight ? 'border-cyan-border bg-surface-elevated' : 'border-hairline'
+                step.highlight ? 'border-brand-border bg-surface' : 'border-hairline'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <div
                   className={`w-8 h-8 rounded-badge font-bold text-xs flex items-center justify-center border ${
                     step.highlight
-                      ? 'bg-cyan-soft text-cyan border-cyan-border'
-                      : 'bg-brand-soft text-brand-highlight border-brand-border'
+                      ? 'bg-brand text-white border-transparent'
+                      : 'bg-surface-muted text-ink-secondary border-hairline'
                   }`}
                 >
                   {step.num}
@@ -196,12 +190,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       {/* SECTION 5: Quiz Callout & Transparency Footer Card */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card
-          variant="glass"
-          className="lg:col-span-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border-cyan-border/70"
+          variant="surface"
+          className="lg:col-span-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border-hairline-strong"
         >
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border text-xs font-semibold">
-              <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
+              <GraduationCap className="w-4 h-4 text-brand" aria-hidden="true" />
               <span>{t('quizBadge')}</span>
             </div>
             <h3 className="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
@@ -222,7 +216,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
         <Card variant="muted" className="lg:col-span-5 flex items-start gap-3.5 border-hairline">
           <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center shrink-0 mt-0.5">
-            <Info className="w-4 h-4 text-brand-highlight" aria-hidden="true" />
+            <Info className="w-4 h-4 text-brand" aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <h4 className="text-xs font-bold text-ink uppercase tracking-wider">
