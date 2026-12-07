@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSettings } from '../../context/SettingsContext';
-import { X, Sun, Moon, Globe, Palette } from 'lucide-react';
+import { clearExplanationCache } from '../../services/analyzer/geminiClient';
+import { X, Sun, Moon, Globe, SlidersHorizontal, Sparkles, Trash2, CheckCircle2 } from 'lucide-react';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -8,13 +9,26 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
-  const { language, setLanguage, theme, setTheme, t } = useSettings();
-  const modalRef = useRef<HTMLDivElement>(null);
+  const {
+    language,
+    setLanguage,
+    theme,
+    setTheme,
+    reducedMotion,
+    setReducedMotion,
+    t,
+  } = useSettings();
 
-  // Tutup dengan tombol Esc
+  const modalRef = useRef<HTMLDivElement>(null);
+  const [cacheCleared, setCacheCleared] = useState(false);
+
   useEffect(() => {
+    if (!isOpen) {
+      setCacheCleared(false);
+      return;
+    }
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
@@ -22,37 +36,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Tutup jika klik di luar modal
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
         onClose();
       }
     };
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+    document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen, onClose]);
+
+  const handleClearCache = () => {
+    clearExplanationCache();
+    setCacheCleared(true);
+  };
 
   if (!isOpen) return null;
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-start justify-end sm:pt-20 sm:pr-8 p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150"
+    <div
+      className="fixed inset-0 z-50 flex items-center sm:items-start justify-center sm:justify-end sm:pt-20 sm:pr-8 p-4 bg-black/55 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-dialog-title"
     >
       <div
         ref={modalRef}
-        className="w-full max-w-sm rounded-card bg-surface border border-hairline shadow-popover p-5 space-y-5 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-sm rounded-modal bg-surface border border-hairline-strong shadow-popover p-5 space-y-5 animate-cg-modal-in"
       >
-        {/* Header Modal */}
+        {/* Modal Header */}
         <div className="flex items-center justify-between pb-3 border-b border-hairline">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand">
-              <Palette className="w-4 h-4" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-control bg-cyan-soft border border-cyan-border flex items-center justify-center text-cyan">
+              <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             </div>
             <h3 id="settings-dialog-title" className="text-sm font-bold text-ink">
               {t('settingsTitle')}
@@ -61,88 +78,143 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors focus-ring"
+            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors focus-ring cursor-pointer"
             aria-label={t('close')}
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Section 1: Bahasa / Language */}
+        {/* Section 1: Language */}
         <div className="space-y-2">
-          <label className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-brand" />
+          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+            <Globe className="w-3.5 h-3.5 text-cyan" aria-hidden="true" />
             <span>{t('languageLabel')}</span>
-          </label>
+          </span>
           <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
             <button
               type="button"
               onClick={() => setLanguage('id')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-control text-xs font-semibold transition-all cursor-pointer focus-ring ${
+              aria-pressed={language === 'id'}
+              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
                 language === 'id'
                   ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface/60'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
               }`}
             >
-              <span>🇮🇩</span>
               <span>Bahasa Indonesia</span>
             </button>
             <button
               type="button"
               onClick={() => setLanguage('en')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-control text-xs font-semibold transition-all cursor-pointer focus-ring ${
+              aria-pressed={language === 'en'}
+              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
                 language === 'en'
                   ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface/60'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
               }`}
             >
-              <span>🇬🇧</span>
               <span>English</span>
             </button>
           </div>
         </div>
 
-        {/* Section 2: Tampilan / Appearance */}
+        {/* Section 2: Theme */}
         <div className="space-y-2">
-          <label className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Sun className="w-3.5 h-3.5 text-brand" />
+          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+            <Moon className="w-3.5 h-3.5 text-cyan" aria-hidden="true" />
             <span>{t('themeLabel')}</span>
-          </label>
+          </span>
           <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
             <button
               type="button"
-              onClick={() => setTheme('light')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-control text-xs font-semibold transition-all cursor-pointer focus-ring ${
-                theme === 'light'
+              onClick={() => setTheme('dark')}
+              aria-pressed={theme === 'dark'}
+              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+                theme === 'dark'
                   ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface/60'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
               }`}
             >
-              <Sun className="w-3.5 h-3.5" />
-              <span>{t('themeLight')}</span>
+              <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('themeDark')}</span>
             </button>
             <button
               type="button"
-              onClick={() => setTheme('dark')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-control text-xs font-semibold transition-all cursor-pointer focus-ring ${
-                theme === 'dark'
+              onClick={() => setTheme('light')}
+              aria-pressed={theme === 'light'}
+              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+                theme === 'light'
                   ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface/60'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
               }`}
             >
-              <Moon className="w-3.5 h-3.5" />
-              <span>{t('themeDark')}</span>
+              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('themeLight')}</span>
             </button>
           </div>
         </div>
 
-        {/* Footer info note */}
+        {/* Section 3: Motion Preference */}
+        <div className="space-y-2">
+          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-cyan" aria-hidden="true" />
+            <span>{t('motionLabel')}</span>
+          </span>
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
+            <button
+              type="button"
+              onClick={() => setReducedMotion(false)}
+              aria-pressed={!reducedMotion}
+              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+                !reducedMotion
+                  ? 'bg-brand text-white shadow-subtle'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
+              }`}
+            >
+              {t('motionNormal')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setReducedMotion(true)}
+              aria-pressed={reducedMotion}
+              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+                reducedMotion
+                  ? 'bg-brand text-white shadow-subtle'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
+              }`}
+            >
+              {t('motionReduced')}
+            </button>
+          </div>
+        </div>
+
+        {/* Section 4: Clear AI Cache */}
+        <div className="space-y-2 pt-1">
+          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
+            {t('cacheSectionLabel')}
+          </span>
+          <button
+            type="button"
+            onClick={handleClearCache}
+            className="w-full min-h-[40px] flex items-center justify-center gap-2 px-3 py-2 rounded-control border border-hairline-strong bg-surface-muted hover:bg-surface-elevated text-xs font-semibold text-ink-secondary hover:text-cyan transition-colors focus-ring cursor-pointer"
+          >
+            {cacheCleared ? (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-risk-low" aria-hidden="true" />
+                <span className="text-risk-low">{t('cacheClearedMsg')}</span>
+              </>
+            ) : (
+              <>
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('clearCacheBtn')}</span>
+              </>
+            )}
+          </button>
+        </div>
+
         <div className="pt-2 border-t border-hairline text-center">
-          <p className="text-[11px] text-ink-subtle">
-            {language === 'id' 
-              ? 'Pengaturan tersimpan otomatis di peramban Anda.' 
-              : 'Preferences are saved automatically in your browser.'}
-          </p>
+          <p className="text-[11px] text-ink-subtle">{t('settingsSavedNote')}</p>
         </div>
       </div>
     </div>

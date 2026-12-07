@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActiveTab } from '../../types';
-import { ShieldAlert, ExternalLink } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, ExternalLink } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 
 interface FooterProps {
@@ -15,47 +15,51 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           {/* Brand Info */}
-          <div>
-            <div className="flex items-center gap-2 mb-2">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
               <span className="font-bold text-base text-ink">
-                JunTech<span className="text-brand">.AI</span>
+                JunTech<span className="text-cyan">.AI</span>
               </span>
-              <span className="text-[10px] font-semibold tracking-wide uppercase px-1.5 py-0.5 rounded bg-brand-soft dark:bg-[#1D3B66] text-brand dark:text-brand-highlight border border-brand-border dark:border-[#335583]">
+              <span className="text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border">
                 {t('categoryBadge')}
               </span>
             </div>
-            <p className="text-xs text-ink-muted leading-relaxed mb-3">
+            <p className="text-xs text-ink-muted leading-relaxed">
               {t('footerDesc')}
             </p>
-            <p className="text-xs font-semibold text-brand">#ThinkBeforeYouClick</p>
+            <p className="text-xs font-semibold text-cyan">{t('tagline')}</p>
           </div>
 
-          {/* Quick Nav */}
+          {/* Feature Navigation */}
           <div>
             <h4 className="text-xs font-bold text-ink uppercase tracking-wider mb-3">
               {t('footerNavTitle')}
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <button 
+                <button
+                  type="button"
                   onClick={() => onNavigate('dashboard')}
-                  className="text-ink-muted hover:text-brand transition-colors cursor-pointer text-left"
+                  className="text-ink-muted hover:text-cyan transition-colors cursor-pointer text-left focus-ring rounded"
                 >
                   {t('footerNavHome')}
                 </button>
               </li>
               <li>
-                <button 
+                <button
+                  type="button"
                   onClick={() => onNavigate('analyzer')}
-                  className="text-ink-muted hover:text-brand transition-colors cursor-pointer text-left"
+                  className="text-ink-muted hover:text-cyan transition-colors cursor-pointer text-left focus-ring rounded"
                 >
                   {t('footerNavAnalyzer')}
                 </button>
               </li>
               <li>
-                <button 
+                <button
+                  type="button"
                   onClick={() => onNavigate('quiz')}
-                  className="text-ink-muted hover:text-brand transition-colors cursor-pointer text-left"
+                  className="text-ink-muted hover:text-cyan transition-colors cursor-pointer text-left focus-ring rounded"
                 >
                   {t('footerNavQuiz')}
                 </button>
@@ -70,26 +74,28 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </h4>
             <ul className="space-y-2 text-xs text-ink-muted">
               <li>
-                <a 
-                  href="https://aduankonten.id" 
-                  target="_blank" 
+                <a
+                  href="https://aduankonten.id"
+                  target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center hover:text-brand transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-cyan transition-colors focus-ring rounded"
                 >
-                  AduanKonten.id (Komdigi) <ExternalLink className="w-3 h-3 ml-1" />
+                  <span>AduanKonten.id (Komdigi)</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
                 </a>
               </li>
               <li>
-                <a 
-                  href="https://patrolisiber.id" 
-                  target="_blank" 
+                <a
+                  href="https://patrolisiber.id"
+                  target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center hover:text-brand transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-cyan transition-colors focus-ring rounded"
                 >
-                  PatroliSiber.id (Bareskrim Polri) <ExternalLink className="w-3 h-3 ml-1" />
+                  <span>PatroliSiber.id (Bareskrim Polri)</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
                 </a>
               </li>
-              <li className="text-[11px] text-ink-subtle pt-1">
+              <li className="text-[11px] text-ink-subtle pt-1 leading-relaxed">
                 {t('footerEmergency')}
               </li>
             </ul>
@@ -97,14 +103,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         {/* Disclaimer Bar */}
-        <div className="pt-6 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[11px] text-ink-muted">
-            <ShieldAlert className="w-4 h-4 text-risk-medium shrink-0" />
-            <span>
-              {t('footerDisclaimer')}
-            </span>
+        <div className="pt-6 border-t border-hairline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-2 text-[11px] text-ink-muted">
+            <ShieldAlert className="w-4 h-4 text-risk-medium shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+            <span>{t('footerDisclaimer')}</span>
           </div>
-          <p className="text-[11px] text-ink-subtle">
+          <p className="text-[11px] text-ink-subtle shrink-0">
             &copy; {new Date().getFullYear()} {t('footerCopyright')}
           </p>
         </div>

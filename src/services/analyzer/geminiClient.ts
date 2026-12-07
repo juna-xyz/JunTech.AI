@@ -1,14 +1,12 @@
 /**
  * geminiClient.ts
- * AI Explanation — client untuk proxy /api/analyze di vite.config.ts.
- * Mengirim HANYA temuan sanitasi dari heuristik lokal (bukan teks mentah pengguna).
- * Mengoptimalkan penggunaan token, membatasi bukti hingga maks 3 snippet pendek,
- * dan menyediakan cache berbasis sesi (sessionStorage) per teks analisis normalisasi + bahasa.
+ * Client for server-side /api/analyze endpoint.
+ * Sends ONLY sanitized local heuristic findings (never raw personal text).
+ * Handles abort signals, 15s request timeout, HTTP 429 rate-limits, and sessionStorage cache.
  */
 
 import { AnalysisReport } from '../../types';
 
-/** Payload sanitasi yang dikirim ke proxy Gemini — BUKAN teks mentah user */
 export interface GeminiRequestPayload {
   riskLevel: string;
   indicatorCount: number;
@@ -16,7 +14,6 @@ export interface GeminiRequestPayload {
   detectedSnippets: string[];
 }
 
-/** Respons yang dikembalikan dari proxy */
 export interface GeminiExplanation {
   riskLevel: string;
   summary: string;
@@ -25,7 +22,6 @@ export interface GeminiExplanation {
   recommendations: string[];
 }
 
-/** Status dari pemanggilan AI */
 export type GeminiCallStatus =
   | 'idle'
   | 'consent_pending'
@@ -51,61 +47,79 @@ export class GeminiApiError extends Error {
   }
 }
 
-/** Timeout dalam milidetik untuk request ke proxy */
 const TIMEOUT_MS = 15_000;
-
-/** Prefix untuk cache penjelasan sesi */
-const SESSION_CACHE_PREFIX = 'cg_ai_exp_v1_';
+const SESSION_CACHE_PREFIX = 'jt_ai_exp_v2_';
 const memoryCache = new Map<string, GeminiExplanation>();
-
-/** Map untuk deduplikasi request identik yang sedang berlangsung */
 const inflightRequests = new Map<string, Promise<GeminiExplanation | null>>();
 
-/**
- * Normalisasi teks input analisis: hilangkan spasi berlebih dan lowercase
- */
 export function normalizeAnalysisInput(text: string): string {
   return text.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-/**
- * Hashing cepat djb2 untuk kunci cache sesi yang aman dan ringkas
- */
 function hashString(str: string): string {
   let hash = 5381;
-  for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) + hash) + str.charCodeAt(i);
+  for (let i = 0; i < str.length; i += 1) {
+    hash = (hash << 5) + hash + str.charCodeAt(i);
     hash |= 0;
   }
   return Math.abs(hash).toString(36);
 }
 
-/**
- * Menghasilkan cache key unik berbasis data temuan analisis sanitasi + bahasa.
- */
-export function getSanitizedAnalysisCacheKey(
-  input: AnalysisReport | string,
-  language: 'id' | 'en'
-): string {
-  const textToHash = typeof input === 'string'
-    ? input
-    : buildSanitizedText(buildSanitizedPayload(input));
-  const normalized = normalizeAnalysisInput(textToHash);
-  return `${SESSION_CACHE_PREFIX}${language}_${hashString(normalized)}`;
+export function buildSanitizedPayload(report: AnalysisReport): GeminiRequestPayload {
+  const snippets = report.detectedIndicators
+    .filter((i) => Boolean(i.detectedSnippet && i.detectedSnippet.trim()))
+    .map((i) => (i.detectedSnippet as string).trim().slice(0, 60))
+    .filter((snippet, idx, arr) => arr.indexOf(snippet) === idx)
+    .slice(0, 3);
+
+  return {
+    riskLevel: report.riskLevel,
+    indicatorCount: report.detectedIndicators.length,
+    indicatorLabels: report.detectedIndicators.map((i) => i.label).slice(0, 5),
+    detectedSnippets: snippets,
+  };
 }
 
-/**
- * Mengambil penjelasan yang tersimpan dalam sesi browser saat ini
- */
+function buildSanitizedText(payload: GeminiRequestPayload): string {
+  const indicatorList =
+    payload.indicatorLabels.length > 0
+      ? `Indicators: ${payload.indicatorLabels.join('; ')}`
+      : 'Indicators: None';
+
+  const snippetList =
+    payload.detectedSnippets.length > 0
+      ? `Snippets (max 3): ${payload.detectedSnippets.map((s) => `"${s}"`).join(', ')}`
+      : 'Snippets: None';
+
+  return [`Risk: ${payload.riskLevel}`, indicatorList, snippetList].join('\n');
+}
+
+export function getSanitizedAnalysisCacheKey(
+  report: AnalysisReport,
+  language: 'id' | 'en',
+  originalText?: string
+): string {
+  const indicatorSignature = report.detectedIndicators
+    .map((i) => i.id)
+    .sort()
+    .join(',');
+  const baseText = originalText
+    ? normalizeAnalysisInput(originalText)
+    : normalizeAnalysisInput(buildSanitizedText(buildSanitizedPayload(report)));
+
+  const composite = `${language}|${report.riskLevel}|${indicatorSignature}|${baseText}`;
+  return `${SESSION_CACHE_PREFIX}${language}_${hashString(composite)}`;
+}
+
 export function getCachedExplanation(
-  input: AnalysisReport | string,
-  language: 'id' | 'en'
+  report: AnalysisReport,
+  language: 'id' | 'en',
+  originalText?: string
 ): GeminiExplanation | null {
-  if (!input) return null;
-  const key = getSanitizedAnalysisCacheKey(input, language);
+  const key = getSanitizedAnalysisCacheKey(report, language, originalText);
 
   if (memoryCache.has(key)) {
-    return memoryCache.get(key) || null;
+    return memoryCache.get(key) ?? null;
   }
 
   try {
@@ -113,28 +127,26 @@ export function getCachedExplanation(
       const stored = window.sessionStorage.getItem(key);
       if (stored) {
         const parsed = JSON.parse(stored) as GeminiExplanation;
-        memoryCache.set(key, parsed);
-        return parsed;
+        if (isValidGeminiExplanation(parsed)) {
+          memoryCache.set(key, parsed);
+          return parsed;
+        }
       }
     }
   } catch {
-    // Abaikan kegagalan akses storage
+    // Ignore storage read error
   }
 
   return null;
 }
 
-/**
- * Menyimpan penjelasan ke sesi browser saat ini
- */
 export function setCachedExplanation(
-  input: AnalysisReport | string,
+  report: AnalysisReport,
   language: 'id' | 'en',
-  explanation: GeminiExplanation
+  explanation: GeminiExplanation,
+  originalText?: string
 ): void {
-  if (!input) return;
-  const key = getSanitizedAnalysisCacheKey(input, language);
-
+  const key = getSanitizedAnalysisCacheKey(report, language, originalText);
   memoryCache.set(key, explanation);
 
   try {
@@ -142,83 +154,78 @@ export function setCachedExplanation(
       window.sessionStorage.setItem(key, JSON.stringify(explanation));
     }
   } catch {
-    // Abaikan kegagalan akses storage
+    // Ignore storage quota errors
   }
 }
 
-/**
- * Membangun payload sanitasi dari laporan heuristik lokal.
- * HANYA menyertakan tingkat risiko, label indikator, dan maks 3 snippet pendek (<= 60 char).
- * TIDAK PERNAH menyertakan teks mentah pengguna.
- */
-export function buildSanitizedPayload(report: AnalysisReport): GeminiRequestPayload {
-  const snippets = report.detectedIndicators
-    .filter(i => Boolean(i.detectedSnippet && i.detectedSnippet.trim()))
-    .map(i => (i.detectedSnippet as string).trim().slice(0, 60))
-    .filter((snippet, idx, arr) => arr.indexOf(snippet) === idx)
-    .slice(0, 3);
-
-  return {
-    riskLevel: report.riskLevel,
-    indicatorCount: report.detectedIndicators.length,
-    indicatorLabels: report.detectedIndicators.map(i => i.label).slice(0, 5),
-    detectedSnippets: snippets,
-  };
+export function clearExplanationCache(): void {
+  memoryCache.clear();
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const k = window.sessionStorage.key(i);
+        if (k && (k.startsWith('jt_ai_exp_') || k.startsWith('cg_ai_exp_'))) {
+          keysToRemove.push(k);
+        }
+      }
+      for (const key of keysToRemove) {
+        window.sessionStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // Ignore storage error
+  }
 }
 
-/**
- * Membangun teks prompt sanitasi ringkas untuk dikirim ke proxy Gemini.
- * Format ultra-kompak untuk meminimalkan token input.
- */
-function buildSanitizedText(payload: GeminiRequestPayload): string {
-  const indicatorList = payload.indicatorLabels.length > 0
-    ? `Indicators: ${payload.indicatorLabels.join('; ')}`
-    : `Indicators: None`;
-
-  const snippetList = payload.detectedSnippets.length > 0
-    ? `Snippets (max 3): ${payload.detectedSnippets.map(s => `"${s}"`).join(', ')}`
-    : `Snippets: None`;
-
-  return [
-    `Risk: ${payload.riskLevel}`,
-    indicatorList,
-    snippetList,
-  ].join('\n');
+function isValidGeminiExplanation(candidate: unknown): candidate is GeminiExplanation {
+  if (!candidate || typeof candidate !== 'object') return false;
+  const obj = candidate as Record<string, unknown>;
+  return (
+    typeof obj.riskLevel === 'string' &&
+    typeof obj.summary === 'string' &&
+    typeof obj.explanation === 'string' &&
+    Array.isArray(obj.indicators) &&
+    Array.isArray(obj.recommendations)
+  );
 }
 
-/**
- * Memanggil proxy /api/analyze dengan payload sanitasi.
- * Menggunakan cache sesi jika tersedia dan forceRefresh !== true.
- * Menangani HTTP 429 tanpa retry berulang otomatis.
- */
 export async function explainWithGemini(
   report: AnalysisReport,
   signal?: AbortSignal,
   language: 'id' | 'en' = 'id',
   options?: ExplainOptions
 ): Promise<GeminiExplanation | null> {
-  const cacheKey = getSanitizedAnalysisCacheKey(report, language);
+  const cacheKey = getSanitizedAnalysisCacheKey(report, language, options?.originalText);
 
-  // 1. Cek cache sessionStorage/memory jika tidak dipaksa refresh
   if (!options?.forceRefresh) {
-    const cached = getCachedExplanation(report, language) ||
-      (options?.originalText ? getCachedExplanation(options.originalText, language) : null);
+    const cached = getCachedExplanation(report, language, options?.originalText);
     if (cached) {
       return cached;
     }
   }
 
-  // 2. Deduplikasi: jika request untuk temuan identik sedang berlangsung, gunakan Promise yang sama
   if (inflightRequests.has(cacheKey)) {
     return inflightRequests.get(cacheKey)!;
   }
 
-  const payload = buildSanitizedPayload(report);
-  const sanitizedText = buildSanitizedText(payload);
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  const effectiveSignal = signal ?? controller.signal;
+  const sanitizedText = buildSanitizedText(buildSanitizedPayload(report));
+  const internalController = new AbortController();
+  let timedOut = false;
+
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    internalController.abort();
+  }, TIMEOUT_MS);
+
+  const onCallerAbort = () => {
+    internalController.abort();
+  };
+  signal?.addEventListener('abort', onCallerAbort, { once: true });
 
   const executeRequest = async (): Promise<GeminiExplanation | null> => {
     try {
@@ -226,63 +233,77 @@ export async function explainWithGemini(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: sanitizedText, language }),
-        signal: effectiveSignal,
+        signal: internalController.signal,
       });
 
-      clearTimeout(timeoutId);
+      if (response.status === 404) {
+        return null;
+      }
 
-      const data = await response.json().catch(() => ({}));
+      const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
 
-      // Jika server mengindikasikan API key belum dikonfigurasi
       if (data.configured === false) {
         return null;
       }
 
       if (!response.ok || data.error) {
-        // Penanganan khusus HTTP 429 Rate Limit (tanpa auto-retry)
-        if (response.status === 429 || data.rateLimited) {
-          const rateLimitMessage = data.error || (language === 'en'
-            ? 'Gemini API quota/rate limit reached (HTTP 429). Please pause briefly before trying again. Your local analysis remains complete.'
-            : 'Batas kuota/permintaan Gemini API tercapai (HTTP 429). Mohon jeda sejenak sebelum mencoba lagi. Hasil analisis lokal Anda tetap lengkap.');
+        if (response.status === 429 || data.rateLimited === true) {
+          const rateLimitMessage =
+            typeof data.error === 'string'
+              ? data.error
+              : language === 'en'
+                ? 'Gemini API rate limit reached (HTTP 429). Wait briefly before retrying.'
+                : 'Batas kuota Gemini API tercapai (HTTP 429). Mohon tunggu sejenak sebelum mencoba lagi.';
           throw new GeminiApiError(rateLimitMessage, true, 429);
         }
 
-        const rawError = data.error || data.message || `Server status ${response.status}`;
-        if (rawError.includes('503') || rawError.includes('high demand') || rawError.includes('overloaded')) {
+        const rawError =
+          typeof data.error === 'string'
+            ? data.error
+            : `Server status ${response.status}`;
+
+        if (response.status === 503 || rawError.includes('503')) {
           throw new GeminiApiError(
             language === 'en'
-              ? 'Gemini AI service is temporarily experiencing high traffic (503). Please retry in a few moments.'
-              : 'Layanan Gemini AI sedang mengalami lonjakan antrean trafik (503). Silakan coba lagi dalam beberapa saat.',
+              ? 'Gemini AI service is temporarily experiencing high traffic (503). Please retry shortly.'
+              : 'Layanan Gemini AI sedang mengalami antrean trafik tinggi (503). Silakan coba lagi sebentar lagi.',
             false,
             503
           );
         }
+
         throw new GeminiApiError(rawError, false, response.status);
       }
 
-      const result = data.result as GeminiExplanation;
-
-      // Simpan ke cache sesi berdasarkan data analisis ternormalisasi
-      if (result) {
-        setCachedExplanation(report, language, result);
-        if (options?.originalText) {
-          setCachedExplanation(options.originalText, language, result);
-        }
-      }
-
-      return result;
-    } catch (err: unknown) {
-      clearTimeout(timeoutId);
-      if (err instanceof Error && err.name === 'AbortError') {
+      if (!isValidGeminiExplanation(data.result)) {
         throw new GeminiApiError(
           language === 'en'
-            ? 'Gemini AI request timed out (15s). Please try again.'
-            : 'Permintaan ke Gemini AI melebihi batas waktu (15 detik). Silakan coba lagi.',
+            ? 'Received invalid structured response from Gemini AI endpoint.'
+            : 'Menerima format respons yang tidak valid dari endpoint Gemini AI.',
           false,
-          408
+          502
         );
       }
+
+      setCachedExplanation(report, language, data.result, options?.originalText);
+      return data.result;
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        if (timedOut) {
+          throw new GeminiApiError(
+            language === 'en'
+              ? 'Gemini AI request timed out after 15 seconds. Please try again.'
+              : 'Permintaan Gemini AI melebihi batas waktu 15 detik. Silakan coba lagi.',
+            false,
+            408
+          );
+        }
+        throw err;
+      }
       throw err;
+    } finally {
+      clearTimeout(timeoutId);
+      signal?.removeEventListener('abort', onCallerAbort);
     }
   };
 

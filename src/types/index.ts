@@ -7,7 +7,8 @@ export type IndicatorCategory =
   | 'CREDENTIAL'
   | 'MALICIOUS_LINK'
   | 'FINANCIAL_LURE'
-  | 'IMPERSONATION';
+  | 'IMPERSONATION'
+  | 'SECRECY';
 
 export interface ObservableIndicator {
   id: string;
@@ -15,6 +16,17 @@ export interface ObservableIndicator {
   label: string;
   detectedSnippet?: string;
   severity: 'WARNING' | 'CRITICAL';
+  educationalAdvice: string;
+}
+
+export interface TriggerSpan {
+  start: number;
+  end: number;
+  text: string;
+  indicatorId: string;
+  category: IndicatorCategory;
+  severity: 'WARNING' | 'CRITICAL';
+  label: string;
   educationalAdvice: string;
 }
 
@@ -40,19 +52,24 @@ export interface AnalysisReport {
   summaryHeading: string;
   explanation: string;
   detectedIndicators: ObservableIndicator[];
-  detectedTactics?: DetectedTactic[];
+  detectedTactics: DetectedTactic[];
+  triggerSpans: TriggerSpan[];
   safeNextSteps: string[];
   detectionBoundaryNote: string;
   analyzedAt: string;
-  engineSource: 'LOCAL_HEURISTIC' | 'GEMINI_ENHANCED';
+  language: 'id' | 'en';
+  detectedUrlCount: number;
+  engineSource: 'LOCAL_HEURISTIC';
 }
 
 export interface SampleMessage {
   id: string;
   title: string;
+  scenarioType: string;
   preview: string;
   fullText: string;
-  scenarioType: string;
+  riskHint: RiskLevel;
+  tacticTag: string;
 }
 
 export interface QuizOption {
@@ -68,8 +85,11 @@ export interface QuizTrapAnalysis {
   safetyLesson: string;
 }
 
+export type QuizChannel = 'WhatsApp' | 'SMS' | 'Email' | 'Group Chat' | 'Telegram';
+
 export interface QuizQuestion {
   id: number;
+  channel: QuizChannel;
   scenarioContext: string;
   senderTitle: string;
   timestamp: string;
@@ -77,7 +97,7 @@ export interface QuizQuestion {
   questionPrompt: string;
   options: QuizOption[];
   learningTakeaway: string;
-  trapAnalysis?: QuizTrapAnalysis;
+  trapAnalysis: QuizTrapAnalysis;
 }
 
 export interface QuizUserAnswer {

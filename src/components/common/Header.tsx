@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ActiveTab } from '../../types';
 import { ShieldCheck, Search, HelpCircle, Menu, X, Settings } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
@@ -11,13 +11,22 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const { t, isSettingsOpen, setIsSettingsOpen } = useSettings();
+  const { t, language, setLanguage, isSettingsOpen, setIsSettingsOpen } = useSettings();
 
   const navItems: { tab: ActiveTab; label: string; icon: React.ReactNode }[] = [
-    { tab: 'dashboard', label: t('navHome'), icon: <ShieldCheck className="w-4 h-4 mr-1.5" /> },
-    { tab: 'analyzer', label: t('navAnalyzer'), icon: <Search className="w-4 h-4 mr-1.5" /> },
-    { tab: 'quiz', label: t('navQuiz'), icon: <HelpCircle className="w-4 h-4 mr-1.5" /> },
+    { tab: 'dashboard', label: t('navHome'), icon: <ShieldCheck className="w-4 h-4" aria-hidden="true" /> },
+    { tab: 'analyzer', label: t('navAnalyzer'), icon: <Search className="w-4 h-4" aria-hidden="true" /> },
+    { tab: 'quiz', label: t('navQuiz'), icon: <HelpCircle className="w-4 h-4" aria-hidden="true" /> },
   ];
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [mobileMenuOpen]);
 
   const handleNavClick = (tab: ActiveTab) => {
     onNavigate(tab);
@@ -26,114 +35,165 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline">
+      <header className="sticky top-0 z-40 bg-glass backdrop-blur-md border-b border-hairline">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo Brand */}
-            <div
+          <div className="flex items-center justify-between h-16 gap-3">
+            {/* Brand Button */}
+            <button
+              type="button"
               onClick={() => handleNavClick('dashboard')}
-              className="flex items-center gap-3 cursor-pointer group"
+              className="flex items-center gap-3 text-left cursor-pointer group focus-ring rounded-control pr-2 py-1"
             >
-              <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand group-hover:scale-105 transition-transform">
-                <ShieldCheck className="w-5 h-5 text-brand" />
+              <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-cyan group-hover:border-cyan-border transition-colors shrink-0">
+                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-lg text-ink tracking-tight">
-                    JunTech<span className="text-brand">.AI</span>
+                  <span className="font-bold text-base sm:text-lg text-ink tracking-tight whitespace-nowrap">
+                    JunTech<span className="text-cyan">.AI</span>
                   </span>
-                  <span className="text-[10px] font-semibold tracking-wide uppercase px-1.5 py-0.5 rounded bg-brand-soft dark:bg-[#1D3B66] text-brand dark:text-brand-highlight border border-brand-border dark:border-[#335583]">
+                  <span className="hidden sm:inline-flex text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border whitespace-nowrap">
                     {t('categoryBadge')}
                   </span>
                 </div>
-                <p className="text-[11px] text-ink-muted -mt-0.5 font-medium">{t('tagline')}</p>
+                <p className="text-[11px] text-ink-muted -mt-0.5 font-medium truncate">
+                  {t('tagline')}
+                </p>
               </div>
-            </div>
+            </button>
 
-            {/* Desktop Navigation & Actions */}
+            {/* Desktop Navigation & Command Actions */}
             <div className="hidden md:flex items-center gap-2">
-              <nav className="flex items-center gap-1.5">
+              <nav aria-label="Main navigation" className="flex items-center gap-1 p-1 rounded-control bg-surface-muted/80 border border-hairline">
                 {navItems.map((item) => {
                   const isActive = activeTab === item.tab;
                   return (
                     <button
                       key={item.tab}
+                      type="button"
                       onClick={() => handleNavClick(item.tab)}
-                      className={`inline-flex items-center px-3.5 py-2 rounded-control text-sm font-medium transition-all duration-150 focus-ring cursor-pointer ${
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-badge text-xs sm:text-sm font-medium transition-all duration-150 focus-ring cursor-pointer ${
                         isActive
-                          ? 'bg-brand-soft text-brand font-semibold border border-brand-border'
-                          : 'text-ink-muted hover:text-ink hover:bg-surface-muted'
+                          ? 'bg-brand text-white font-semibold shadow-subtle border border-brand-border'
+                          : 'text-ink-muted hover:text-ink hover:bg-surface-elevated border border-transparent'
                       }`}
                     >
                       {item.icon}
-                      {item.label}
+                      <span>{item.label}</span>
                     </button>
                   );
                 })}
               </nav>
 
-              <div className="h-5 w-px bg-hairline mx-1" />
+              <div className="h-5 w-px bg-hairline mx-1" aria-hidden="true" />
 
-              {/* Settings Trigger Button */}
+              {/* Quick ID | EN Toggle Pill */}
+              <div
+                className="inline-flex items-center p-0.5 rounded-control bg-surface-muted border border-hairline"
+                role="group"
+                aria-label={t('languageLabel')}
+              >
+                <button
+                  type="button"
+                  onClick={() => setLanguage('id')}
+                  aria-pressed={language === 'id'}
+                  className={`px-2.5 py-1.5 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
+                    language === 'id'
+                      ? 'bg-cyan-soft text-cyan border border-cyan-border'
+                      : 'text-ink-muted hover:text-ink border border-transparent'
+                  }`}
+                >
+                  ID
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage('en')}
+                  aria-pressed={language === 'en'}
+                  className={`px-2.5 py-1.5 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
+                    language === 'en'
+                      ? 'bg-cyan-soft text-cyan border border-cyan-border'
+                      : 'text-ink-muted hover:text-ink border border-transparent'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+
+              {/* Settings Trigger */}
               <button
                 type="button"
                 onClick={() => setIsSettingsOpen(true)}
-                className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted border border-transparent hover:border-hairline transition-all focus-ring cursor-pointer"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-cyan hover:bg-surface-elevated border border-hairline transition-colors focus-ring cursor-pointer"
                 aria-label={t('settingsTitle')}
                 title={t('settingsTitle')}
               >
-                <Settings className="w-4 h-4 text-ink-muted hover:text-brand" />
+                <Settings className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Mobile Actions (Settings + Hamburger) */}
-            <div className="md:hidden flex items-center gap-1">
+            {/* Mobile Controls */}
+            <div className="md:hidden flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setIsSettingsOpen(true)}
-                className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted focus-ring"
-                aria-label={t('settingsTitle')}
-                title={t('settingsTitle')}
+                onClick={() => setLanguage(language === 'id' ? 'en' : 'id')}
+                className="min-w-[40px] min-h-[40px] px-2 rounded-control bg-surface-muted border border-hairline text-xs font-bold text-cyan focus-ring cursor-pointer"
+                aria-label={t('languageLabel')}
               >
-                <Settings className="w-4 h-4" />
+                {language.toUpperCase()}
               </button>
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted focus-ring"
+                onClick={() => setIsSettingsOpen(true)}
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-cyan hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
+                aria-label={t('settingsTitle')}
+              >
+                <Settings className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-nav-drawer"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
                 aria-label="Toggle navigation menu"
               >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
               </button>
             </div>
           </div>
         </div>
 
-        {/* Mobile Drawer Navigation */}
+        {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-hairline bg-surface px-4 pt-2 pb-4 space-y-1">
+          <nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile navigation"
+            className="md:hidden border-t border-hairline bg-surface px-4 pt-2 pb-4 space-y-1.5 animate-cg-fade-up"
+          >
             {navItems.map((item) => {
               const isActive = activeTab === item.tab;
               return (
                 <button
                   key={item.tab}
+                  type="button"
                   onClick={() => handleNavClick(item.tab)}
-                  className={`w-full flex items-center px-3 py-2.5 rounded-control text-sm font-medium transition-colors ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-control text-sm font-medium transition-colors focus-ring cursor-pointer ${
                     isActive
-                      ? 'bg-brand-soft text-brand font-semibold'
-                      : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
+                      ? 'bg-brand text-white font-semibold'
+                      : 'text-ink-muted hover:bg-surface-elevated hover:text-ink'
                   }`}
                 >
                   {item.icon}
-                  {item.label}
+                  <span>{item.label}</span>
                 </button>
               );
             })}
-          </div>
+          </nav>
         )}
       </header>
 
-      {/* Popover / Dialog Settings */}
       <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
     </>
   );

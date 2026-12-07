@@ -1,26 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ActiveTab } from './types';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
 import { DashboardScreen } from './components/features/dashboard/DashboardScreen';
 import { AnalyzerScreen } from './components/features/analyzer/AnalyzerScreen';
 import { QuizScreen } from './components/features/quiz/QuizScreen';
+import { SettingsProvider, useSettings } from './context/SettingsContext';
 
-import { SettingsProvider } from './context/SettingsContext';
+const getInitialTab = (): ActiveTab => {
+  const path = window.location.pathname;
+  const hash = window.location.hash;
+  if (path === '/analyzer' || hash === '#/analyzer') return 'analyzer';
+  if (path === '/quiz' || hash === '#/quiz') return 'quiz';
+  return 'dashboard';
+};
 
 export const AppContent: React.FC = () => {
-  // Parsing rute awal dari pathname atau hash
-  const getInitialTab = (): ActiveTab => {
-    const path = window.location.pathname;
-    const hash = window.location.hash;
-    if (path === '/analyzer' || hash === '#/analyzer') return 'analyzer';
-    if (path === '/quiz' || hash === '#/quiz') return 'quiz';
-    return 'dashboard';
-  };
-
+  const { t } = useSettings();
   const [activeTab, setActiveTab] = useState<ActiveTab>(getInitialTab);
+  const [pendingAnalyzerText, setPendingAnalyzerText] = useState<string | null>(null);
 
-  // Sinkronisasi navigasi peramban (popstate)
   useEffect(() => {
     const handlePopState = () => {
       setActiveTab(getInitialTab());
@@ -29,20 +28,54 @@ export const AppContent: React.FC = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleNavigate = (tab: ActiveTab) => {
+  const handleNavigate = useCallback((tab: ActiveTab) => {
     setActiveTab(tab);
     const targetPath = tab === 'dashboard' ? '/' : `/${tab}`;
-    window.history.pushState(null, '', targetPath);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
+
+  const handleOpenInAnalyzer = useCallback(
+    (text: string) => {
+      setPendingAnalyzerText(text);
+      handleNavigate('analyzer');
+    },
+    [handleNavigate]
+  );
+
+  const handleConsumeInitialText = useCallback(() => {
+    setPendingAnalyzerText(null);
+  }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink transition-colors duration-150">
+    <div className="min-h-screen flex flex-col bg-canvas text-ink command-grid-bg transition-colors duration-150">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-control focus:bg-brand focus:text-white focus:font-semibold"
+      >
+        {t('skipToContent')}
+      </a>
+
       <Header activeTab={activeTab} onNavigate={handleNavigate} />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {activeTab === 'dashboard' && <DashboardScreen onNavigate={handleNavigate} />}
-        {activeTab === 'analyzer' && <AnalyzerScreen />}
+      <main
+        id="main-content"
+        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10"
+      >
+        {activeTab === 'dashboard' && (
+          <DashboardScreen
+            onNavigate={handleNavigate}
+            onOpenInAnalyzer={handleOpenInAnalyzer}
+          />
+        )}
+        {activeTab === 'analyzer' && (
+          <AnalyzerScreen
+            initialText={pendingAnalyzerText}
+            onConsumeInitialText={handleConsumeInitialText}
+          />
+        )}
         {activeTab === 'quiz' && <QuizScreen onNavigate={handleNavigate} />}
       </main>
 
@@ -58,4 +91,5 @@ export const App: React.FC = () => {
     </SettingsProvider>
   );
 };
+
 export default App;

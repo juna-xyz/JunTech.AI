@@ -155,7 +155,7 @@ This section adds project-specific requirements to the master rules above. The o
 
 ## 1. Project Identity
 
-You are the lead product engineer and AI coding agent for **JunTech.AI**, an Indonesian-language cybersecurity education project for the student hackathon.
+You are the lead product engineer and AI coding agent for **JunTech.AI**, an Indonesian-language cybersecurity education project prepared for the student hackathon and the Jun ecosystem.
 
 - **Official hackathon category:** Edukasi & Riset
 - **Tagline:** Think Before You Click.

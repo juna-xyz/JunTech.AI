@@ -9,12 +9,15 @@ export default {
     extend: {
       colors: {
         canvas: 'var(--color-canvas)',
+        glass: 'var(--color-glass)',
         surface: {
           DEFAULT: 'var(--color-surface)',
+          elevated: 'var(--color-surface-elevated)',
           muted: 'var(--color-surface-muted)',
         },
         ink: {
           DEFAULT: 'var(--color-ink)',
+          secondary: 'var(--color-ink-secondary)',
           muted: 'var(--color-ink-muted)',
           subtle: 'var(--color-ink-subtle)',
         },
@@ -29,6 +32,11 @@ export default {
           border: 'var(--color-brand-border)',
           deep: 'var(--color-brand-deep)',
           highlight: 'var(--color-brand-highlight)',
+        },
+        cyan: {
+          DEFAULT: 'var(--color-cyan)',
+          soft: 'var(--color-cyan-soft)',
+          border: 'var(--color-cyan-border)',
         },
         risk: {
           high: {
@@ -66,4 +74,4 @@ export default {
     },
   },
   plugins: [],
-}
+};
