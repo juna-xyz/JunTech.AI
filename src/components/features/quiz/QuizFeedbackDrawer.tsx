@@ -52,7 +52,7 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h3
               className={`text-xs font-bold uppercase tracking-wider ${
-                selectedOption.isSafe ? 'text-risk-low' : 'text-risk-high'
+                selectedOption.isSafe ? 'text-risk-low-ink' : 'text-risk-high-ink'
               }`}
             >
               {selectedOption.isSafe ? t('feedbackCorrect') : t('feedbackIncorrect')}
@@ -60,8 +60,8 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
             <span
               className={`text-[10px] font-semibold px-2 py-0.5 rounded-badge border ${
                 selectedOption.isSafe
-                  ? 'bg-risk-low-soft text-risk-low border-risk-low-border'
-                  : 'bg-risk-high-soft text-risk-high border-risk-high-border'
+                  ? 'bg-risk-low-soft text-risk-low-ink border-risk-low-border'
+                  : 'bg-risk-high-soft text-risk-high-ink border-risk-high-border'
               }`}
             >
               {selectedOption.isSafe ? t('decisionSafe') : t('decisionRisky')}
@@ -76,7 +76,7 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
       <div className="p-3.5 sm:p-4 rounded-control bg-surface border border-hairline-strong space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-hairline">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-badge bg-cyan-soft border border-cyan-border text-cyan flex items-center justify-center shrink-0">
+            <div className="w-6 h-6 rounded-badge bg-brand-soft border border-brand-border text-brand flex items-center justify-center shrink-0">
               <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
             </div>
             <div>
@@ -84,7 +84,7 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
               <p className="text-[11px] text-ink-muted">{t('explainTrapSubtitle')}</p>
             </div>
           </div>
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-badge bg-brand-soft text-brand-highlight border border-brand-border inline-flex items-center gap-1.5">
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-badge bg-accent-soft text-accent border border-accent-border inline-flex items-center gap-1.5">
             <Zap className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{question.trapAnalysis.tacticName}</span>
           </span>
@@ -92,8 +92,8 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-control bg-surface-muted border border-hairline space-y-1.5">
-            <span className="font-bold text-risk-high flex items-center gap-1.5 uppercase tracking-wider text-[10px]">
-              <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="font-bold text-risk-high-ink flex items-center gap-1.5 uppercase tracking-wider text-[10px]">
+              <AlertTriangle className="w-3.5 h-3.5 text-risk-high" aria-hidden="true" />
               <span>{t('howItManipulatesLabel')}</span>
             </span>
             <p className="text-ink-secondary leading-relaxed">
@@ -101,8 +101,8 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
             </p>
           </div>
           <div className="p-3 rounded-control bg-surface-muted border border-hairline space-y-1.5">
-            <span className="font-bold text-risk-low flex items-center gap-1.5 uppercase tracking-wider text-[10px]">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="font-bold text-risk-low-ink flex items-center gap-1.5 uppercase tracking-wider text-[10px]">
+              <ShieldCheck className="w-3.5 h-3.5 text-risk-low" aria-hidden="true" />
               <span>{t('practicalLessonLabel')}</span>
             </span>
             <p className="text-ink-secondary leading-relaxed">
@@ -113,7 +113,7 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
       </div>
 
       <div className="pt-2 border-t border-hairline flex items-start gap-2 text-xs text-ink-secondary">
-        <Lightbulb className="w-4 h-4 text-cyan shrink-0 mt-0.5" aria-hidden="true" />
+        <Lightbulb className="w-4 h-4 text-brand shrink-0 mt-0.5" aria-hidden="true" />
         <span className="leading-relaxed">
           <strong className="text-ink">{t('learningPoint')}</strong> {question.learningTakeaway}
         </span>

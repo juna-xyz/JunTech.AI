@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { ActiveTab } from '../../types';
-import { ShieldCheck, Search, HelpCircle, Menu, X, Settings } from 'lucide-react';
+import { ShieldCheck, Search, HelpCircle, Menu, X, Settings, Sun, Moon } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { SettingsModal } from './SettingsModal';
 
@@ -11,7 +11,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const { t, language, setLanguage, isSettingsOpen, setIsSettingsOpen } = useSettings();
+  const { t, language, setLanguage, theme, setTheme, isSettingsOpen, setIsSettingsOpen } = useSettings();
 
   const navItems: { tab: ActiveTab; label: string; icon: React.ReactNode }[] = [
     { tab: 'dashboard', label: t('navHome'), icon: <ShieldCheck className="w-4 h-4" aria-hidden="true" /> },
@@ -33,9 +33,16 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
     setMobileMenuOpen(false);
   };
 
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
+
+  const themeToggleLabel =
+    theme === 'dark' ? t('themeToggleToLight') : t('themeToggleToDark');
+
   return (
     <>
-      <header className="sticky top-0 z-40 bg-glass backdrop-blur-md border-b border-hairline">
+      <header className="sticky top-0 z-40 bg-surface border-b border-hairline transition-colors duration-150">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-3">
             {/* Brand Button */}
@@ -44,15 +51,15 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
               onClick={() => handleNavClick('dashboard')}
               className="flex items-center gap-3 text-left cursor-pointer group focus-ring rounded-control pr-2 py-1"
             >
-              <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-cyan group-hover:border-cyan-border transition-colors shrink-0">
+              <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand group-hover:border-brand transition-colors shrink-0">
                 <ShieldCheck className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-base sm:text-lg text-ink tracking-tight whitespace-nowrap">
-                    JunTech<span className="text-cyan">.AI</span>
+                    JunTech<span className="text-brand">.AI</span>
                   </span>
-                  <span className="hidden sm:inline-flex text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border whitespace-nowrap">
+                  <span className="hidden sm:inline-flex text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-badge bg-surface-muted text-ink-muted border border-hairline whitespace-nowrap">
                     {t('categoryBadge')}
                   </span>
                 </div>
@@ -64,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
 
             {/* Desktop Navigation & Command Actions */}
             <div className="hidden md:flex items-center gap-2">
-              <nav aria-label="Main navigation" className="flex items-center gap-1 p-1 rounded-control bg-surface-muted/80 border border-hairline">
+              <nav aria-label="Main navigation" className="flex items-center gap-1 p-1 rounded-control bg-surface-muted border border-hairline">
                 {navItems.map((item) => {
                   const isActive = activeTab === item.tab;
                   return (
@@ -73,9 +80,9 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
                       type="button"
                       onClick={() => handleNavClick(item.tab)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-badge text-xs sm:text-sm font-medium transition-all duration-150 focus-ring cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-badge text-xs sm:text-sm font-medium transition-colors duration-150 focus-ring cursor-pointer ${
                         isActive
-                          ? 'bg-brand text-white font-semibold shadow-subtle border border-brand-border'
+                          ? 'bg-brand text-white font-semibold shadow-subtle border border-transparent'
                           : 'text-ink-muted hover:text-ink hover:bg-surface-elevated border border-transparent'
                       }`}
                     >
@@ -100,7 +107,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
                   aria-pressed={language === 'id'}
                   className={`px-2.5 py-1.5 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
                     language === 'id'
-                      ? 'bg-cyan-soft text-cyan border border-cyan-border'
+                      ? 'bg-surface text-ink border border-hairline-strong shadow-subtle'
                       : 'text-ink-muted hover:text-ink border border-transparent'
                   }`}
                 >
@@ -112,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
                   aria-pressed={language === 'en'}
                   className={`px-2.5 py-1.5 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
                     language === 'en'
-                      ? 'bg-cyan-soft text-cyan border border-cyan-border'
+                      ? 'bg-surface text-ink border border-hairline-strong shadow-subtle'
                       : 'text-ink-muted hover:text-ink border border-transparent'
                   }`}
                 >
@@ -120,11 +127,26 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
                 </button>
               </div>
 
+              {/* Quick Dual-Theme Toggle */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline transition-colors focus-ring cursor-pointer"
+                aria-label={themeToggleLabel}
+                title={themeToggleLabel}
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+
               {/* Settings Trigger */}
               <button
                 type="button"
                 onClick={() => setIsSettingsOpen(true)}
-                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-cyan hover:bg-surface-elevated border border-hairline transition-colors focus-ring cursor-pointer"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline transition-colors focus-ring cursor-pointer"
                 aria-label={t('settingsTitle')}
                 title={t('settingsTitle')}
               >
@@ -137,15 +159,28 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setLanguage(language === 'id' ? 'en' : 'id')}
-                className="min-w-[40px] min-h-[40px] px-2 rounded-control bg-surface-muted border border-hairline text-xs font-bold text-cyan focus-ring cursor-pointer"
+                className="min-w-[40px] min-h-[40px] px-2 rounded-control bg-surface-muted border border-hairline text-xs font-bold text-ink focus-ring cursor-pointer"
                 aria-label={t('languageLabel')}
               >
                 {language.toUpperCase()}
               </button>
               <button
                 type="button"
+                onClick={toggleTheme}
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
+                aria-label={themeToggleLabel}
+                title={themeToggleLabel}
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsSettingsOpen(true)}
-                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-cyan hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
                 aria-label={t('settingsTitle')}
               >
                 <Settings className="w-4 h-4" aria-hidden="true" />

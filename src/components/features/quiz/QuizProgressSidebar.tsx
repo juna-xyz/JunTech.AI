@@ -44,12 +44,12 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
       <Card className="space-y-3">
         <div className="flex items-center justify-between pb-2.5 border-b border-hairline gap-2">
           <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
+            <BookOpen className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
             <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
               {t('scenarioProgressTitle')}
             </h2>
           </div>
-          <span className="text-[11px] font-bold text-cyan bg-cyan-soft px-2 py-0.5 rounded-badge border border-cyan-border">
+          <span className="text-[11px] font-bold text-accent bg-accent-soft px-2 py-0.5 rounded-badge border border-accent-border">
             {correctCount} / {userAnswers.length} {t('safeLabel')}
           </span>
         </div>
@@ -65,7 +65,7 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
                 key={q.id}
                 className={`flex items-center gap-2.5 p-2.5 rounded-control border text-xs transition-colors ${
                   status === 'active'
-                    ? 'border-cyan-border bg-brand-soft text-ink font-semibold'
+                    ? 'border-brand-border bg-brand-soft text-ink font-semibold'
                     : status === 'done'
                       ? 'border-hairline bg-surface-muted text-ink-secondary'
                       : 'border-hairline bg-surface-muted/40 text-ink-muted opacity-65'
@@ -80,18 +80,18 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
                     )
                   ) : status === 'active' ? (
                     <span className="w-4 h-4 rounded-full bg-brand inline-flex items-center justify-center">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-white" />
                     </span>
                   ) : (
                     <Lock className="w-3.5 h-3.5 text-ink-subtle" />
                   )}
                 </span>
                 <span className="leading-tight flex-1 truncate">
-                  <span className="font-bold text-cyan mr-1">S{idx + 1}:</span>
+                  <span className="font-bold text-accent mr-1">S{idx + 1}:</span>
                   {formatShortLabel(q.scenarioContext)}
                 </span>
                 {status === 'active' && (
-                  <span className="text-[10px] font-bold text-cyan bg-cyan-soft px-1.5 py-0.5 rounded-badge border border-cyan-border shrink-0">
+                  <span className="text-[10px] font-bold text-accent bg-surface px-1.5 py-0.5 rounded-badge border border-brand-border shrink-0">
                     {t('activeLabel')}
                   </span>
                 )}
@@ -113,14 +113,14 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
             <span>{t('scoringRule2')}</span>
           </li>
           <li className="flex items-start gap-2">
-            <Award className="w-3.5 h-3.5 text-cyan shrink-0 mt-0.5" aria-hidden="true" />
+            <Award className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
             <span>{t('scoringRule3')}</span>
           </li>
         </ul>
       </Card>
 
-      <div className="flex items-start gap-3 p-3.5 rounded-control bg-cyan-soft border border-cyan-border">
-        <ShieldCheck className="w-5 h-5 text-cyan shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="flex items-start gap-3 p-3.5 rounded-control bg-brand-soft border border-brand-border">
+        <ShieldCheck className="w-5 h-5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
         <div className="space-y-0.5">
           <p className="text-xs font-bold text-ink">{t('thinkBeforeReminderTitle')}</p>
           <p className="text-xs text-ink-secondary leading-relaxed">

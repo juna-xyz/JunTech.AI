@@ -127,10 +127,10 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
     <div className="space-y-6">
       <div className="space-y-2 max-w-2xl">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-cyan px-2.5 py-0.5 rounded-badge bg-cyan-soft border border-cyan-border">
+          <span className="text-xs font-semibold uppercase tracking-wider text-accent">
             {t('interactiveQuizBadge')}
           </span>
-          <span className="text-xs text-ink-muted">{t('quizBadgeSub')}</span>
+          <span className="text-xs text-ink-muted">· {t('quizBadgeSub')}</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
           {t('quizHeading')}
@@ -144,7 +144,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
             {/* Progress Header */}
             <div className="space-y-2 p-3.5 rounded-control bg-surface border border-hairline shadow-subtle">
               <div className="flex items-center justify-between text-xs font-bold gap-2">
-                <span className="text-cyan">
+                <span className="text-accent">
                   {t('scenarioLabel')} {quizState.currentQuestionIndex + 1} {t('scenarioOf')}{' '}
                   {totalQuestions}
                 </span>
@@ -161,7 +161,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                 aria-label={t('scenarioProgressTitle')}
               >
                 <div
-                  className="h-full bg-gradient-to-r from-brand to-cyan transition-all duration-300 ease-out rounded-full"
+                  className="h-full bg-brand transition-all duration-300 ease-out rounded-full"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>

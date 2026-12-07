@@ -14,19 +14,19 @@ export const LocalFallbackExplanationCard: React.FC<LocalFallbackExplanationCard
   const { t, language } = useSettings();
 
   return (
-    <Card className="border-cyan-border/70 space-y-3.5">
+    <Card variant="surface" className="border-hairline-strong space-y-3.5">
       <div className="flex items-center justify-between pb-2.5 border-b border-hairline flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <BrainCircuit className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
+          <BrainCircuit className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
           <span className="text-xs font-bold text-ink">{t('localExplanationTitle')}</span>
         </div>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-badge bg-accent-soft text-accent border border-accent-border">
           {t('localExplanationBadge')}
         </span>
       </div>
 
       <div className="flex items-start gap-2 px-3 py-2 rounded-control bg-surface-muted border border-hairline text-[11px] text-ink-muted">
-        <Info className="w-3.5 h-3.5 shrink-0 text-cyan mt-0.5" aria-hidden="true" />
+        <Info className="w-3.5 h-3.5 shrink-0 text-brand mt-0.5" aria-hidden="true" />
         <span>{t('localExplanationSubtitle')}</span>
       </div>
 

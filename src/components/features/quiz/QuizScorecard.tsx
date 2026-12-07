@@ -26,18 +26,18 @@ export const QuizScorecard: React.FC<QuizScorecardProps> = ({
     correctCount === totalQuestions
       ? {
           title: t('verdictHighlyVigilant'),
-          badgeColor: 'bg-risk-low-soft text-risk-low border-risk-low-border',
+          badgeColor: 'bg-risk-low-soft text-risk-low-ink border-risk-low-border',
           description: t('quizResultPerfect'),
         }
       : correctCount >= 3
         ? {
             title: t('verdictAdequatelyVigilant'),
-            badgeColor: 'bg-cyan-soft text-cyan border-cyan-border',
+            badgeColor: 'bg-accent-soft text-accent border-accent-border',
             description: t('quizResultGood'),
           }
         : {
             title: t('verdictNeedsVigilance'),
-            badgeColor: 'bg-risk-medium-soft text-risk-medium border-risk-medium-border',
+            badgeColor: 'bg-risk-medium-soft text-risk-medium-ink border-risk-medium-border',
             description: t('quizResultNeedsPractice'),
           };
 
@@ -49,7 +49,7 @@ export const QuizScorecard: React.FC<QuizScorecardProps> = ({
 
   return (
     <Card className="text-center py-8 sm:py-10 px-5 sm:px-10 space-y-6 animate-cg-fade-up">
-      <div className="w-16 h-16 rounded-full bg-cyan-soft border border-cyan-border flex items-center justify-center mx-auto text-cyan">
+      <div className="w-16 h-16 rounded-full bg-brand-soft border border-brand-border flex items-center justify-center mx-auto text-brand">
         <Award className="w-8 h-8" aria-hidden="true" />
       </div>
 
@@ -85,19 +85,19 @@ export const QuizScorecard: React.FC<QuizScorecardProps> = ({
                   <span className="font-semibold text-ink">
                     {t('scenarioLabel')} {idx + 1}: {formatShortLabel(q.scenarioContext)}
                   </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-badge bg-accent-soft text-accent border border-accent-border">
                     {q.trapAnalysis.tacticName}
                   </span>
                 </div>
                 <span
                   className={`font-bold flex items-center gap-1 ${
-                    isCorrect ? 'text-risk-low' : 'text-risk-high'
+                    isCorrect ? 'text-risk-low-ink' : 'text-risk-high-ink'
                   }`}
                 >
                   {isCorrect ? (
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-risk-low" aria-hidden="true" />
                   ) : (
-                    <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <XCircle className="w-3.5 h-3.5 text-risk-high" aria-hidden="true" />
                   )}
                   <span>{isCorrect ? t('safeLabel') : t('riskyLabel')}</span>
                 </span>

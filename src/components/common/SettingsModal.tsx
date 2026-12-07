@@ -56,7 +56,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center sm:items-start justify-center sm:justify-end sm:pt-20 sm:pr-8 p-4 bg-black/55 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center sm:items-start justify-center sm:justify-end sm:pt-20 sm:pr-8 p-4 bg-black/50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-dialog-title"
@@ -68,7 +68,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3 border-b border-hairline">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-control bg-cyan-soft border border-cyan-border flex items-center justify-center text-cyan">
+            <div className="w-8 h-8 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand">
               <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             </div>
             <h3 id="settings-dialog-title" className="text-sm font-bold text-ink">
@@ -88,7 +88,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         {/* Section 1: Language */}
         <div className="space-y-2">
           <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-cyan" aria-hidden="true" />
+            <Globe className="w-3.5 h-3.5 text-ink-muted" aria-hidden="true" />
             <span>{t('languageLabel')}</span>
           </span>
           <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
@@ -96,7 +96,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               type="button"
               onClick={() => setLanguage('id')}
               aria-pressed={language === 'id'}
-              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
                 language === 'id'
                   ? 'bg-brand text-white shadow-subtle'
                   : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
@@ -108,7 +108,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               type="button"
               onClick={() => setLanguage('en')}
               aria-pressed={language === 'en'}
-              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
                 language === 'en'
                   ? 'bg-brand text-white shadow-subtle'
                   : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
@@ -122,7 +122,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         {/* Section 2: Theme */}
         <div className="space-y-2">
           <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Moon className="w-3.5 h-3.5 text-cyan" aria-hidden="true" />
+            <Moon className="w-3.5 h-3.5 text-ink-muted" aria-hidden="true" />
             <span>{t('themeLabel')}</span>
           </span>
           <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
@@ -130,7 +130,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               type="button"
               onClick={() => setTheme('dark')}
               aria-pressed={theme === 'dark'}
-              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
                 theme === 'dark'
                   ? 'bg-brand text-white shadow-subtle'
                   : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
@@ -143,7 +143,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               type="button"
               onClick={() => setTheme('light')}
               aria-pressed={theme === 'light'}
-              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
                 theme === 'light'
                   ? 'bg-brand text-white shadow-subtle'
                   : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
@@ -158,7 +158,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         {/* Section 3: Motion Preference */}
         <div className="space-y-2">
           <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-cyan" aria-hidden="true" />
+            <Sparkles className="w-3.5 h-3.5 text-ink-muted" aria-hidden="true" />
             <span>{t('motionLabel')}</span>
           </span>
           <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
@@ -166,7 +166,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               type="button"
               onClick={() => setReducedMotion(false)}
               aria-pressed={!reducedMotion}
-              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
                 !reducedMotion
                   ? 'bg-brand text-white shadow-subtle'
                   : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
@@ -178,7 +178,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               type="button"
               onClick={() => setReducedMotion(true)}
               aria-pressed={reducedMotion}
-              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-all cursor-pointer focus-ring ${
+              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
                 reducedMotion
                   ? 'bg-brand text-white shadow-subtle'
                   : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
@@ -197,12 +197,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           <button
             type="button"
             onClick={handleClearCache}
-            className="w-full min-h-[40px] flex items-center justify-center gap-2 px-3 py-2 rounded-control border border-hairline-strong bg-surface-muted hover:bg-surface-elevated text-xs font-semibold text-ink-secondary hover:text-cyan transition-colors focus-ring cursor-pointer"
+            className="w-full min-h-[40px] flex items-center justify-center gap-2 px-3 py-2 rounded-control border border-hairline-strong bg-surface-muted hover:bg-surface-elevated text-xs font-semibold text-ink-secondary hover:text-ink transition-colors focus-ring cursor-pointer"
           >
             {cacheCleared ? (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-risk-low" aria-hidden="true" />
-                <span className="text-risk-low">{t('cacheClearedMsg')}</span>
+                <span className="text-risk-low-ink">{t('cacheClearedMsg')}</span>
               </>
             ) : (
               <>

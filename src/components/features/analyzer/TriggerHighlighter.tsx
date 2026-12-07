@@ -44,11 +44,11 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
           onClick={() => setSelectedSpanIndex(isSelected ? null : idx)}
           aria-pressed={isSelected}
           title={`${span.label} (${isCrit ? t('criticalLabel') : t('warningLabel')})`}
-          className={`inline rounded px-1.5 py-0.5 mx-0.5 font-mono text-[11px] sm:text-xs font-semibold underline decoration-wavy underline-offset-4 transition-all cursor-pointer focus-ring break-all ${
+          className={`inline rounded px-1.5 py-0.5 mx-0.5 font-mono text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer focus-ring break-all ${
             isCrit
-              ? 'bg-risk-high-soft text-risk-high decoration-risk-high border border-risk-high-border'
-              : 'bg-risk-medium-soft text-risk-medium decoration-risk-medium border border-risk-medium-border'
-          } ${isSelected ? 'ring-2 ring-cyan ring-offset-1 ring-offset-surface' : 'hover:brightness-110'}`}
+              ? 'bg-trigger-crit-bg text-trigger-crit-ink border border-trigger-crit-border border-b-2'
+              : 'bg-trigger-warn-bg text-trigger-warn-ink border border-trigger-warn-border border-b-2'
+          } ${isSelected ? 'ring-2 ring-brand ring-offset-1 ring-offset-surface' : 'hover:opacity-90'}`}
         >
           {sliceText}
         </button>
@@ -79,10 +79,10 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className={`p-3 rounded-control border text-xs space-y-1.5 animate-cg-fade-up ${
+            className={`p-3.5 rounded-control border border-hairline border-l-4 bg-surface text-xs space-y-1.5 animate-cg-fade-up ${
               activeSpan.severity === 'CRITICAL'
-                ? 'bg-risk-high-soft/70 border-risk-high-border'
-                : 'bg-risk-medium-soft/70 border-risk-medium-border'
+                ? 'border-l-risk-high'
+                : 'border-l-risk-medium'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -108,14 +108,14 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
             </p>
             <p className="text-[11px] text-ink-muted">
               {t('triggerWordLabel')}{' '}
-              <code className="font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline text-ink">
+              <code className="font-mono px-1.5 py-0.5 rounded bg-surface-muted border border-hairline text-ink">
                 {activeSpan.text}
               </code>
             </p>
           </div>
         ) : (
           <p className="text-[11px] text-ink-muted flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 text-cyan shrink-0" aria-hidden="true" />
+            <Info className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
             <span>{t('noTriggerSelectedHint')}</span>
           </p>
         )

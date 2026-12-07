@@ -33,8 +33,8 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
   return (
     <section aria-label={t('inputBoxTitle')} className="lg:col-span-5 space-y-4">
       <div className="bg-risk-medium-soft border-l-4 border-l-risk-medium p-4 rounded-control border border-risk-medium-border space-y-1">
-        <div className="flex items-center gap-2 text-xs font-bold text-risk-medium">
-          <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2 text-xs font-bold text-risk-medium-ink">
+          <Lock className="w-4 h-4 text-risk-medium shrink-0" aria-hidden="true" />
           <span>{t('privacyNoticeTitle')}</span>
         </div>
         <p className="text-xs text-ink-secondary leading-relaxed">{t('privacyNoticeDesc')}</p>
@@ -43,7 +43,7 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
       <Card className="space-y-3">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-ink">{t('loadSampleTitle')}</span>
-          <span className="text-[11px] text-cyan font-semibold">
+          <span className="text-[11px] text-accent font-semibold">
             {sampleList.length} {t('casesAvailable')}
           </span>
         </div>
@@ -53,11 +53,11 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
               key={sample.id}
               type="button"
               onClick={() => onSelectSample(sample.fullText)}
-              className="text-left p-2.5 rounded-control bg-surface-muted hover:bg-surface-elevated border border-hairline hover:border-cyan-border transition-all cursor-pointer focus-ring flex items-center justify-between gap-2"
+              className="text-left p-2.5 rounded-control bg-surface-muted hover:bg-surface-elevated border border-hairline hover:border-brand-border transition-colors cursor-pointer focus-ring flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
                 <span className="text-xs font-semibold text-ink block truncate">
-                  <Sparkles className="w-3 h-3 inline mr-1.5 text-cyan" aria-hidden="true" />
+                  <Sparkles className="w-3 h-3 inline mr-1.5 text-brand" aria-hidden="true" />
                   {sample.title}
                 </span>
                 <span className="text-[11px] text-ink-muted block truncate">{sample.tacticTag}</span>
@@ -65,8 +65,8 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
               <span
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-badge border shrink-0 ${
                   sample.riskHint === 'LOW'
-                    ? 'bg-risk-low-soft text-risk-low border-risk-low-border'
-                    : 'bg-risk-high-soft text-risk-high border-risk-high-border'
+                    ? 'bg-risk-low-soft text-risk-low-ink border-risk-low-border'
+                    : 'bg-risk-high-soft text-risk-high-ink border-risk-high-border'
                 }`}
               >
                 {sample.riskHint}
@@ -84,7 +84,7 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
           >
             {t('inputBoxTitle')}
           </label>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-badge text-[10px] font-semibold bg-cyan-soft text-cyan border border-cyan-border">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-badge text-[10px] font-semibold bg-accent-soft text-accent border border-accent-border">
             <Cpu className="w-3 h-3" aria-hidden="true" />
             <span>{t('heuristicBadge')}</span>
           </span>
@@ -102,7 +102,7 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
         />
 
         <div className="flex items-center justify-between text-xs text-ink-muted">
-          <span className={inputText.length > maxChar * 0.9 ? 'text-risk-high font-semibold' : ''}>
+          <span className={inputText.length > maxChar * 0.9 ? 'text-risk-high-ink font-semibold' : ''}>
             {inputText.length} / {maxChar} {t('charCount')}
           </span>
           {inputText && (
@@ -110,7 +110,7 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
               type="button"
               onClick={onClear}
               disabled={isLoading}
-              className="text-ink-muted hover:text-risk-high transition-colors inline-flex items-center gap-1 cursor-pointer focus-ring rounded px-1.5 py-1"
+              className="text-ink-muted hover:text-risk-high-ink transition-colors inline-flex items-center gap-1 cursor-pointer focus-ring rounded px-1.5 py-1"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('clearBtn')}</span>
@@ -133,7 +133,7 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
         </div>
 
         <div className="pt-3 border-t border-hairline flex items-start gap-2 text-[11px] text-ink-muted">
-          <Lock className="w-3.5 h-3.5 text-cyan shrink-0 mt-0.5" aria-hidden="true" />
+          <Lock className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
           <span>{t('privacyPill')}</span>
         </div>
       </Card>

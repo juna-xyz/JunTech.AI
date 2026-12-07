@@ -25,7 +25,7 @@ export const MitigationChecklistCard: React.FC<MitigationChecklistCardProps> = (
     <div className="space-y-5">
       <Card className="space-y-2.5">
         <div className="flex items-center gap-2 pb-2 border-b border-hairline">
-          <Lightbulb className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
+          <Lightbulb className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
           <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
             {t('whyDangerousTitle')}
           </h3>
@@ -41,7 +41,7 @@ export const MitigationChecklistCard: React.FC<MitigationChecklistCardProps> = (
               {t('mitigationProtocolTitle')}
             </h3>
           </div>
-          <span className="text-[11px] font-semibold text-cyan bg-cyan-soft px-2 py-0.5 rounded-badge border border-cyan-border">
+          <span className="text-[11px] font-semibold text-accent bg-accent-soft px-2 py-0.5 rounded-badge border border-accent-border">
             {doneCount} {language === 'en' ? 'of' : 'dari'} {safeNextSteps.length} {t('securedOf')}
           </span>
         </div>
@@ -76,7 +76,7 @@ export const MitigationChecklistCard: React.FC<MitigationChecklistCardProps> = (
       </Card>
 
       <div className="p-3.5 rounded-control bg-surface-muted text-xs text-ink-muted flex items-start gap-2.5 border border-hairline">
-        <Info className="w-4 h-4 text-cyan shrink-0 mt-0.5" aria-hidden="true" />
+        <Info className="w-4 h-4 text-brand shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">{detectionBoundaryNote}</p>
       </div>
     </div>

@@ -69,8 +69,8 @@ export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenIn
     <section className="space-y-6 pt-8 border-t border-hairline" id="analisis-teaser">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-badge bg-cyan-soft border border-cyan-border text-cyan text-[11px] font-bold tracking-wider">
-            <Search className="w-3.5 h-3.5" aria-hidden="true" />
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
+            <Search className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
             <span>{t('teaserBadge')}</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
@@ -79,7 +79,7 @@ export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenIn
           <p className="text-sm text-ink-muted leading-relaxed">{t('teaserDesc')}</p>
         </div>
         <div className="inline-flex items-center gap-2 text-xs font-medium text-ink-secondary bg-surface px-3 py-2 rounded-control border border-hairline shadow-subtle shrink-0">
-          <Lock className="w-3.5 h-3.5 text-cyan shrink-0" aria-hidden="true" />
+          <Lock className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
           <span>{t('clientSideNotice')}</span>
         </div>
       </div>
@@ -99,9 +99,9 @@ export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenIn
                     type="button"
                     onClick={() => handleSelectPreset(preset)}
                     aria-pressed={isActive}
-                    className={`min-h-[38px] text-xs px-3.5 py-1.5 rounded-control font-semibold transition-all border cursor-pointer focus-ring ${
+                    className={`min-h-[38px] text-xs px-3.5 py-1.5 rounded-control font-semibold transition-colors border cursor-pointer focus-ring ${
                       isActive
-                        ? 'bg-brand text-white border-brand-border shadow-subtle'
+                        ? 'bg-brand text-white border-transparent shadow-subtle'
                         : 'bg-surface-muted hover:bg-surface-elevated text-ink-secondary border-hairline'
                     }`}
                   >
@@ -121,7 +121,7 @@ export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenIn
                 <button
                   type="button"
                   onClick={handleResetToPreset}
-                  className="inline-flex items-center gap-1 text-cyan hover:underline cursor-pointer focus-ring rounded"
+                  className="inline-flex items-center gap-1 text-accent hover:underline cursor-pointer focus-ring rounded"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   <span>{t('backToSample')}</span>
@@ -140,7 +140,7 @@ export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenIn
 
           <div className="pt-2 border-t border-hairline flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="text-[11px] text-ink-muted flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-cyan shrink-0" aria-hidden="true" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
               <span>{t('detectNotice')}</span>
             </div>
             <Button

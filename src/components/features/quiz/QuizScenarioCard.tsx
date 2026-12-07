@@ -33,7 +33,7 @@ export const QuizScenarioCard: React.FC<QuizScenarioCardProps> = ({
   return (
     <Card className="space-y-5 animate-cg-fade-up">
       <div className="flex items-center justify-between pb-3 border-b border-hairline flex-wrap gap-2">
-        <span className="text-xs font-semibold text-cyan px-3 py-1 rounded-badge bg-cyan-soft border border-cyan-border">
+        <span className="text-xs font-semibold text-accent px-3 py-1 rounded-badge bg-brand-soft border border-brand-border">
           {question.scenarioContext}
         </span>
         <span className="text-[11px] font-semibold text-ink-secondary bg-surface-muted px-2.5 py-1 rounded-badge border border-hairline">
@@ -43,13 +43,13 @@ export const QuizScenarioCard: React.FC<QuizScenarioCardProps> = ({
 
       <div className="rounded-control border border-hairline bg-surface-muted p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2.5 pb-2.5 border-b border-hairline text-xs">
-          <div className="w-8 h-8 rounded-full bg-brand-soft border border-brand-border flex items-center justify-center text-cyan shrink-0">
+          <div className="w-8 h-8 rounded-full bg-brand-soft border border-brand-border flex items-center justify-center text-brand shrink-0">
             <MessageSquare className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <div className="font-bold text-ink flex items-center gap-2 flex-wrap">
               <span className="truncate">{question.senderTitle}</span>
-              <span className="text-[10px] font-semibold text-risk-medium bg-risk-medium-soft px-2 py-0.5 rounded-badge border border-risk-medium-border shrink-0">
+              <span className="text-[10px] font-semibold text-risk-medium-ink bg-risk-medium-soft px-2 py-0.5 rounded-badge border border-risk-medium-border shrink-0">
                 {t('unverifiedSenderPill')}
               </span>
             </div>
@@ -82,8 +82,8 @@ export const QuizScenarioCard: React.FC<QuizScenarioCardProps> = ({
 
             if (!isSubmitted) {
               if (isSelected) {
-                cardStyles = 'border-2 border-cyan bg-brand-soft text-ink shadow-subtle';
-                radioStyles = 'border-cyan bg-brand text-white';
+                cardStyles = 'border-2 border-brand bg-brand-soft text-ink shadow-subtle';
+                radioStyles = 'border-brand bg-brand text-white';
               } else {
                 cardStyles =
                   'border border-hairline bg-surface-muted hover:border-brand-border hover:bg-surface-elevated text-ink-secondary';
@@ -113,7 +113,7 @@ export const QuizScenarioCard: React.FC<QuizScenarioCardProps> = ({
                 aria-checked={isSelected}
                 disabled={isSubmitted}
                 onClick={() => onSelectOption(option.id)}
-                className={`w-full min-h-[54px] text-left p-4 rounded-control transition-all duration-150 flex items-start gap-3.5 cursor-pointer disabled:cursor-default focus-ring ${cardStyles}`}
+                className={`w-full min-h-[54px] text-left p-4 rounded-control transition-colors duration-150 flex items-start gap-3.5 cursor-pointer disabled:cursor-default focus-ring ${cardStyles}`}
               >
                 <div className="pt-0.5 shrink-0" aria-hidden="true">
                   <div
@@ -134,14 +134,14 @@ export const QuizScenarioCard: React.FC<QuizScenarioCardProps> = ({
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span
                       className={`text-xs font-bold uppercase tracking-wider ${
-                        isSelected ? 'text-cyan' : 'text-ink-muted'
+                        isSelected ? 'text-accent' : 'text-ink-muted'
                       }`}
                     >
                       {t('optionLabel')} {optionLetter}
                       {isSelected && !isSubmitted ? ` · ${t('selectedBadge')}` : ''}
                     </span>
                     {isSubmitted && option.isSafe && (
-                      <span className="text-[10px] font-bold text-risk-low bg-risk-low-soft px-2 py-0.5 rounded-badge border border-risk-low-border">
+                      <span className="text-[10px] font-bold text-risk-low-ink bg-risk-low-soft px-2 py-0.5 rounded-badge border border-risk-low-border">
                         {t('safestRecommendation')}
                       </span>
                     )}

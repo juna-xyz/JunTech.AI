@@ -55,7 +55,7 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
             <Badge riskLevel={report.riskLevel} className="text-xs py-1 px-3" />
             <p className="text-sm sm:text-base font-bold text-ink pt-1">{report.summaryHeading}</p>
             <div className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
-              <Cpu className="w-3.5 h-3.5 text-cyan shrink-0" aria-hidden="true" />
+              <Cpu className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
               <span>
                 {t('heuristicDetectionLabel')} · {report.analyzedAt}
               </span>
@@ -92,7 +92,7 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
             <span className="text-[11px] font-semibold text-ink-muted block">
               {t('urlCountLabel')}
             </span>
-            <span className="text-xs font-bold text-cyan block">
+            <span className="text-xs font-bold text-accent block">
               {report.detectedUrlCount} URL
             </span>
           </div>
@@ -103,17 +103,17 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
       <Card className="space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-hairline">
           <div className="flex items-center gap-2">
-            <Eye className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
+            <Eye className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
             <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
               {t('triggerWordInspection')}
             </h3>
           </div>
           <div className="flex items-center gap-2 text-[10px] font-semibold">
-            <span className="inline-flex items-center gap-1.5 text-risk-high bg-risk-high-soft px-2 py-0.5 rounded-badge border border-risk-high-border">
+            <span className="inline-flex items-center gap-1.5 text-risk-high-ink bg-risk-high-soft px-2 py-0.5 rounded-badge border border-risk-high-border">
               <span className="w-1.5 h-1.5 rounded-full bg-risk-high" aria-hidden="true" />
               {t('criticalTrigger')}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-risk-medium bg-risk-medium-soft px-2 py-0.5 rounded-badge border border-risk-medium-border">
+            <span className="inline-flex items-center gap-1.5 text-risk-medium-ink bg-risk-medium-soft px-2 py-0.5 rounded-badge border border-risk-medium-border">
               <span className="w-1.5 h-1.5 rounded-full bg-risk-medium" aria-hidden="true" />
               {t('warningTrigger')}
             </span>

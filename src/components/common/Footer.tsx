@@ -17,18 +17,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Brand Info */}
           <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-cyan shrink-0" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
               <span className="font-bold text-base text-ink">
-                JunTech<span className="text-cyan">.AI</span>
+                JunTech<span className="text-brand">.AI</span>
               </span>
-              <span className="text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-badge bg-cyan-soft text-cyan border border-cyan-border">
+              <span className="text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-badge bg-surface-muted text-ink-muted border border-hairline">
                 {t('categoryBadge')}
               </span>
             </div>
             <p className="text-xs text-ink-muted leading-relaxed">
               {t('footerDesc')}
             </p>
-            <p className="text-xs font-semibold text-cyan">{t('tagline')}</p>
+            <p className="text-xs font-semibold text-accent">{t('tagline')}</p>
           </div>
 
           {/* Feature Navigation */}
@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('dashboard')}
-                  className="text-ink-muted hover:text-cyan transition-colors cursor-pointer text-left focus-ring rounded"
+                  className="text-ink-muted hover:text-accent transition-colors cursor-pointer text-left focus-ring rounded"
                 >
                   {t('footerNavHome')}
                 </button>
@@ -50,7 +50,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('analyzer')}
-                  className="text-ink-muted hover:text-cyan transition-colors cursor-pointer text-left focus-ring rounded"
+                  className="text-ink-muted hover:text-accent transition-colors cursor-pointer text-left focus-ring rounded"
                 >
                   {t('footerNavAnalyzer')}
                 </button>
@@ -59,7 +59,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('quiz')}
-                  className="text-ink-muted hover:text-cyan transition-colors cursor-pointer text-left focus-ring rounded"
+                  className="text-ink-muted hover:text-accent transition-colors cursor-pointer text-left focus-ring rounded"
                 >
                   {t('footerNavQuiz')}
                 </button>
@@ -78,7 +78,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   href="https://aduankonten.id"
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1 hover:text-cyan transition-colors focus-ring rounded"
+                  className="inline-flex items-center gap-1 hover:text-accent transition-colors focus-ring rounded"
                 >
                   <span>AduanKonten.id (Komdigi)</span>
                   <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -89,7 +89,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   href="https://patrolisiber.id"
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1 hover:text-cyan transition-colors focus-ring rounded"
+                  className="inline-flex items-center gap-1 hover:text-accent transition-colors focus-ring rounded"
                 >
                   <span>PatroliSiber.id (Bareskrim Polri)</span>
                   <ExternalLink className="w-3 h-3" aria-hidden="true" />
