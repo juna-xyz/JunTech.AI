@@ -1,6 +1,12 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { ActiveTab, QuizState } from '../../../types';
-import { getQuizQuestions } from '../../../services/quiz/quizData';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import type { ActiveTab, QuizState, QuizStats } from '../../../types';
+import {
+  QUIZ_SESSION_SIZE,
+  getQuizQuestions,
+  getQuizQuestionsByIds,
+  drawRandomQuizSession,
+} from '../../../services/quiz/quizData';
+import { loadQuizStats, recordQuizResult } from '../../../services/quiz/quizStatsStorage';
 import { useSettings } from '../../../context/SettingsContext';
 import { QuizScenarioCard } from './QuizScenarioCard';
 import { QuizProgressSidebar } from './QuizProgressSidebar';
@@ -12,6 +18,12 @@ interface QuizScreenProps {
 
 export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
   const { t, language } = useSettings();
+  const [sessionIds, setSessionIds] = useState<number[]>(() =>
+    drawRandomQuizSession('id', QUIZ_SESSION_SIZE).map((q) => q.id)
+  );
+  const [quizStats, setQuizStats] = useState<QuizStats>(() => loadQuizStats());
+  const [isNewBest, setIsNewBest] = useState(false);
+
   const [quizState, setQuizState] = useState<QuizState>({
     currentQuestionIndex: 0,
     selectedOptionId: null,
@@ -20,7 +32,12 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
     isQuizCompleted: false,
   });
 
-  const questions = getQuizQuestions(language);
+  const totalBankCount = useMemo(() => getQuizQuestions(language).length, [language]);
+  const questions = useMemo(
+    () => getQuizQuestionsByIds(language, sessionIds),
+    [language, sessionIds]
+  );
+
   const totalQuestions = questions.length;
   const currentQuestion = questions[quizState.currentQuestionIndex];
   const progressPercent = Math.round((quizState.userAnswers.length / totalQuestions) * 100);
@@ -55,23 +72,34 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
   }, [questions]);
 
   const handleNextQuestion = useCallback(() => {
-    setQuizState((prev) => {
-      if (prev.currentQuestionIndex < totalQuestions - 1) {
-        return {
-          ...prev,
-          currentQuestionIndex: prev.currentQuestionIndex + 1,
-          selectedOptionId: null,
-          isAnswerSubmitted: false,
-        };
-      }
-      return {
+    if (!quizState.isAnswerSubmitted || quizState.isQuizCompleted) return;
+    if (quizState.currentQuestionIndex < totalQuestions - 1) {
+      setQuizState((prev) => ({
         ...prev,
-        isQuizCompleted: true,
-      };
-    });
-  }, [totalQuestions]);
+        currentQuestionIndex: prev.currentQuestionIndex + 1,
+        selectedOptionId: null,
+        isAnswerSubmitted: false,
+      }));
+      return;
+    }
+
+    const correctCount = quizState.userAnswers.filter((a) => a.isSafe).length;
+    const recorded = recordQuizResult(correctCount, totalQuestions);
+    setQuizStats(recorded.stats);
+    setIsNewBest(recorded.isNewBest);
+    setQuizState((prev) => ({ ...prev, isQuizCompleted: true }));
+  }, [
+    quizState.isAnswerSubmitted,
+    quizState.isQuizCompleted,
+    quizState.currentQuestionIndex,
+    quizState.userAnswers,
+    totalQuestions,
+  ]);
 
   const handleRestartQuiz = useCallback(() => {
+    const nextBatch = drawRandomQuizSession(language, QUIZ_SESSION_SIZE, sessionIds);
+    setSessionIds(nextBatch.map((q) => q.id));
+    setIsNewBest(false);
     setQuizState({
       currentQuestionIndex: 0,
       selectedOptionId: null,
@@ -79,9 +107,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
       userAnswers: [],
       isQuizCompleted: false,
     });
-  }, []);
+  }, [language, sessionIds]);
 
-  // Keyboard shortcuts: 1-3 select option, Enter confirms or advances when not focused on a control
   useEffect(() => {
     if (quizState.isQuizCompleted || !currentQuestion) return;
 
@@ -97,9 +124,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
 
       if (!quizState.isAnswerSubmitted && (e.key === '1' || e.key === '2' || e.key === '3')) {
         const option = currentQuestion.options[Number(e.key) - 1];
-        if (option) {
-          handleSelectOption(option.id);
-        }
+        if (option) handleSelectOption(option.id);
       } else if (e.key === 'Enter' && !(target instanceof HTMLButtonElement)) {
         if (!quizState.isAnswerSubmitted && quizState.selectedOptionId) {
           e.preventDefault();
@@ -141,7 +166,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
       {!quizState.isQuizCompleted ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-5">
-            {/* Progress Header */}
             <div className="space-y-2 p-3.5 rounded-control bg-surface border border-hairline shadow-subtle">
               <div className="flex items-center justify-between text-xs font-bold gap-2">
                 <span className="text-accent">
@@ -167,16 +191,18 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            <QuizScenarioCard
-              question={currentQuestion}
-              questionIndex={quizState.currentQuestionIndex}
-              totalQuestions={totalQuestions}
-              selectedOptionId={quizState.selectedOptionId}
-              isSubmitted={quizState.isAnswerSubmitted}
-              onSelectOption={handleSelectOption}
-              onSubmitAnswer={handleSubmitAnswer}
-              onNextQuestion={handleNextQuestion}
-            />
+            {currentQuestion && (
+              <QuizScenarioCard
+                question={currentQuestion}
+                questionIndex={quizState.currentQuestionIndex}
+                totalQuestions={totalQuestions}
+                selectedOptionId={quizState.selectedOptionId}
+                isSubmitted={quizState.isAnswerSubmitted}
+                onSelectOption={handleSelectOption}
+                onSubmitAnswer={handleSubmitAnswer}
+                onNextQuestion={handleNextQuestion}
+              />
+            )}
           </div>
 
           <QuizProgressSidebar
@@ -184,12 +210,16 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
             currentIndex={quizState.currentQuestionIndex}
             userAnswers={quizState.userAnswers}
             isCompleted={quizState.isQuizCompleted}
+            totalBankCount={totalBankCount}
+            quizStats={quizStats}
           />
         </div>
       ) : (
         <QuizScorecard
           questions={questions}
           userAnswers={quizState.userAnswers}
+          quizStats={quizStats}
+          isNewBest={isNewBest}
           onRestart={handleRestartQuiz}
           onNavigate={onNavigate}
         />

@@ -1,6 +1,11 @@
 import { handleGeminiAnalyze } from '../server/geminiProxyHandler.js';
+import { createRateLimiter, extractClientIp } from '../server/rateLimiter.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
+const analyzeRateLimiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 12,
+});
 
 class PayloadTooLargeError extends Error {
   constructor() {
@@ -59,6 +64,26 @@ export default {
         {
           status: 405,
           headers: { Allow: 'POST' },
+        }
+      );
+    }
+
+    const clientIp = extractClientIp(request.headers);
+    const rateDecision = analyzeRateLimiter.check(clientIp);
+    if (!rateDecision.allowed) {
+      return Response.json(
+        {
+          rateLimited: true,
+          available: false,
+          error: 'Terlalu banyak permintaan ke Gemini AI. Silakan tunggu sejenak sebelum mencoba lagi.',
+        },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateDecision.retryAfterSeconds),
+            'X-RateLimit-Limit': String(rateDecision.limit),
+            'X-RateLimit-Remaining': '0',
+          },
         }
       );
     }

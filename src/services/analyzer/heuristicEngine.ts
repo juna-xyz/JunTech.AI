@@ -1,12 +1,14 @@
-import {
+import type {
   AnalysisReport,
+  AnalyzerInputMode,
   DetectedTactic,
   IndicatorCategory,
   ObservableIndicator,
   RiskLevel,
   SampleMessage,
   TriggerSpan,
-} from '../../types';
+} from '../../types/index.ts';
+import { extractCandidateUrls, inspectUrlsInText } from './urlInspector.ts';
 
 export const SAMPLE_MESSAGES_ID: SampleMessage[] = [
   {
@@ -336,6 +338,16 @@ function getIndicatorCopy(
         advice: 'Telling victims to keep requests secret prevents friends or family from intervening to spot the scam.',
       },
     },
+    'ind-url-warning': {
+      id: {
+        label: 'Pola Tautan Memerlukan Kewaspadaan (HTTP / Subdomain Berlapis)',
+        advice: 'Tautan memakai HTTP tanpa enkripsi atau subdomain berlapis yang perlu diverifikasi lewat situs resmi.',
+      },
+      en: {
+        label: 'URL Structure Caution (HTTP / Deep Subdomains)',
+        advice: 'The link uses unencrypted HTTP or layered subdomains; verify the root domain through official channels.',
+      },
+    },
   };
 
   return copyMap[id]?.[lang] ?? { label: id, advice: '' };
@@ -438,12 +450,14 @@ export function detectSocialEngineeringTactics(rawText: string): DetectedTactic[
 
 export function analyzeMessageLocally(
   rawText: string,
-  language: 'id' | 'en' = 'id'
+  language: 'id' | 'en' = 'id',
+  options?: { mode?: AnalyzerInputMode }
 ): AnalysisReport {
   const trimmed = rawText.trim();
   const mapping = buildNormalizedMapping(trimmed);
   const detectedIndicators: ObservableIndicator[] = [];
   const spanCandidates: SpanCandidate[] = [];
+  const allowBareUrl = options?.mode === 'url';
 
   const registerIndicator = (
     id: string,
@@ -493,28 +507,51 @@ export function analyzeMessageLocally(
   const apkRanges = collectRegexRanges(trimmed, mapping, apkRegex);
   registerIndicator('ind-malicious-apk', 'MALICIOUS_LINK', 'CRITICAL', apkRanges);
 
-  // 3b. Extract URLs safely (never visited or fetched)
+  // 3b. Extract & Deep-Inspect URLs safely (never visited or fetched)
   const urlRegex = /(?:https?|hxxps?):\/\/[^\s<>"')\]]+/gi;
-  const allUrlRanges = collectRegexRanges(trimmed, mapping, urlRegex, true);
+  let allUrlRanges = collectRegexRanges(trimmed, mapping, urlRegex, true);
+  if (allowBareUrl && allUrlRanges.length === 0) {
+    allUrlRanges = extractCandidateUrls(trimmed, true).map((item) => ({
+      start: item.start,
+      end: item.end,
+      text: trimmed.slice(item.start, item.end),
+    }));
+  }
+
+  const urlInspections = allUrlRanges.map((urlRange) => {
+    const cleanCandidate = urlRange.text.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g, '');
+    return inspectUrlsInText(cleanCandidate, language, true)[0];
+  }).filter((item): item is NonNullable<typeof item> => Boolean(item));
+
   const suspiciousUrlRanges: Array<{ start: number; end: number; text: string }> = [];
   const shortenerUrlRanges: Array<{ start: number; end: number; text: string }> = [];
+  const warningUrlRanges: Array<{ start: number; end: number; text: string }> = [];
 
-  for (const urlRange of allUrlRanges) {
-    const candidate = urlRange.text.replace(/^hxxps?/i, 'https');
-    if (
-      SUSPICIOUS_TLD_PATTERN.test(candidate) ||
-      BRAND_LOOKALIKE_PATTERN.test(candidate) ||
-      IP_HOST_PATTERN.test(candidate) ||
+  allUrlRanges.forEach((urlRange, idx) => {
+    const inspection = urlInspections[idx];
+    const normalizedCandidate = urlRange.text
+      .replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g, '')
+      .replace(/^hxxps?/i, 'https');
+
+    if (inspection?.riskLevel === 'HIGH') {
+      suspiciousUrlRanges.push(urlRange);
+    } else if (inspection?.flags.some((f) => f.type === 'URL_SHORTENER') || SHORTENER_PATTERN.test(normalizedCandidate)) {
+      shortenerUrlRanges.push(urlRange);
+    } else if (
+      SUSPICIOUS_TLD_PATTERN.test(normalizedCandidate) ||
+      BRAND_LOOKALIKE_PATTERN.test(normalizedCandidate) ||
+      IP_HOST_PATTERN.test(normalizedCandidate) ||
       INSECURE_HTTP_ACTION_PATTERN.test(urlRange.text)
     ) {
       suspiciousUrlRanges.push(urlRange);
-    } else if (SHORTENER_PATTERN.test(candidate)) {
-      shortenerUrlRanges.push(urlRange);
+    } else if (inspection?.riskLevel === 'MEDIUM') {
+      warningUrlRanges.push(urlRange);
     }
-  }
+  });
 
   registerIndicator('ind-suspicious-domain', 'MALICIOUS_LINK', 'CRITICAL', suspiciousUrlRanges);
   registerIndicator('ind-shortened-url', 'MALICIOUS_LINK', 'WARNING', shortenerUrlRanges);
+  registerIndicator('ind-url-warning', 'MALICIOUS_LINK', 'WARNING', warningUrlRanges);
 
   // 4. Financial Lure / Advance-Fee / Emergency Transfer Scam
   const lureRegex =
@@ -648,11 +685,12 @@ export function analyzeMessageLocally(
     detectedIndicators,
     detectedTactics,
     triggerSpans,
+    urlInspections,
     safeNextSteps,
     detectionBoundaryNote,
     analyzedAt: isEn ? formattedTime : `${formattedTime} WIB`,
     language,
-    detectedUrlCount: allUrlRanges.length,
+    detectedUrlCount: Math.max(allUrlRanges.length, urlInspections.length),
     engineSource: 'LOCAL_HEURISTIC',
   };
 }

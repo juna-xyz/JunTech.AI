@@ -1,5 +1,5 @@
 import React from 'react';
-import { QuizQuestion, QuizUserAnswer } from '../../../types';
+import type { QuizQuestion, QuizStats, QuizUserAnswer } from '../../../types';
 import { Card } from '../../ui/Card';
 import { useSettings } from '../../../context/SettingsContext';
 import {
@@ -9,6 +9,7 @@ import {
   Lock,
   Award,
   ShieldCheck,
+  Trophy,
 } from 'lucide-react';
 
 interface QuizProgressSidebarProps {
@@ -16,6 +17,8 @@ interface QuizProgressSidebarProps {
   currentIndex: number;
   userAnswers: QuizUserAnswer[];
   isCompleted: boolean;
+  totalBankCount: number;
+  quizStats: QuizStats;
 }
 
 export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
@@ -23,6 +26,8 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
   currentIndex,
   userAnswers,
   isCompleted,
+  totalBankCount,
+  quizStats,
 }) => {
   const { t } = useSettings();
   const correctCount = userAnswers.filter((a) => a.isSafe).length;
@@ -99,6 +104,33 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
             );
           })}
         </ul>
+      </Card>
+
+      <Card variant="muted" className="space-y-2.5">
+        <div className="flex items-center gap-2">
+          <Trophy className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+          <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
+            {t('quizStatsTitle')}
+          </h2>
+        </div>
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="p-2 rounded-control bg-surface border border-hairline">
+            <span className="text-[10px] text-ink-muted block">{t('quizBankLabel')}</span>
+            <span className="text-xs font-bold text-ink">{totalBankCount}</span>
+          </div>
+          <div className="p-2 rounded-control bg-surface border border-hairline">
+            <span className="text-[10px] text-ink-muted block">{t('quizBestScoreLabel')}</span>
+            <span className="text-xs font-bold text-accent">
+              {quizStats.sessionsCompleted > 0
+                ? `${quizStats.bestScore}/${quizStats.bestTotal}`
+                : '--'}
+            </span>
+          </div>
+          <div className="p-2 rounded-control bg-surface border border-hairline">
+            <span className="text-[10px] text-ink-muted block">{t('quizSessionsLabel')}</span>
+            <span className="text-xs font-bold text-ink">{quizStats.sessionsCompleted}</span>
+          </div>
+        </div>
       </Card>
 
       <Card variant="muted" className="space-y-2.5">

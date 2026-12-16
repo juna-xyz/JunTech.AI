@@ -1,13 +1,15 @@
 import React from 'react';
-import { ActiveTab, QuizQuestion, QuizUserAnswer } from '../../../types';
+import type { ActiveTab, QuizQuestion, QuizStats, QuizUserAnswer } from '../../../types';
 import { Card } from '../../ui/Card';
 import { Button } from '../../ui/Button';
 import { useSettings } from '../../../context/SettingsContext';
-import { Award, CheckCircle2, XCircle, RotateCcw, Search } from 'lucide-react';
+import { Award, CheckCircle2, XCircle, RotateCcw, Search, Trophy } from 'lucide-react';
 
 interface QuizScorecardProps {
   questions: QuizQuestion[];
   userAnswers: QuizUserAnswer[];
+  quizStats: QuizStats;
+  isNewBest: boolean;
   onRestart: () => void;
   onNavigate: (tab: ActiveTab) => void;
 }
@@ -15,6 +17,8 @@ interface QuizScorecardProps {
 export const QuizScorecard: React.FC<QuizScorecardProps> = ({
   questions,
   userAnswers,
+  quizStats,
+  isNewBest,
   onRestart,
   onNavigate,
 }) => {
@@ -54,16 +58,29 @@ export const QuizScorecard: React.FC<QuizScorecardProps> = ({
       </div>
 
       <div className="space-y-2">
-        <span
-          className={`inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-badge border ${verdict.badgeColor}`}
-        >
-          {verdict.title}
-        </span>
+        <div className="flex items-center justify-center gap-2 flex-wrap">
+          <span
+            className={`inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-badge border ${verdict.badgeColor}`}
+          >
+            {verdict.title}
+          </span>
+          {isNewBest && (
+            <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-badge bg-brand-soft text-brand border border-brand-border">
+              <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('quizNewBestBadge')}</span>
+            </span>
+          )}
+        </div>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-ink">
-          {t('scoreHeadingTitle')} {correctCount} {t('scenarioOf')} {totalQuestions} {t('scoreHeadingSub')}
+          {t('scoreHeadingTitle')} {correctCount} {t('scenarioOf')} {totalQuestions}{' '}
+          {t('scoreHeadingSub')}
         </h2>
         <p className="text-xs sm:text-sm text-ink-muted max-w-lg mx-auto leading-relaxed">
           {verdict.description}
+        </p>
+        <p className="text-xs text-ink-secondary font-medium">
+          {t('quizBestScoreLabel')}: {quizStats.bestScore}/{quizStats.bestTotal} ·{' '}
+          {t('quizSessionsLabel')}: {quizStats.sessionsCompleted}
         </p>
       </div>
 
