@@ -29,9 +29,11 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
     uiState,
     setUiState,
     report,
+    screenshotMeta,
     errorMessage,
     history,
     runAnalysis,
+    handleScreenshotExtracted,
     handleModeChange,
     handleSelectSample,
     handleClear,
@@ -87,6 +89,7 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
             onSelectSample={handleSelectSample}
             onAnalyze={() => runAnalysis(inputText, inputMode, true)}
             onClear={handleClear}
+            onScreenshotExtracted={handleScreenshotExtracted}
             onKeyDown={handleKeyDown}
           />
           <ScanHistoryPanel
@@ -145,7 +148,11 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
           )}
 
           {uiState === 'success' && report && (
-            <EvidenceReportView report={report} analyzedText={analyzedText} />
+            <EvidenceReportView
+              report={report}
+              analyzedText={analyzedText}
+              screenshotMeta={screenshotMeta}
+            />
           )}
         </section>
       </div>

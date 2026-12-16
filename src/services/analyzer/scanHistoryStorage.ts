@@ -9,7 +9,7 @@ function isValidRiskLevel(value: unknown): value is RiskLevel {
 }
 
 function isValidMode(value: unknown): value is AnalyzerInputMode {
-  return value === 'text' || value === 'url';
+  return value === 'text' || value === 'url' || value === 'screenshot';
 }
 
 function parseEntry(raw: unknown): ScanHistoryEntry | null {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AnalysisReport } from '../../../types';
+import { AnalysisReport, ScreenshotScanResult } from '../../../types';
 import { Card } from '../../ui/Card';
 import { Badge } from '../../ui/Badge';
 import { RiskRadarGauge } from '../../ui/RiskRadarGauge';
@@ -10,16 +10,18 @@ import { TacticsAndIndicatorsSection } from './TacticsAndIndicatorsSection';
 import { MitigationChecklistCard } from './MitigationChecklistCard';
 import { AiExplanationPanel } from './AiExplanationPanel';
 import { useSettings } from '../../../context/SettingsContext';
-import { Eye, Cpu } from 'lucide-react';
+import { Eye, Cpu, Image } from 'lucide-react';
 
 interface EvidenceReportViewProps {
   report: AnalysisReport;
   analyzedText: string;
+  screenshotMeta?: ScreenshotScanResult | null;
 }
 
 export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
   report,
   analyzedText,
+  screenshotMeta,
 }) => {
   const { t, language } = useSettings();
   const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
@@ -103,6 +105,39 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
 
       {/* Dual Share Bar (Anonymized WA Text + Client PNG Card) */}
       <ShareWarningBar report={report} />
+
+      {/* 1b. Ephemeral Vision Extraction Strip (when analyzed from Screenshot) */}
+      {screenshotMeta && (
+        <Card variant="muted" className="space-y-2.5 border-accent-border">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 text-xs font-bold text-ink">
+              <Image className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+              <span>{t('screenshotMetaTitle')}</span>
+            </div>
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-badge bg-accent-soft text-accent border border-accent-border">
+              {t('screenshotEphemeralBadge')}
+            </span>
+          </div>
+          {screenshotMeta.senderHeader && (
+            <p className="text-xs text-ink-secondary">
+              <span className="font-semibold text-ink">{t('screenshotSenderLabel')}: </span>
+              <span className="font-mono">{screenshotMeta.senderHeader}</span>
+            </p>
+          )}
+          {screenshotMeta.visualCues.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {screenshotMeta.visualCues.map((cue) => (
+                <span
+                  key={cue}
+                  className="text-[11px] px-2 py-0.5 rounded-badge bg-surface border border-hairline text-ink-secondary"
+                >
+                  {cue}
+                </span>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
 
       {/* 2. Interactive Trigger Span Inspector */}
       <Card className="space-y-3.5">

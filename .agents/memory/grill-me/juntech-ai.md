@@ -2,7 +2,7 @@
 
 **Project Slug:** `juntech-ai`  
 **Date:** 2026-12-16  
-**Status:** Certified & Ready for Execution (Pending User Approval to Start Wave 1)  
+**Status:** Wave 1 & Wave 2 Implemented on `dev` (Vercel Preview QA)
 **Target Branch:** `dev` (Vercel Preview first before promoting to `main`)
 
 ---

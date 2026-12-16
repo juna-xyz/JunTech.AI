@@ -1,6 +1,6 @@
 export type ActiveTab = 'dashboard' | 'analyzer' | 'quiz';
 
-export type AnalyzerInputMode = 'text' | 'url';
+export type AnalyzerInputMode = 'text' | 'url' | 'screenshot';
 
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 
@@ -128,7 +128,30 @@ export interface QuizTrapAnalysis {
   safetyLesson: string;
 }
 
-export type QuizChannel = 'WhatsApp' | 'SMS' | 'Email' | 'Group Chat' | 'Telegram';
+export interface ScreenshotScanResult {
+  extractedText: string;
+  senderHeader?: string;
+  visualCues: string[];
+  detectedLinks: string[];
+}
+
+export interface ScreenshotScanApiResponse {
+  available: boolean;
+  configured?: boolean;
+  rateLimited?: boolean;
+  retryAfterSeconds?: number;
+  result?: ScreenshotScanResult;
+  error?: string;
+}
+
+export interface QuizStats {
+  bestScore: number;
+  bestTotal: number;
+  sessionsCompleted: number;
+  lastPlayedAt: string | null;
+}
+
+export type QuizChannel = 'WhatsApp' | 'SMS' | 'Email' | 'Group Chat' | 'Telegram' | 'QRIS';
 
 export interface QuizQuestion {
   id: number;

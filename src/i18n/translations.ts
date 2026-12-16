@@ -100,7 +100,7 @@ export const TRANSLATIONS = {
     // Quiz Callout & Trust Note
     quizBannerTitle: 'Latih Naluri Pengambilan Keputusan Anda',
     quizBannerDesc:
-      'Hadapi 5 skenario kasus nyata Indonesia (kurir .APK, SMS bank palsu, invoice fiktif, hoaks subsidi, dan peniruan rekan kerja) lengkap dengan bedah taktik.',
+      'Hadapi 5 skenario acak dari bank 12 kasus nyata Indonesia (.APK kurir/nikah, QRIS palsu, task scam, pinjol ilegal, pembajakan WA, hingga deepfake suara) lengkap dengan bedah taktik.',
     trustTitle: 'Komitmen Transparansi & Batasan Sistem',
     trustBody:
       'JunTech.AI diposisikan sebagai platform edukasi keamanan siber berbantuan AI, bukan antivirus maupun sistem verifikasi mutlak. Selalu konfirmasi informasi penting melalui saluran resmi.',
@@ -223,9 +223,9 @@ export const TRANSLATIONS = {
     quizBadge: 'Laboratorium Latihan Keputusan',
     quizHeading: 'Kuis Keputusan Siber',
     quizDesc:
-      'Uji kepekaan Anda menghadapi 5 skenario pesan nyata di Indonesia. Pilih tindakan paling aman dan pelajari pola jebakannya.',
+      'Uji kepekaan Anda menghadapi 5 skenario acak dari bank 12 kasus penipuan nyata di Indonesia. Pilih tindakan paling aman dan pelajari pola jebakannya.',
     interactiveQuizBadge: 'Latihan Interaktif',
-    quizBadgeSub: '5 Skenario Indonesia',
+    quizBadgeSub: '5 Acak dari 12 Skenario Indonesia',
     scenarioLabel: 'Skenario',
     scenarioOf: 'dari',
     scenarioTrackerTitle: 'Pelacak Skenario',
@@ -258,7 +258,7 @@ export const TRANSLATIONS = {
     tacticNameLabel: 'Taktik:',
     howItManipulatesLabel: 'Mekanisme Manipulasi:',
     practicalLessonLabel: 'Pelajaran Keamanan:',
-    retakeQuizBtn: 'Ulangi Kuis',
+    retakeQuizBtn: 'Mainkan 5 Skenario Acak Baru',
     tryAnalyzePersonal: 'Uji Pesan di Analyzer',
     goToHome: 'Kembali ke Beranda',
     scenarioEvaluation: 'Ringkasan Evaluasi Per Skenario',
@@ -282,7 +282,7 @@ export const TRANSLATIONS = {
     footerNavTitle: 'Navigasi Utama',
     footerNavHome: 'Beranda & Kerangka 3-Langkah',
     footerNavAnalyzer: 'Penganalisis Pesan Berbasis Bukti',
-    footerNavQuiz: 'Kuis Keputusan Siber (5 Skenario)',
+    footerNavQuiz: 'Kuis Keputusan Siber (12 Skenario)',
     footerHotlineTitle: 'Saluran Aduan Resmi Indonesia',
     footerEmergency:
       'Keadaan darurat perbankan: Segera hubungi call center resmi yang tercetak di kartu ATM atau aplikasi m-banking Anda.',
@@ -321,6 +321,34 @@ export const TRANSLATIONS = {
     historyToggleLabel: 'Riwayat Cek Lokal',
     historyOn: 'Aktif (Maks 10)',
     historyOff: 'Nonaktif',
+
+    // Wave 2: Screenshot Scan & Expanded Quiz Stats
+    modeScreenshotTab: 'Screenshot',
+    screenshotPanelLabel: 'Unggah / Tempel Screenshot Pesan',
+    visionBadge: 'Gemini Vision (Ephemeral)',
+    screenshotPrivacyFooter:
+      'Gambar diproses sementara di memori server dan tidak pernah disimpan.',
+    screenshotDropTitle: 'Pilih, Seret, atau Tempel (Ctrl+V) Screenshot',
+    screenshotDropHint:
+      'Mendukung PNG, JPEG, WebP. Dikompresi otomatis di peramban sebelum dikirim.',
+    screenshotPreviewAlt: 'Pratinjau screenshot yang akan dipindai',
+    screenshotClearBtn: 'Ganti Gambar',
+    screenshotPrivacyWarning:
+      'Penting (UU PDP): Potong atau tutup data sensitif seperti OTP, PIN, KTP, atau nomor HP pribadi sebelum memindai.',
+    screenshotConsentLabel:
+      'Saya telah memeriksa gambar & setuju teks diekstrak sementara oleh Gemini Vision (tanpa disimpan).',
+    screenshotAnalyzeBtn: 'Ekstrak & Analisis Screenshot',
+    screenshotScanningBtn: 'Mengekstrak Teks Screenshot...',
+    screenshotReadError: 'Gagal memproses atau mengekstrak teks dari screenshot.',
+    screenshotFallbackTextBtn: 'Atau tempel teks pesan langsung di tab Pesan / Chat',
+    screenshotMetaTitle: 'Hasil Ekstraksi Screenshot (Gemini Vision)',
+    screenshotEphemeralBadge: 'Sementara · Tidak Disimpan',
+    screenshotSenderLabel: 'Header Pengirim Terdeteksi',
+    quizStatsTitle: 'Statistik Kuis Lokal',
+    quizBankLabel: 'Bank Skenario',
+    quizBestScoreLabel: 'Skor Terbaik',
+    quizSessionsLabel: 'Sesi Selesai',
+    quizNewBestBadge: 'Rekor Terbaik Baru!',
   },
   en: {
     // Skip link & A11y
@@ -420,7 +448,7 @@ export const TRANSLATIONS = {
     // Quiz Callout & Trust Note
     quizBannerTitle: 'Sharpen Your Cyber Decision Instincts',
     quizBannerDesc:
-      'Practice with 5 realistic everyday scenarios (.APK courier bait, bank smishing, bogus invoices, subsidy chains, and coworker impersonation) with full tactic breakdowns.',
+      'Practice with 5 random draws from a 12-scenario Indonesian bank (.APK delivery/wedding invites, tampered QRIS, task scams, illegal loans, WA hijack, and voice cloning) with full tactic breakdowns.',
     trustTitle: 'Transparency Commitment & Detection Boundaries',
     trustBody:
       'JunTech.AI is an AI-assisted cybersecurity education platform, not an antivirus or absolute verification system. Always verify sensitive requests through independent official channels.',
@@ -543,9 +571,9 @@ export const TRANSLATIONS = {
     quizBadge: 'Decision Practice Lab',
     quizHeading: 'Cyber Decision Quiz',
     quizDesc:
-      'Test your instincts across 5 realistic message scenarios. Choose the safest response and examine how each manipulation trap works.',
+      'Test your instincts across 5 random scenarios drawn from a 12-case Indonesian scam bank. Pick the safest response and examine how each trap works.',
     interactiveQuizBadge: 'Interactive Practice',
-    quizBadgeSub: '5 Realistic Scenarios',
+    quizBadgeSub: '5 Random of 12 Scenarios',
     scenarioLabel: 'Scenario',
     scenarioOf: 'of',
     scenarioTrackerTitle: 'Scenario Tracker',
@@ -578,7 +606,7 @@ export const TRANSLATIONS = {
     tacticNameLabel: 'Tactic:',
     howItManipulatesLabel: 'Manipulation Mechanism:',
     practicalLessonLabel: 'Safety Lesson:',
-    retakeQuizBtn: 'Retake Quiz',
+    retakeQuizBtn: 'Play 5 Fresh Scenarios',
     tryAnalyzePersonal: 'Test Message in Analyzer',
     goToHome: 'Back to Home',
     scenarioEvaluation: 'Scenario-by-Scenario Evaluation',
@@ -602,7 +630,7 @@ export const TRANSLATIONS = {
     footerNavTitle: 'Navigation',
     footerNavHome: 'Home & 3-Step Framework',
     footerNavAnalyzer: 'Evidence-Based Message Analyzer',
-    footerNavQuiz: 'Cyber Decision Quiz (5 Scenarios)',
+    footerNavQuiz: 'Cyber Decision Quiz (12 Scenarios)',
     footerHotlineTitle: 'Official Reporting Channels (ID)',
     footerEmergency:
       'Banking emergency: Call only the official hotline printed on the back of your ATM card or inside your official banking app.',
@@ -641,6 +669,34 @@ export const TRANSLATIONS = {
     historyToggleLabel: 'Local Check History',
     historyOn: 'Enabled (Max 10)',
     historyOff: 'Off',
+
+    // Wave 2: Screenshot Scan & Expanded Quiz Stats
+    modeScreenshotTab: 'Screenshot',
+    screenshotPanelLabel: 'Upload / Paste Chat Screenshot',
+    visionBadge: 'Gemini Vision (Ephemeral)',
+    screenshotPrivacyFooter:
+      'Images are processed ephemerally in server memory and never stored.',
+    screenshotDropTitle: 'Browse, Drop, or Paste (Ctrl+V) Screenshot',
+    screenshotDropHint:
+      'Supports PNG, JPEG, WebP. Auto-compressed in browser before sending.',
+    screenshotPreviewAlt: 'Preview of screenshot to be scanned',
+    screenshotClearBtn: 'Remove Image',
+    screenshotPrivacyWarning:
+      'Privacy notice (UU PDP): Crop or mask OTPs, PINs, national IDs, or personal phone numbers before scanning.',
+    screenshotConsentLabel:
+      'I reviewed the image & consent to ephemeral text extraction via Gemini Vision (never stored).',
+    screenshotAnalyzeBtn: 'Extract & Analyze Screenshot',
+    screenshotScanningBtn: 'Extracting Screenshot Text...',
+    screenshotReadError: 'Failed to process or extract text from screenshot.',
+    screenshotFallbackTextBtn: 'Or paste message text directly in the Message / Chat tab',
+    screenshotMetaTitle: 'Screenshot Extraction Result (Gemini Vision)',
+    screenshotEphemeralBadge: 'Ephemeral · Not Stored',
+    screenshotSenderLabel: 'Detected Sender Header',
+    quizStatsTitle: 'Local Quiz Stats',
+    quizBankLabel: 'Bank Size',
+    quizBestScoreLabel: 'Best Score',
+    quizSessionsLabel: 'Completed',
+    quizNewBestBadge: 'New Personal Best!',
   },
 } as const;
 

@@ -3,7 +3,7 @@ import { ScanHistoryEntry } from '../../../types';
 import { Card } from '../../ui/Card';
 import { Badge } from '../../ui/Badge';
 import { useSettings } from '../../../context/SettingsContext';
-import { History, Trash2, Link2, MessageSquare } from 'lucide-react';
+import { History, Trash2, Link2, MessageSquare, Image } from 'lucide-react';
 
 interface ScanHistoryPanelProps {
   entries: ScanHistoryEntry[];
@@ -64,10 +64,18 @@ export const ScanHistoryPanel: React.FC<ScanHistoryPanelProps> = ({
                     <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-badge bg-surface border border-hairline text-ink-muted">
                       {entry.mode === 'url' ? (
                         <Link2 className="w-3 h-3 text-brand" aria-hidden="true" />
+                      ) : entry.mode === 'screenshot' ? (
+                        <Image className="w-3 h-3 text-accent" aria-hidden="true" />
                       ) : (
                         <MessageSquare className="w-3 h-3 text-ink-muted" aria-hidden="true" />
                       )}
-                      <span>{entry.mode === 'url' ? 'URL' : 'MSG'}</span>
+                      <span>
+                        {entry.mode === 'url'
+                          ? 'URL'
+                          : entry.mode === 'screenshot'
+                            ? 'IMG'
+                            : 'MSG'}
+                      </span>
                     </span>
                   </div>
                   <span className="text-[10px] text-ink-subtle">{entry.analyzedAt}</span>

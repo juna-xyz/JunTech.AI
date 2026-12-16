@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { AnalysisReport, AnalyzerInputMode, ScanHistoryEntry } from '../types';
+import type {
+  AnalysisReport,
+  AnalyzerInputMode,
+  ScanHistoryEntry,
+  ScreenshotScanResult,
+} from '../types';
 import { analyzeMessageLocally } from '../services/analyzer/heuristicEngine';
 import {
   loadScanHistory,
@@ -24,6 +29,7 @@ export function useAnalyzerSession(
   const [analyzedMode, setAnalyzedMode] = useState<AnalyzerInputMode>('text');
   const [uiState, setUiState] = useState<'empty' | 'loading' | 'error' | 'success'>('empty');
   const [report, setReport] = useState<AnalysisReport | null>(null);
+  const [screenshotMeta, setScreenshotMeta] = useState<ScreenshotScanResult | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [history, setHistory] = useState<ScanHistoryEntry[]>(() => loadScanHistory());
   const scanTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -34,9 +40,27 @@ export function useAnalyzerSession(
     };
   }, []);
 
+  const persistEntryIfEnabled = useCallback(
+    (text: string, mode: AnalyzerInputMode, result: AnalysisReport) => {
+      if (!historyEnabled) return;
+      setHistory(
+        saveScanHistoryEntry({
+          inputText: text,
+          mode,
+          riskLevel: result.riskLevel,
+          indicatorCount: result.detectedIndicators.length,
+          urlCount: result.detectedUrlCount,
+          analyzedAt: result.analyzedAt,
+        })
+      );
+    },
+    [historyEnabled]
+  );
+
   const runAnalysis = useCallback(
     (rawText: string, modeOverride?: AnalyzerInputMode, saveToHistory = true) => {
       const targetMode = modeOverride ?? inputMode;
+      const engineMode = targetMode === 'url' ? 'url' : 'text';
       const trimmed = rawText.trim();
 
       if (targetMode === 'url') {
@@ -52,28 +76,19 @@ export function useAnalyzerSession(
       }
 
       if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
+      setScreenshotMeta(null);
       setUiState('loading');
       setErrorMessage('');
 
       scanTimerRef.current = setTimeout(() => {
         try {
-          const localResult = analyzeMessageLocally(trimmed, language, { mode: targetMode });
+          const localResult = analyzeMessageLocally(trimmed, language, { mode: engineMode });
           setReport(localResult);
           setAnalyzedText(trimmed);
           setAnalyzedMode(targetMode);
           setUiState('success');
-
-          if (saveToHistory && historyEnabled) {
-            setHistory(
-              saveScanHistoryEntry({
-                inputText: trimmed,
-                mode: targetMode,
-                riskLevel: localResult.riskLevel,
-                indicatorCount: localResult.detectedIndicators.length,
-                urlCount: localResult.detectedUrlCount,
-                analyzedAt: localResult.analyzedAt,
-              })
-            );
+          if (saveToHistory) {
+            persistEntryIfEnabled(trimmed, targetMode, localResult);
           }
         } catch (err: unknown) {
           const fallbackMsg =
@@ -85,7 +100,29 @@ export function useAnalyzerSession(
         }
       }, 280);
     },
-    [historyEnabled, inputMode, language, t]
+    [inputMode, language, persistEntryIfEnabled, t]
+  );
+
+  const handleScreenshotExtracted = useCallback(
+    (scan: ScreenshotScanResult) => {
+      if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
+      const header = scan.senderHeader?.trim();
+      const body = scan.extractedText.trim();
+      const needsHeader =
+        Boolean(header) && !body.toLowerCase().includes((header as string).toLowerCase());
+      const combined = (needsHeader ? `[${header}] ${body}` : body).slice(0, ANALYZER_MAX_CHAR);
+
+      const localResult = analyzeMessageLocally(combined, language, { mode: 'text' });
+      setScreenshotMeta(scan);
+      setInputText(combined);
+      setAnalyzedText(combined);
+      setAnalyzedMode('screenshot');
+      setReport(localResult);
+      setErrorMessage('');
+      setUiState('success');
+      persistEntryIfEnabled(combined, 'screenshot', localResult);
+    },
+    [language, persistEntryIfEnabled]
   );
 
   useEffect(() => {
@@ -104,7 +141,8 @@ export function useAnalyzerSession(
 
   useEffect(() => {
     if (uiState === 'success' && analyzedText) {
-      setReport(analyzeMessageLocally(analyzedText, language, { mode: analyzedMode }));
+      const engineMode = analyzedMode === 'url' ? 'url' : 'text';
+      setReport(analyzeMessageLocally(analyzedText, language, { mode: engineMode }));
     }
   }, [language, uiState, analyzedText, analyzedMode]);
 
@@ -115,6 +153,7 @@ export function useAnalyzerSession(
       setInputMode(nextMode);
       setInputText('');
       setErrorMessage('');
+      setScreenshotMeta(null);
       setUiState('empty');
       setReport(null);
     },
@@ -134,6 +173,7 @@ export function useAnalyzerSession(
     if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
     setInputText('');
     setAnalyzedText('');
+    setScreenshotMeta(null);
     setUiState('empty');
     setReport(null);
     setErrorMessage('');
@@ -141,10 +181,11 @@ export function useAnalyzerSession(
 
   const handleSelectHistoryEntry = useCallback(
     (entry: ScanHistoryEntry) => {
-      setInputMode(entry.mode);
+      const replayMode: AnalyzerInputMode = entry.mode === 'url' ? 'url' : 'text';
+      setInputMode(replayMode);
       setInputText(entry.inputText);
       setErrorMessage('');
-      runAnalysis(entry.inputText, entry.mode, false);
+      runAnalysis(entry.inputText, replayMode, false);
     },
     [runAnalysis]
   );
@@ -165,9 +206,11 @@ export function useAnalyzerSession(
     uiState,
     setUiState,
     report,
+    screenshotMeta,
     errorMessage,
     history,
     runAnalysis,
+    handleScreenshotExtracted,
     handleModeChange,
     handleSelectSample,
     handleClear,

@@ -25,30 +25,31 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
    - Pengenalan kerangka kerja **Analyze → Explain → Educate** 3 langkah.
    - **Quick Inspection Sandbox**: Uji preset skenario ancaman nyata maupun teks kustom secara instan dengan sorotan kata pemicu langsung di peramban.
    - **Pustaka Taktik Rekayasa Sosial**: Kartu interaktif untuk membedah pola manipulasi populer (*Urgensi Palsu*, *Permintaan OTP/Kredensial*, *Berkas .APK*, *Umpan Hadiah/Bansos*) yang terhubung langsung ke Analyzer.
-2. **Penganalisis Pesan & URL Deep Inspector (`/analyzer`)**:
-   - **Dua Mode Input (`Pesan / Chat` & `Cek Tautan / URL`):** Mendukung pemeriksaan pesan panjang maupun tautan/domain langsung.
+2. **Penganalisis Pesan, Tautan & Screenshot (`/analyzer`)**:
+   - **Tiga Mode Input (`Pesan / Chat`, `Cek Tautan / URL`, & `Screenshot`):** Mendukung pemeriksaan teks pesan, tautan/domain langsung, maupun unggah/tempel screenshot chat.
+   - **Screenshot Chat Scan (`/api/scan-image` — Ephemeral):** Kompresi gambar di Canvas browser (`<= 1.8MB`), persetujuan privasi eksplisit (UU PDP), validasi *magic-byte* (PNG/JPEG/WebP), dan ekstraksi teks Gemini Vision di memori server (tanpa penyimpanan) yang langsung diproses mesin heuristik lokal.
    - **Trigger Word Highlighting:** Normalisasi teks dengan pemetaan indeks UTF-16 presisi tanpa menggeser posisi teks asli.
    - **URL Deep Inspector (100% Offline, Tanpa Visit):** Deteksi *typosquatting* domain bank/kurir/instansi resmi RI, *Punycode/homograph*, TLD rawan (`.xyz`, `.top`, `.site`), *shortener*, IP mentah, subdomain berlapis, HTTP tidak terenkripsi, dan lampiran `.apk`.
    - **Dual Share Tanpa Database:** Salin teks peringatan teranonimkan untuk grup WhatsApp maupun unduh **Kartu Peringatan PNG (`1080×1080`)** langsung dari Canvas browser.
    - **Riwayat Cek Lokal (`localStorage`):** Menyimpan maks 10 cek terakhir secara lokal dengan hapus 1-klik dan toggle opt-out di Pengaturan.
    - **Pemisahan Jelas Heuristik vs Gemini AI:** Penjelasan Gemini AI bersifat opsional dengan persetujuan eksplisit, hanya mengirim ringkasan indikator tersanitasi, dilindungi rate limiter per-IP di server, serta memiliki **Local Deterministic Fallback**.
 3. **Kuis Keputusan Siber Interaktif (`/quiz`)**:
-   - Skenario realistis lintas kanal (`WhatsApp`, `SMS`, `Email`, `Group Chat`, `Telegram`) dalam Bahasa Indonesia dan Inggris.
-   - Umpan balik langsung, bedah mekanisme jebakan (*Trap Anatomy Breakdown*), dukungan pintasan keyboard (`1–3` & `Enter`), dan rekap skor ketahanan siber.
-4. **Sistem Dual-Theme & Bilingual (`Header Quick-Toggle` & `/settings`)**:
-   - Pergantian Bahasa **Indonesia ↔ English** secara langsung pada seluruh antarmuka dan hasil analisis.
-   - Mode **Deep Slate** (`#0B0F17` / `#131A26` / Sapphire `#3B82F6` / Ice Periwinkle `#93C5FD`) dan **Swiss Light** (`#F7F8FA` / `#FFFFFF` / Klein Blue `#1D4ED8`).
-   - Kontrol **Reduced Motion**, toggle **Riwayat Cek Lokal**, serta pembersihan cache sesi AI.
+   - **Bank 12 Skenario Indonesia & Inggris (5 Acak/Sesi):** Menarik 5 skenario acak per sesi dengan preferensi soal baru saat diulang, mencakup kurir `.APK`, undangan nikah `.APK`, stiker QRIS timpa, *task scam* like/subscribe, pinjol ilegal, pembajakan WA keluarga, investasi kilat, hingga *AI voice cloning*.
+   - Umpan balik langsung, bedah mekanisme jebakan (*Trap Anatomy Breakdown*), dukungan pintasan keyboard (`1–3` & `Enter`), dan rekap skor terbaik di `localStorage`.
+4. **Dukungan PWA Offline & Dual-Theme (`Header Quick-Toggle` & `/settings`)**:
+   - **PWA Installable (`manifest.webmanifest` + `sw.js`):** Dapat dipasang ke Home Screen Android/Desktop; shell aplikasi, Heuristic Engine, URL Deep Inspector, dan Kuis tetap dapat diakses meski offline.
+   - Pergantian Bahasa **Indonesia ↔ English** dan tema **Deep Slate** (`#0B0F17` / `#131A26` / `#3B82F6` / `#93C5FD`) ↔ **Swiss Light** (`#F7F8FA` / `#FFFFFF` / `#1D4ED8`).
 
 ---
 
 ## Arsitektur & Tech Stack
 
-- **Frontend:** React 18, TypeScript (Strict), Vite, Tailwind CSS, Lucide React
+- **Frontend & PWA:** React 18, TypeScript (Strict), Vite, Tailwind CSS, Lucide React, Web App Manifest + Service Worker [`public/sw.js`](public/sw.js)
 - **Heuristic Engine & URL Inspector:** [`src/services/analyzer/heuristicEngine.ts`](src/services/analyzer/heuristicEngine.ts), [`src/services/analyzer/urlInspector.ts`](src/services/analyzer/urlInspector.ts)
-- **Client Share & History:** [`src/services/analyzer/shareFormatter.ts`](src/services/analyzer/shareFormatter.ts), [`src/services/analyzer/warningCardCanvas.ts`](src/services/analyzer/warningCardCanvas.ts), [`src/services/analyzer/scanHistoryStorage.ts`](src/services/analyzer/scanHistoryStorage.ts)
-- **Server-Side Gemini Proxy & Rate Limiter:** [`server/geminiProxyHandler.ts`](server/geminiProxyHandler.ts), [`server/rateLimiter.ts`](server/rateLimiter.ts), middleware lokal di [`vite.config.ts`](vite.config.ts), dan Vercel Serverless Function [`api/analyze.ts`](api/analyze.ts)
-- **Routing SPA:** [`vercel.json`](vercel.json)
+- **Client Vision Prep, Dual Share & Storage:** [`src/services/analyzer/imagePreprocessor.ts`](src/services/analyzer/imagePreprocessor.ts), [`src/services/analyzer/shareFormatter.ts`](src/services/analyzer/shareFormatter.ts), [`src/services/analyzer/warningCardCanvas.ts`](src/services/analyzer/warningCardCanvas.ts), [`src/services/analyzer/scanHistoryStorage.ts`](src/services/analyzer/scanHistoryStorage.ts)
+- **Quiz Bank & Stats:** [`src/services/quiz/quizBankId.ts`](src/services/quiz/quizBankId.ts), [`src/services/quiz/quizBankEn.ts`](src/services/quiz/quizBankEn.ts), [`src/services/quiz/quizStatsStorage.ts`](src/services/quiz/quizStatsStorage.ts)
+- **Server-Side Gemini Proxies & Rate Limiter:** [`server/geminiProxyHandler.ts`](server/geminiProxyHandler.ts), [`server/geminiVisionHandler.ts`](server/geminiVisionHandler.ts), [`server/rateLimiter.ts`](server/rateLimiter.ts), middleware lokal di [`vite.config.ts`](vite.config.ts), serta Vercel Serverless Functions [`api/analyze.ts`](api/analyze.ts) dan [`api/scan-image.ts`](api/scan-image.ts)
+- **Routing SPA & Header PWA:** [`vercel.json`](vercel.json)
 
 ### Sistem Token Warna Dual-Theme
 
@@ -69,11 +70,11 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
    ```bash
    pnpm install
    ```
-2. **Konfigurasi environment (opsional untuk Gemini AI):**
+2. **Konfigurasi environment (opsional untuk Gemini AI & Vision):**
    ```bash
    cp .env.example .env
    ```
-   Isi `GEMINI_API_KEY` di `.env` jika ingin mengaktifkan endpoint server `/api/analyze`. Jangan pernah meletakkan kunci API di variabel `VITE_*` atau melakukan commit `.env` ke Git.
+   Isi `GEMINI_API_KEY` di `.env` jika ingin mengaktifkan endpoint server `/api/analyze` dan `/api/scan-image`. Jangan pernah meletakkan kunci API di variabel `VITE_*` atau melakukan commit `.env` ke Git.
 3. **Jalankan server pengembangan:**
    ```bash
    pnpm run dev
