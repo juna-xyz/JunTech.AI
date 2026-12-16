@@ -75,14 +75,16 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
               role="tab"
               aria-selected={inputMode === tab.id}
               onClick={() => onModeChange(tab.id)}
-              className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-badge text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer focus-ring ${
+              className={`min-h-[38px] inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1.5 rounded-badge text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer focus-ring whitespace-nowrap ${
                 inputMode === tab.id
                   ? 'bg-brand text-white shadow-subtle'
                   : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
               }`}
             >
-              {tab.icon}
-              <span className="truncate">{tab.label}</span>
+              <span className="shrink-0" aria-hidden="true">
+                {tab.icon}
+              </span>
+              <span>{tab.label}</span>
             </button>
           ))}
         </div>

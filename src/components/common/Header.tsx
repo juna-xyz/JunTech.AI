@@ -43,16 +43,16 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
   return (
     <>
       <header className="sticky top-0 z-40 bg-surface border-b border-hairline transition-colors duration-150">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-3">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
             {/* Brand Button */}
             <button
               type="button"
               onClick={() => handleNavClick('dashboard')}
-              className="flex items-center gap-3 text-left cursor-pointer group focus-ring rounded-control pr-2 py-1"
+              className="min-w-0 shrink flex items-center gap-2 sm:gap-3 text-left cursor-pointer group focus-ring rounded-control pr-1 sm:pr-2 py-1"
             >
-              <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand group-hover:border-brand transition-colors shrink-0">
-                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand group-hover:border-brand transition-colors shrink-0">
+                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -63,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
                     {t('categoryBadge')}
                   </span>
                 </div>
-                <p className="text-[11px] text-ink-muted -mt-0.5 font-medium truncate">
+                <p className="text-[10px] sm:text-[11px] text-ink-muted -mt-0.5 font-medium truncate">
                   {t('tagline')}
                 </p>
               </div>
@@ -155,11 +155,11 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
             </div>
 
             {/* Mobile Controls */}
-            <div className="md:hidden flex items-center gap-1.5">
+            <div className="md:hidden flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => setLanguage(language === 'id' ? 'en' : 'id')}
-                className="min-w-[40px] min-h-[40px] px-2 rounded-control bg-surface-muted border border-hairline text-xs font-bold text-ink focus-ring cursor-pointer"
+                className="min-w-[36px] min-h-[36px] px-1.5 rounded-control bg-surface-muted border border-hairline text-xs font-bold text-ink focus-ring cursor-pointer"
                 aria-label={t('languageLabel')}
               >
                 {language.toUpperCase()}
@@ -167,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
+                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
                 aria-label={themeToggleLabel}
                 title={themeToggleLabel}
               >
@@ -180,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setIsSettingsOpen(true)}
-                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
+                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
                 aria-label={t('settingsTitle')}
               >
                 <Settings className="w-4 h-4" aria-hidden="true" />
@@ -190,7 +190,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-drawer"
-                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
+                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated border border-hairline focus-ring cursor-pointer"
                 aria-label="Toggle navigation menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}

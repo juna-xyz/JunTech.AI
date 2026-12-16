@@ -292,8 +292,8 @@ export const TRANSLATIONS = {
     footerJunSpaceBadge: 'Bagian dari ekosistem JunSpace',
 
     // Wave 1: Input Modes, URL Inspector, Dual Share & History
-    modeTextTab: 'Pesan / Chat',
-    modeUrlTab: 'Cek Tautan / URL',
+    modeTextTab: 'Pesan',
+    modeUrlTab: 'Cek URL',
     urlInputLabel: 'Tempel Tautan atau Domain Mencurigakan',
     urlPlaceholder: 'Contoh: http://bca-klik-verifikasi.xyz/login atau bit.ly/...',
     urlSampleTitle: 'Contoh Tautan Uji',
@@ -340,7 +340,7 @@ export const TRANSLATIONS = {
     screenshotAnalyzeBtn: 'Ekstrak & Analisis Screenshot',
     screenshotScanningBtn: 'Mengekstrak Teks Screenshot...',
     screenshotReadError: 'Gagal memproses atau mengekstrak teks dari screenshot.',
-    screenshotFallbackTextBtn: 'Atau tempel teks pesan langsung di tab Pesan / Chat',
+    screenshotFallbackTextBtn: 'Atau tempel teks pesan langsung di tab Pesan',
     screenshotMetaTitle: 'Hasil Ekstraksi Screenshot (Gemini Vision)',
     screenshotEphemeralBadge: 'Sementara · Tidak Disimpan',
     screenshotSenderLabel: 'Header Pengirim Terdeteksi',
@@ -640,8 +640,8 @@ export const TRANSLATIONS = {
     footerJunSpaceBadge: 'Part of the JunSpace ecosystem',
 
     // Wave 1: Input Modes, URL Inspector, Dual Share & History
-    modeTextTab: 'Message / Chat',
-    modeUrlTab: 'Check Link / URL',
+    modeTextTab: 'Message',
+    modeUrlTab: 'Check URL',
     urlInputLabel: 'Paste Suspicious Link or Domain',
     urlPlaceholder: 'Example: http://bca-klik-verifikasi.xyz/login or bit.ly/...',
     urlSampleTitle: 'Test Link Samples',
@@ -688,7 +688,7 @@ export const TRANSLATIONS = {
     screenshotAnalyzeBtn: 'Extract & Analyze Screenshot',
     screenshotScanningBtn: 'Extracting Screenshot Text...',
     screenshotReadError: 'Failed to process or extract text from screenshot.',
-    screenshotFallbackTextBtn: 'Or paste message text directly in the Message / Chat tab',
+    screenshotFallbackTextBtn: 'Or paste message text directly in the Message tab',
     screenshotMetaTitle: 'Screenshot Extraction Result (Gemini Vision)',
     screenshotEphemeralBadge: 'Ephemeral · Not Stored',
     screenshotSenderLabel: 'Detected Sender Header',
