@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { AnalysisReport } from '../../../types';
-import { analyzeMessageLocally, getSampleMessages } from '../../../services/analyzer/heuristicEngine';
+import React from 'react';
+import { getSampleMessages } from '../../../services/analyzer/heuristicEngine';
+import { useAnalyzerSession, ANALYZER_MAX_CHAR } from '../../../hooks/useAnalyzerSession';
 import { useSettings } from '../../../context/SettingsContext';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { AnalyzerInputPanel } from './AnalyzerInputPanel';
+import { ScanHistoryPanel } from './ScanHistoryPanel';
 import { EvidenceReportView } from './EvidenceReportView';
 import { FileText, AlertCircle } from 'lucide-react';
 
@@ -17,97 +18,34 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
   initialText,
   onConsumeInitialText,
 }) => {
-  const { t, language } = useSettings();
+  const { t, language, historyEnabled } = useSettings();
   const sampleList = getSampleMessages(language);
 
-  const [inputText, setInputText] = useState('');
-  const [analyzedText, setAnalyzedText] = useState('');
-  const [uiState, setUiState] = useState<'empty' | 'loading' | 'error' | 'success'>('empty');
-  const [report, setReport] = useState<AnalysisReport | null>(null);
-  const [errorMessage, setErrorMessage] = useState('');
-  const scanTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const {
+    inputMode,
+    inputText,
+    setInputText,
+    analyzedText,
+    uiState,
+    setUiState,
+    report,
+    errorMessage,
+    history,
+    runAnalysis,
+    handleModeChange,
+    handleSelectSample,
+    handleClear,
+    handleSelectHistoryEntry,
+    handleDeleteHistory,
+    handleClearHistory,
+  } = useAnalyzerSession(initialText, onConsumeInitialText);
 
-  const MAX_CHAR = 2000;
-  const MIN_CHAR = 10;
-
-  useEffect(() => {
-    return () => {
-      if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
-    };
-  }, []);
-
-  const runAnalysis = useCallback(
-    (rawText: string) => {
-      const trimmed = rawText.trim();
-      if (trimmed.length < MIN_CHAR) {
-        setErrorMessage(t('minCharError'));
-        setUiState('error');
-        return;
-      }
-
-      if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
-      setUiState('loading');
-      setErrorMessage('');
-
-      scanTimerRef.current = setTimeout(() => {
-        try {
-          const localResult = analyzeMessageLocally(trimmed, language);
-          setReport(localResult);
-          setAnalyzedText(trimmed);
-          setUiState('success');
-        } catch (err: unknown) {
-          const message =
-            err instanceof Error
-              ? err.message
-              : language === 'en'
-                ? 'An error occurred while analyzing the message.'
-                : 'Terjadi kendala saat menganalisis pesan.';
-          setErrorMessage(message);
-          setUiState('error');
-        }
-      }, 320);
-    },
-    [language, t]
-  );
-
-  useEffect(() => {
-    if (!initialText) return;
-    const clipped = initialText.slice(0, MAX_CHAR);
-    setInputText(clipped);
-    onConsumeInitialText?.();
-    if (clipped.trim().length >= MIN_CHAR) {
-      runAnalysis(clipped);
-    } else {
-      setUiState('empty');
-      setReport(null);
-    }
-  }, [initialText, onConsumeInitialText, runAnalysis]);
-
-  useEffect(() => {
-    if (uiState === 'success' && analyzedText) {
-      setReport(analyzeMessageLocally(analyzedText, language));
-    }
-  }, [language, uiState, analyzedText]);
-
-  const handleSelectSample = (sampleText: string) => {
-    setInputText(sampleText);
-    setErrorMessage('');
-    runAnalysis(sampleText);
-  };
-
-  const handleClear = () => {
-    if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
-    setInputText('');
-    setAnalyzedText('');
-    setUiState('empty');
-    setReport(null);
-    setErrorMessage('');
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && uiState !== 'loading') {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+    const isUrlEnter = inputMode === 'url' && e.key === 'Enter';
+    const isTextShortcut = (e.ctrlKey || e.metaKey) && e.key === 'Enter';
+    if ((isUrlEnter || isTextShortcut) && uiState !== 'loading') {
       e.preventDefault();
-      runAnalysis(inputText);
+      runAnalysis(inputText, inputMode, true);
     }
   };
 
@@ -137,17 +75,28 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <AnalyzerInputPanel
-          inputText={inputText}
-          maxChar={MAX_CHAR}
-          isLoading={uiState === 'loading'}
-          sampleList={sampleList}
-          onInputChange={setInputText}
-          onSelectSample={handleSelectSample}
-          onAnalyze={() => runAnalysis(inputText)}
-          onClear={handleClear}
-          onKeyDown={handleKeyDown}
-        />
+        <aside aria-label={t('inputBoxTitle')} className="lg:col-span-5 space-y-4">
+          <AnalyzerInputPanel
+            inputMode={inputMode}
+            onModeChange={handleModeChange}
+            inputText={inputText}
+            maxChar={ANALYZER_MAX_CHAR}
+            isLoading={uiState === 'loading'}
+            sampleList={sampleList}
+            onInputChange={setInputText}
+            onSelectSample={handleSelectSample}
+            onAnalyze={() => runAnalysis(inputText, inputMode, true)}
+            onClear={handleClear}
+            onKeyDown={handleKeyDown}
+          />
+          <ScanHistoryPanel
+            entries={history}
+            historyEnabled={historyEnabled}
+            onSelectEntry={handleSelectHistoryEntry}
+            onDeleteEntry={handleDeleteHistory}
+            onClearAll={handleClearHistory}
+          />
+        </aside>
 
         <section aria-label={t('evidenceStatusTitle')} className="lg:col-span-7">
           {uiState === 'empty' && (

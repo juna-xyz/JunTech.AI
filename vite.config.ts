@@ -2,8 +2,13 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { Connect } from 'vite';
 import { handleGeminiAnalyze } from './server/geminiProxyHandler';
+import { createRateLimiter, extractClientIp } from './server/rateLimiter';
 
 const MAX_BODY_BYTES = 16 * 1024;
+const localAnalyzeLimiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 12,
+});
 
 function attachGeminiMiddleware(middlewares: Connect.Server, mode: string) {
   middlewares.use('/api/analyze', async (req, res) => {
@@ -12,6 +17,21 @@ function attachGeminiMiddleware(middlewares: Connect.Server, mode: string) {
     if (req.method !== 'POST') {
       res.statusCode = 405;
       res.end(JSON.stringify({ error: 'Method not allowed' }));
+      return;
+    }
+
+    const clientIp = extractClientIp(req.headers);
+    const rateDecision = localAnalyzeLimiter.check(clientIp);
+    if (!rateDecision.allowed) {
+      res.statusCode = 429;
+      res.setHeader('Retry-After', String(rateDecision.retryAfterSeconds));
+      res.end(
+        JSON.stringify({
+          rateLimited: true,
+          available: false,
+          error: 'Terlalu banyak permintaan ke Gemini AI. Silakan tunggu sejenak sebelum mencoba lagi.',
+        })
+      );
       return;
     }
 

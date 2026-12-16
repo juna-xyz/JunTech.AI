@@ -28,7 +28,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <p className="text-xs text-ink-muted leading-relaxed">
               {t('footerDesc')}
             </p>
-            <p className="text-xs font-semibold text-accent">{t('tagline')}</p>
+            <div className="flex items-center gap-2 flex-wrap pt-0.5">
+              <p className="text-xs font-semibold text-accent">{t('tagline')}</p>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-badge bg-surface-muted text-ink-muted border border-hairline">
+                {t('footerJunSpaceBadge')}
+              </span>
+            </div>
           </div>
 
           {/* Feature Navigation */}

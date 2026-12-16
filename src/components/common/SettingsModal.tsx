@@ -16,6 +16,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     setTheme,
     reducedMotion,
     setReducedMotion,
+    historyEnabled,
+    setHistoryEnabled,
     t,
   } = useSettings();
 
@@ -63,7 +65,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     >
       <div
         ref={modalRef}
-        className="w-full max-w-sm rounded-modal bg-surface border border-hairline-strong shadow-popover p-5 space-y-5 animate-cg-modal-in"
+        className="w-full max-w-sm rounded-modal bg-surface border border-hairline-strong shadow-popover p-5 space-y-5 animate-cg-modal-in max-h-[90vh] overflow-y-auto"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3 border-b border-hairline">
@@ -189,7 +191,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           </div>
         </div>
 
-        {/* Section 4: Clear AI Cache */}
+        {/* Section 4: Local Scan History */}
+        <div className="space-y-2">
+          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
+            {t('historyToggleLabel')}
+          </span>
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
+            <button
+              type="button"
+              onClick={() => setHistoryEnabled(true)}
+              aria-pressed={historyEnabled}
+              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
+                historyEnabled
+                  ? 'bg-brand text-white shadow-subtle'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
+              }`}
+            >
+              {t('historyOn')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setHistoryEnabled(false)}
+              aria-pressed={!historyEnabled}
+              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
+                !historyEnabled
+                  ? 'bg-brand text-white shadow-subtle'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
+              }`}
+            >
+              {t('historyOff')}
+            </button>
+          </div>
+        </div>
+
+        {/* Section 5: Clear AI Cache */}
         <div className="space-y-2 pt-1">
           <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
             {t('cacheSectionLabel')}

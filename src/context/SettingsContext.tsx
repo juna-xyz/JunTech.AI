@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Language, Theme, TRANSLATIONS, TranslationKey } from '../i18n/translations';
+import { loadHistoryEnabled, saveHistoryEnabled } from '../services/analyzer/scanHistoryStorage';
 
 interface SettingsContextValue {
   language: Language;
@@ -8,6 +9,8 @@ interface SettingsContextValue {
   setTheme: (theme: Theme) => void;
   reducedMotion: boolean;
   setReducedMotion: (reduced: boolean) => void;
+  historyEnabled: boolean;
+  setHistoryEnabled: (enabled: boolean) => void;
   t: (key: TranslationKey) => string;
   isSettingsOpen: boolean;
   setIsSettingsOpen: (open: boolean) => void;
@@ -35,7 +38,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const saved = localStorage.getItem(STORAGE_KEY_THEME);
       if (saved === 'light' || saved === 'dark') return saved;
     } catch {
-      // Fallback to Command Center dark navy default
+      // Fallback to Deep Slate default
     }
     return 'dark';
   });
@@ -54,6 +57,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return false;
   });
 
+  const [historyEnabled, setHistoryEnabledState] = useState<boolean>(() => loadHistoryEnabled());
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Sync dark class & theme-color meta tag on <html>
@@ -114,6 +118,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setReducedMotionState(reduced);
   }, []);
 
+  const setHistoryEnabled = useCallback((enabled: boolean) => {
+    setHistoryEnabledState(enabled);
+    saveHistoryEnabled(enabled);
+  }, []);
+
   const t = useCallback(
     (key: TranslationKey): string => {
       return TRANSLATIONS[language][key] ?? TRANSLATIONS.id[key] ?? key;
@@ -130,6 +139,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setTheme,
         reducedMotion,
         setReducedMotion,
+        historyEnabled,
+        setHistoryEnabled,
         t,
         isSettingsOpen,
         setIsSettingsOpen,

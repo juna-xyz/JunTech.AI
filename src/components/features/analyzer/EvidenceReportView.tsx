@@ -4,6 +4,8 @@ import { Card } from '../../ui/Card';
 import { Badge } from '../../ui/Badge';
 import { RiskRadarGauge } from '../../ui/RiskRadarGauge';
 import { TriggerHighlighter } from './TriggerHighlighter';
+import { ShareWarningBar } from './ShareWarningBar';
+import { UrlInspectionCard } from './UrlInspectionCard';
 import { TacticsAndIndicatorsSection } from './TacticsAndIndicatorsSection';
 import { MitigationChecklistCard } from './MitigationChecklistCard';
 import { AiExplanationPanel } from './AiExplanationPanel';
@@ -99,6 +101,9 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
         </div>
       </Card>
 
+      {/* Dual Share Bar (Anonymized WA Text + Client PNG Card) */}
+      <ShareWarningBar report={report} />
+
       {/* 2. Interactive Trigger Span Inspector */}
       <Card className="space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-hairline">
@@ -126,6 +131,9 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
           <p className="text-[11px] text-ink-muted">{t('hoverWordHint')}</p>
         )}
       </Card>
+
+      {/* 2b. Deep Link Inspection (Offline, No Fetch) */}
+      <UrlInspectionCard inspections={report.urlInspections} />
 
       {/* 3. Observable Indicators & Psychological Tactics */}
       <TacticsAndIndicatorsSection
