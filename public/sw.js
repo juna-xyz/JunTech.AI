@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'juntech-ai-shell-v2';
+const SHELL_CACHE = 'juntech-ai-shell-v3';
 
 const PRECACHE_ASSETS = [
   '/',

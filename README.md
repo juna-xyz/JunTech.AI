@@ -29,15 +29,21 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
    - **Tiga Mode Input (`Pesan / Chat`, `Cek Tautan / URL`, & `Screenshot`):** Mendukung pemeriksaan teks pesan, tautan/domain langsung, maupun unggah/tempel screenshot chat.
    - **Screenshot Chat Scan (`/api/scan-image` — Ephemeral):** Kompresi gambar di Canvas browser (`<= 1.8MB`), persetujuan privasi eksplisit (UU PDP), validasi *magic-byte* (PNG/JPEG/WebP), dan ekstraksi teks Gemini Vision di memori server (tanpa penyimpanan) yang langsung diproses mesin heuristik lokal.
    - **Trigger Word Highlighting:** Normalisasi teks dengan pemetaan indeks UTF-16 presisi tanpa menggeser posisi teks asli.
-   - **URL Deep Inspector (100% Offline, Tanpa Visit):** Deteksi *typosquatting* domain bank/kurir/instansi resmi RI, *Punycode/homograph*, TLD rawan (`.xyz`, `.top`, `.site`), *shortener*, IP mentah, subdomain berlapis, HTTP tidak terenkripsi, dan lampiran `.apk`.
+   - **URL Deep Inspector (100% Offline, Tanpa Visit):** Deteksi *typosquatting* domain bank/kurir/instansi resmi RI, *Punycode/homograph*, kamuflase `@` (*userinfo spoofing*), TLD rawan (`.xyz`, `.top`, `.site`), *shortener*, IP mentah, subdomain berlapis, HTTP tidak terenkripsi, dan lampiran `.apk`.
    - **Dual Share Tanpa Database:** Salin teks peringatan teranonimkan untuk grup WhatsApp maupun unduh **Kartu Peringatan PNG (`1080×1080`)** langsung dari Canvas browser.
    - **Riwayat Cek Lokal (`localStorage`):** Menyimpan maks 10 cek terakhir secara lokal dengan hapus 1-klik dan toggle opt-out di Pengaturan.
    - **Pemisahan Jelas Heuristik vs Gemini AI:** Penjelasan Gemini AI bersifat opsional dengan persetujuan eksplisit, hanya mengirim ringkasan indikator tersanitasi, dilindungi rate limiter per-IP di server, serta memiliki **Local Deterministic Fallback**.
-3. **Kuis Keputusan Siber Interaktif (`/quiz`)**:
+3. **Inspektor QRIS & Kode QR Aman (`/qris` — 100% Offline & Ephemeral)**:
+   - **Tiga Mode Input Lokal:** Kamera belakang langsung (`facingMode: environment` dengan pemutusan track otomatis), unggah/seret/tempel foto (`Ctrl+V`), serta tempel payload mentah + 4 skenario demo fiktif.
+   - **Hybrid Offline Decoder (`BarcodeDetector` + `jsqr` Lazy Chunk):** Berjalan sepenuhnya di perangkat pengguna tanpa mengirim frame kamera atau foto ke server.
+   - **Bedah Anatomi EMVCo QRIS:** Verifikasi checksum **CRC-16/CCITT-FALSE**, ekstraksi Nama Merchant (Tag 59), Kota (Tag 60), Statis vs Dinamis, Nominal Terkunci (Tag 54), PJSP/Acquirer, Kategori MCC, Kriteria Usaha (`UMI`/`UKE`/`UME`/`UBE`/`URE`), serta **Cocokkan Nama Toko/Masjid** untuk mendeteksi modus *stiker QRIS timpa*.
+   - **Anti-Quishing & Skema Berbahaya:** Otomatis memeriksa QR berisi tautan web lewat URL Deep Inspector tanpa membuka link, serta mendeteksi skema aksi perangkat (`WIFI:`, `intent://`, `SMSTO:`, `tel:`, `javascript:`, `data:`, `upi:`).
+   - **Privasi Ketat & WA Alert Copy:** Hasil QRIS tidak disimpan ke `localStorage` dan menyediakan tombol salin peringatan WA yang mengecualikan NMID/PAN.
+4. **Kuis Keputusan Siber Interaktif (`/quiz`)**:
    - **Bank 12 Skenario Indonesia & Inggris (5 Acak/Sesi):** Menarik 5 skenario acak per sesi dengan preferensi soal baru saat diulang, mencakup kurir `.APK`, undangan nikah `.APK`, stiker QRIS timpa, *task scam* like/subscribe, pinjol ilegal, pembajakan WA keluarga, investasi kilat, hingga *AI voice cloning*.
    - Umpan balik langsung, bedah mekanisme jebakan (*Trap Anatomy Breakdown*), dukungan pintasan keyboard (`1–3` & `Enter`), dan rekap skor terbaik di `localStorage`.
-4. **Dukungan PWA Offline & Dual-Theme (`Header Quick-Toggle` & `/settings`)**:
-   - **PWA Installable (`manifest.webmanifest` + `sw.js`):** Dapat dipasang ke Home Screen Android/Desktop; shell aplikasi, Heuristic Engine, URL Deep Inspector, dan Kuis tetap dapat diakses meski offline.
+5. **Dukungan PWA Offline & Dual-Theme (`Header Quick-Toggle` & `/settings`)**:
+   - **PWA Installable (`manifest.webmanifest` + `sw.js` + Shortcut `/qris`):** Dapat dipasang ke Home Screen Android/Desktop; shell aplikasi, Heuristic Engine, URL Deep Inspector, QRIS Inspector, dan Kuis tetap dapat diakses meski offline.
    - Pergantian Bahasa **Indonesia ↔ English** dan tema **Deep Slate** (`#0B0F17` / `#131A26` / `#3B82F6` / `#93C5FD`) ↔ **Swiss Light** (`#F7F8FA` / `#FFFFFF` / `#1D4ED8`).
 
 ---
@@ -46,6 +52,7 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
 
 - **Frontend & PWA:** React 18, TypeScript (Strict), Vite, Tailwind CSS, Lucide React, Web App Manifest + Service Worker [`public/sw.js`](public/sw.js)
 - **Heuristic Engine & URL Inspector:** [`src/services/analyzer/heuristicEngine.ts`](src/services/analyzer/heuristicEngine.ts), [`src/services/analyzer/urlInspector.ts`](src/services/analyzer/urlInspector.ts)
+- **Offline QRIS & Anti-Quishing Engine:** [`src/services/qris/qrisParser.ts`](src/services/qris/qrisParser.ts), [`src/services/qris/qrAnalyzer.ts`](src/services/qris/qrAnalyzer.ts), [`src/services/qris/qrDecoder.ts`](src/services/qris/qrDecoder.ts), [`src/services/qris/qrisSamples.ts`](src/services/qris/qrisSamples.ts), [`src/services/qris/qrisShareFormatter.ts`](src/services/qris/qrisShareFormatter.ts), [`src/hooks/useQrisCamera.ts`](src/hooks/useQrisCamera.ts)
 - **Client Vision Prep, Dual Share & Storage:** [`src/services/analyzer/imagePreprocessor.ts`](src/services/analyzer/imagePreprocessor.ts), [`src/services/analyzer/shareFormatter.ts`](src/services/analyzer/shareFormatter.ts), [`src/services/analyzer/warningCardCanvas.ts`](src/services/analyzer/warningCardCanvas.ts), [`src/services/analyzer/scanHistoryStorage.ts`](src/services/analyzer/scanHistoryStorage.ts)
 - **Quiz Bank & Stats:** [`src/services/quiz/quizBankId.ts`](src/services/quiz/quizBankId.ts), [`src/services/quiz/quizBankEn.ts`](src/services/quiz/quizBankEn.ts), [`src/services/quiz/quizStatsStorage.ts`](src/services/quiz/quizStatsStorage.ts)
 - **Server-Side Gemini Proxies & Rate Limiter:** [`server/geminiProxyHandler.ts`](server/geminiProxyHandler.ts), [`server/geminiVisionHandler.ts`](server/geminiVisionHandler.ts), [`server/rateLimiter.ts`](server/rateLimiter.ts), middleware lokal di [`vite.config.ts`](vite.config.ts), serta Vercel Serverless Functions [`api/analyze.ts`](api/analyze.ts) dan [`api/scan-image.ts`](api/scan-image.ts)

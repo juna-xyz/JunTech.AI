@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { ActiveTab } from '../../types';
-import { ShieldCheck, Search, HelpCircle, Menu, X, Settings, Sun, Moon } from 'lucide-react';
+import { ShieldCheck, Search, QrCode, HelpCircle, Menu, X, Settings, Sun, Moon } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { SettingsModal } from './SettingsModal';
 
@@ -16,6 +16,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
   const navItems: { tab: ActiveTab; label: string; icon: React.ReactNode }[] = [
     { tab: 'dashboard', label: t('navHome'), icon: <ShieldCheck className="w-4 h-4" aria-hidden="true" /> },
     { tab: 'analyzer', label: t('navAnalyzer'), icon: <Search className="w-4 h-4" aria-hidden="true" /> },
+    { tab: 'qris', label: t('navQris'), icon: <QrCode className="w-4 h-4" aria-hidden="true" /> },
     { tab: 'quiz', label: t('navQuiz'), icon: <HelpCircle className="w-4 h-4" aria-hidden="true" /> },
   ];
 
@@ -80,7 +81,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
                       type="button"
                       onClick={() => handleNavClick(item.tab)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-badge text-xs sm:text-sm font-medium transition-colors duration-150 focus-ring cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 py-2 rounded-badge text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-ring cursor-pointer ${
                         isActive
                           ? 'bg-brand text-white font-semibold shadow-subtle border border-transparent'
                           : 'text-ink-muted hover:text-ink hover:bg-surface-elevated border border-transparent'

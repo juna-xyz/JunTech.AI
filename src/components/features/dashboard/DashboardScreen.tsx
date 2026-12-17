@@ -4,6 +4,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { QuickScannerTeaser } from './QuickScannerTeaser';
 import { ThreatTacticsSection } from './ThreatTacticsSection';
+import { DashboardQrisCallout } from './DashboardQrisCallout';
 import { useSettings } from '../../../context/SettingsContext';
 import {
   ShieldCheck,
@@ -180,6 +181,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
       {/* SECTION 3: Quick Scanner Teaser */}
       <QuickScannerTeaser onOpenInAnalyzer={onOpenInAnalyzer} />
+
+      {/* SECTION 3B: Offline QRIS & Anti-Quishing Quick Entry */}
+      <DashboardQrisCallout onOpenQris={() => onNavigate('qris')} />
 
       {/* SECTION 4: Interactive Social Engineering Playbook */}
       <ThreatTacticsSection

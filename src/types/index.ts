@@ -1,4 +1,4 @@
-export type ActiveTab = 'dashboard' | 'analyzer' | 'quiz';
+export type ActiveTab = 'dashboard' | 'analyzer' | 'qris' | 'quiz';
 
 export type AnalyzerInputMode = 'text' | 'url' | 'screenshot';
 
@@ -57,7 +57,8 @@ export type UrlFlagType =
   | 'IP_ADDRESS_HOST'
   | 'EXCESSIVE_SUBDOMAINS'
   | 'INSECURE_HTTP'
-  | 'EXECUTABLE_DOWNLOAD';
+  | 'EXECUTABLE_DOWNLOAD'
+  | 'USERINFO_SPOOF';
 
 export interface UrlInspectionFlag {
   type: UrlFlagType;
@@ -178,4 +179,102 @@ export interface QuizState {
   isAnswerSubmitted: boolean;
   userAnswers: QuizUserAnswer[];
   isQuizCompleted: boolean;
+}
+
+export type QrPayloadType = 'QRIS_EMVCO' | 'URL_LINK' | 'DANGEROUS_SCHEME' | 'PLAIN_TEXT';
+
+export type QrInputMode = 'camera' | 'upload' | 'paste';
+
+export type QrInitiationMethod = 'STATIC' | 'DYNAMIC' | 'UNKNOWN';
+
+export type QrisCriteriaCode = 'UMI' | 'UKE' | 'UME' | 'UBE' | 'URE' | 'UNKNOWN';
+
+export type MerchantMatchStatus = 'NONE' | 'MATCH' | 'PARTIAL' | 'MISMATCH';
+
+export type QrisFlagSeverity = 'INFO' | 'WARNING' | 'CRITICAL';
+
+export interface QrisFlag {
+  id: string;
+  severity: QrisFlagSeverity;
+  label: string;
+  detail: string;
+}
+
+export interface QrisAcquirerInfo {
+  tag: string;
+  gui: string;
+  acquirerName: string;
+  merchantPan?: string;
+  merchantId?: string;
+  criteria?: QrisCriteriaCode;
+}
+
+export interface ParsedQrisData {
+  payloadFormatIndicator: string;
+  initiationMethod: QrInitiationMethod;
+  merchantName: string;
+  merchantCity: string;
+  postalCode?: string;
+  countryCode: string;
+  currencyCode: string;
+  currencyLabel: string;
+  transactionAmount?: number;
+  transactionAmountFormatted?: string;
+  mcc: string;
+  mccLabelId: string;
+  mccLabelEn: string;
+  acquirers: QrisAcquirerInfo[];
+  nmid?: string;
+  criteria?: QrisCriteriaCode;
+  crcDeclared: string;
+  crcComputed: string;
+  crcValid: boolean;
+  parseWarnings: string[];
+}
+
+export interface MerchantNameMatchResult {
+  status: MerchantMatchStatus;
+  expectedName: string;
+  qrMerchantName: string;
+  similarityScore: number;
+  headline: string;
+  explanation: string;
+}
+
+export interface DangerousSchemeInfo {
+  scheme: string;
+  category: string;
+  riskLabel: string;
+  explanation: string;
+  safePreview: string;
+}
+
+export interface QrInspectionReport {
+  payloadType: QrPayloadType;
+  rawLength: number;
+  safePreview: string;
+  riskLevel: RiskLevel;
+  summaryHeading: string;
+  explanation: string;
+  flags: QrisFlag[];
+  qris?: ParsedQrisData;
+  urlInspection?: UrlInspectionResult;
+  dangerousScheme?: DangerousSchemeInfo;
+  plainTextIndicatorCount?: number;
+  safeNextSteps: string[];
+  detectionBoundaryNote: string;
+  analyzedAt: string;
+  language: 'id' | 'en';
+}
+
+export interface QrisSamplePreset {
+  id: string;
+  titleId: string;
+  titleEn: string;
+  badgeId: string;
+  badgeEn: string;
+  riskHint: RiskLevel;
+  expectedStoreHintId?: string;
+  expectedStoreHintEn?: string;
+  payload: string;
 }

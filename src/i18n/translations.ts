@@ -9,6 +9,7 @@ export const TRANSLATIONS = {
     // Header & Navigation
     navHome: 'Beranda',
     navAnalyzer: 'Analisis Pesan',
+    navQris: 'Cek QRIS',
     navQuiz: 'Kuis Keputusan',
     categoryBadge: 'Edukasi & Riset',
     tagline: 'Think Before You Click.',
@@ -349,6 +350,86 @@ export const TRANSLATIONS = {
     quizBestScoreLabel: 'Skor Terbaik',
     quizSessionsLabel: 'Sesi Selesai',
     quizNewBestBadge: 'Rekor Terbaik Baru!',
+
+    // Wave 3: Offline QRIS & QR Safe Inspector
+    footerNavQris: 'Inspektor QRIS & QR Aman (Offline)',
+    dashQrisBadge: 'BARU · 100% OFFLINE',
+    dashQrisTitle: 'Curiga Stiker QRIS Ditimpa atau QR Phishing?',
+    dashQrisDesc:
+      'Pindai kamera, unggah foto, atau tempel data QR untuk memeriksa nama merchant EMVCo, checksum CRC-16, dan tautan jebakan tanpa membukanya.',
+    dashQrisCta: 'Buka Cek QRIS',
+    qrisBadge: 'Inspektor QRIS & Anti-Quishing',
+    qrisHeading: 'Pemeriksa QRIS & Kode QR Aman',
+    qrisDesc:
+      'Periksa identitas merchant QRIS (EMVCo), validitas CRC-16, dan jebakan tautan QR (quishing) sebelum memindai di aplikasi pembayaran. 100% berjalan offline di perangkat Anda.',
+    qrisOfflinePill: '100% Offline · Kamera & Foto Tidak Dikirim ke Server',
+    qrisEphemeralPill: 'Sementara · Tidak Disimpan ke Riwayat',
+    qrisTabCamera: 'Kamera',
+    qrisTabUpload: 'Foto QR',
+    qrisTabPaste: 'Teks QR',
+    qrisStartCamera: 'Aktifkan Kamera Belakang',
+    qrisStopCamera: 'Matikan Kamera',
+    qrisCameraReadyHint:
+      'Arahkan kamera ke stiker QRIS atau kode QR. Kamera berhenti otomatis begitu QR terbaca.',
+    qrisCameraScanning: 'Mencari kode QR secara lokal...',
+    qrisCameraErrDenied:
+      'Izin kamera ditolak oleh peramban. Anda tetap bisa mengunggah foto QR atau menempel teks payload.',
+    qrisCameraErrNotFound:
+      'Kamera tidak ditemukan pada perangkat ini. Gunakan tab Foto QR atau Teks QR.',
+    qrisCameraErrInsecure:
+      'Kamera memerlukan koneksi HTTPS yang aman. Gunakan tab Foto QR atau Teks QR.',
+    qrisCameraErrGeneric:
+      'Kamera tidak dapat diakses di peramban ini. Gunakan unggah foto sebagai alternatif.',
+    qrisSwitchToUpload: 'Buka Tab Foto QR',
+    qrisUploadTitle: 'Pilih, Seret, atau Tempel (Ctrl+V) Foto QR',
+    qrisUploadHint:
+      'Mendukung PNG, JPEG, WebP (maks 10 MB). Diproses lokal via BarcodeDetector / jsQR.',
+    qrisUploadDecoding: 'Membaca kode QR dari gambar secara offline...',
+    qrisUploadNoQr:
+      'Kode QR tidak ditemukan di gambar ini. Pastikan QR cukup tajam, terang, dan tidak terpotong.',
+    qrisUploadUnsupported: 'Format berkas tidak didukung. Unggah gambar PNG, JPEG, atau WebP.',
+    qrisUploadTooLarge: 'Ukuran gambar melebihi 10 MB. Pilih gambar yang lebih kecil.',
+    qrisPasteLabel: 'Tempel Isi Mentah QRIS / Teks QR',
+    qrisPastePlaceholder:
+      'Tempel payload EMVCo (diawali 000201...), tautan URL dari QR, atau skema seperti WIFI:/SMSTO:...',
+    qrisInspectBtn: 'Periksa QRIS / QR',
+    qrisPasteMinError: 'Masukkan isi QR minimal 4 karakter untuk diperiksa.',
+    qrisSamplesTitle: 'Coba Skenario Demo Fiktif',
+    qrisEmptyTitle: 'Siap Memeriksa QRIS & Kode QR',
+    qrisEmptyDesc:
+      'Pindai stiker QRIS dengan kamera, unggah foto QR, atau pilih salah satu skenario demo di panel kiri untuk membedah nama merchant, checksum CRC-16, dan tanda quishing secara offline.',
+    qrisErrorTitle: 'Gagal Membaca Kode QR',
+    qrisAnatomyTitle: 'Anatomi Merchant QRIS (EMVCo)',
+    qrisMerchantNameLabel: 'Nama Merchant (Tag 59)',
+    qrisMerchantCityLabel: 'Kota Merchant (Tag 60)',
+    qrisTypeStatic: 'QRIS Statis (Stiker Cetak)',
+    qrisTypeDynamic: 'QRIS Dinamis (Layar Kasir)',
+    qrisTypeUnknown: 'Tipe Inisiasi Tidak Dikenal',
+    qrisCrcValid: 'CRC-16 Valid',
+    qrisCrcInvalid: 'CRC-16 Tidak Valid',
+    qrisAcquirerLabel: 'PJSP / Penyelenggara',
+    qrisCategoryLabel: 'Kategori Usaha (MCC)',
+    qrisCriteriaLabel: 'Kriteria Usaha',
+    qrisCurrencyCountryLabel: 'Mata Uang & Negara',
+    qrisAmountLabel: 'Nominal Terkunci (Tag 54)',
+    qrisAmountOpen: 'Bebas (diisi pembeli)',
+    qrisNmidLabel: 'NMID Nasional',
+    qrisStoreCheckLabel: 'Cocokkan dengan Nama Toko / Masjid di Lokasi',
+    qrisStoreCheckPlaceholder:
+      'Ketik nama papan toko atau masjid (misal: Warung Kopi Nusantara)...',
+    qrisStoreCheckHint:
+      'Bandingkan nama di stiker fisik dengan Tag 59 untuk mendeteksi modus stiker timpa.',
+    qrisFlagsTitle: 'Indikator & Temuan Inspeksi',
+    qrisDangerSchemeTitle: 'Skema Aksi Non-QRIS Terdeteksi',
+    qrisPlainTextTitle: 'Isi Teks QR (Hanya Baca)',
+    qrisShareTitle: 'Bagikan Peringatan QR ke Grup',
+    qrisSharePrivacyNote:
+      'NMID, PAN, dan tautan aktif tidak disertakan — aman dibagikan ke grup keluarga/warga.',
+    qrisTypeBadgeQris: 'EMVCo QRIS',
+    qrisTypeBadgeUrl: 'Tautan Web (Bukan QRIS)',
+    qrisTypeBadgeScheme: 'Skema Aksi Perangkat',
+    qrisTypeBadgeText: 'Teks Biasa',
+    qrisLoadingFallback: 'Memuat modul Inspektor QRIS offline...',
   },
   en: {
     // Skip link & A11y
@@ -357,6 +438,7 @@ export const TRANSLATIONS = {
     // Header & Navigation
     navHome: 'Home',
     navAnalyzer: 'Message Analyzer',
+    navQris: 'QRIS Check',
     navQuiz: 'Decision Quiz',
     categoryBadge: 'Education & Research',
     tagline: 'Think Before You Click.',
@@ -697,6 +779,86 @@ export const TRANSLATIONS = {
     quizBestScoreLabel: 'Best Score',
     quizSessionsLabel: 'Completed',
     quizNewBestBadge: 'New Personal Best!',
+
+    // Wave 3: Offline QRIS & QR Safe Inspector
+    footerNavQris: 'Safe QRIS & QR Inspector (Offline)',
+    dashQrisBadge: 'NEW · 100% OFFLINE',
+    dashQrisTitle: 'Suspicious QRIS Sticker or Quishing Link?',
+    dashQrisDesc:
+      'Scan via camera, upload a photo, or paste QR data to inspect EMVCo merchant identity, CRC-16 integrity, and phishing links without opening them.',
+    dashQrisCta: 'Open QRIS Inspector',
+    qrisBadge: 'QRIS & Anti-Quishing Inspector',
+    qrisHeading: 'Safe QRIS & QR Code Inspector',
+    qrisDesc:
+      'Inspect EMVCo QRIS merchant details, CRC-16 integrity, and QR phishing traps before scanning in your banking app. Runs 100% offline on your device.',
+    qrisOfflinePill: '100% Offline · Camera & Photos Never Leave Device',
+    qrisEphemeralPill: 'Ephemeral · Never Saved to History',
+    qrisTabCamera: 'Camera',
+    qrisTabUpload: 'Photo',
+    qrisTabPaste: 'Payload',
+    qrisStartCamera: 'Start Rear Camera',
+    qrisStopCamera: 'Stop Camera',
+    qrisCameraReadyHint:
+      'Point camera at a QRIS sticker or QR code. The camera stops automatically once detected.',
+    qrisCameraScanning: 'Scanning for QR code locally...',
+    qrisCameraErrDenied:
+      'Camera permission was denied. You can still upload a QR photo or paste the raw payload.',
+    qrisCameraErrNotFound:
+      'No camera was detected on this device. Switch to Photo or Payload.',
+    qrisCameraErrInsecure:
+      'Camera access requires a secure HTTPS context. Use Photo or Payload instead.',
+    qrisCameraErrGeneric:
+      'Unable to start camera in this browser. Try uploading a photo instead.',
+    qrisSwitchToUpload: 'Switch to Photo',
+    qrisUploadTitle: 'Browse, Drop, or Paste (Ctrl+V) QR Image',
+    qrisUploadHint:
+      'Supports PNG, JPEG, WebP (max 10 MB). Decoded locally via BarcodeDetector / jsQR.',
+    qrisUploadDecoding: 'Decoding QR code from image offline...',
+    qrisUploadNoQr:
+      'No QR code found in this image. Ensure the QR is sharp, well-lit, and uncropped.',
+    qrisUploadUnsupported: 'Unsupported file format. Upload a PNG, JPEG, or WebP image.',
+    qrisUploadTooLarge: 'Image exceeds 10 MB limit. Please choose a smaller photo.',
+    qrisPasteLabel: 'Paste Raw QRIS / QR Payload',
+    qrisPastePlaceholder:
+      'Paste an EMVCo payload (starting with 000201...), a QR web URL, or a scheme like WIFI:/SMSTO:...',
+    qrisInspectBtn: 'Inspect QRIS / QR',
+    qrisPasteMinError: 'Enter at least 4 characters of QR payload to inspect.',
+    qrisSamplesTitle: 'Try Fictional Demo Scenarios',
+    qrisEmptyTitle: 'Ready to Inspect QRIS & QR Codes',
+    qrisEmptyDesc:
+      'Scan a QRIS sticker with your camera, upload a QR photo, or pick a demo scenario on the left to inspect merchant identity, CRC-16 integrity, and quishing cues offline.',
+    qrisErrorTitle: 'Could Not Decode QR Code',
+    qrisAnatomyTitle: 'QRIS Merchant Anatomy (EMVCo)',
+    qrisMerchantNameLabel: 'Merchant Name (Tag 59)',
+    qrisMerchantCityLabel: 'Merchant City (Tag 60)',
+    qrisTypeStatic: 'Static QRIS (Printed Sticker)',
+    qrisTypeDynamic: 'Dynamic QRIS (POS Screen)',
+    qrisTypeUnknown: 'Unknown Initiation Type',
+    qrisCrcValid: 'CRC-16 Valid',
+    qrisCrcInvalid: 'Invalid CRC-16',
+    qrisAcquirerLabel: 'Acquirer / PJSP',
+    qrisCategoryLabel: 'Merchant Category (MCC)',
+    qrisCriteriaLabel: 'Business Tier',
+    qrisCurrencyCountryLabel: 'Currency & Country',
+    qrisAmountLabel: 'Pre-Filled Amount (Tag 54)',
+    qrisAmountOpen: 'Open (entered by buyer)',
+    qrisNmidLabel: 'National Merchant ID',
+    qrisStoreCheckLabel: 'Cross-Check Physical Store / Mosque Name',
+    qrisStoreCheckPlaceholder:
+      'Type the storefront or mosque sign (e.g., Warung Kopi Nusantara)...',
+    qrisStoreCheckHint:
+      'Compare the physical location sign against Tag 59 to spot sticker-swap scams.',
+    qrisFlagsTitle: 'Inspection Signals & Findings',
+    qrisDangerSchemeTitle: 'Non-QRIS Action Scheme Detected',
+    qrisPlainTextTitle: 'QR Text Content (Read-Only)',
+    qrisShareTitle: 'Share QR Safety Alert',
+    qrisSharePrivacyNote:
+      'NMID, PAN, and live clickable links are excluded — safe to share in family/community groups.',
+    qrisTypeBadgeQris: 'EMVCo QRIS',
+    qrisTypeBadgeUrl: 'Web URL (Not QRIS)',
+    qrisTypeBadgeScheme: 'Device Action Scheme',
+    qrisTypeBadgeText: 'Plain Text',
+    qrisLoadingFallback: 'Loading offline QRIS Inspector module...',
   },
 } as const;
 
