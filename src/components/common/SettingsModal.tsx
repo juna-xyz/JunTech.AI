@@ -1,12 +1,45 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Check, Trash2, X } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { clearExplanationCache } from '../../services/analyzer/geminiClient';
-import { X, Sun, Moon, Globe, SlidersHorizontal, Sparkles, Trash2, CheckCircle2 } from 'lucide-react';
+import { Button } from '../ui/Button';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+interface SettingOption {
+  label: string;
+  active: boolean;
+  select: () => void;
+}
+
+interface SettingChoiceProps {
+  label: string;
+  description?: string;
+  options: SettingOption[];
+}
+
+const SettingChoice = ({ label, description, options }: SettingChoiceProps) => (
+  <fieldset>
+    <legend className="mb-2 text-sm font-semibold text-ink">{label}</legend>
+    {description && <p className="mb-2 text-sm leading-relaxed text-ink-muted">{description}</p>}
+    <div className="grid grid-cols-2 gap-1 rounded-control border border-hairline bg-surface-muted p-1">
+      {options.map((option) => (
+        <button
+          key={option.label}
+          type="button"
+          onClick={option.select}
+          aria-pressed={option.active}
+          className="min-h-11 rounded-[7px] px-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-accent"
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  </fieldset>
+);
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
   const {
@@ -20,238 +53,106 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     setHistoryEnabled,
     t,
   } = useSettings();
-
-  const modalRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [cacheCleared, setCacheCleared] = useState(false);
 
   useEffect(() => {
-    if (!isOpen) {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen) {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.close();
       setCacheCleared(false);
-      return;
     }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
-        onClose();
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen, onClose]);
-
-  const handleClearCache = () => {
-    clearExplanationCache();
-    setCacheCleared(true);
-  };
-
-  if (!isOpen) return null;
+  }, [isOpen]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center sm:items-start justify-center sm:justify-end sm:pt-20 sm:pr-8 p-4 bg-black/50"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       aria-labelledby="settings-dialog-title"
+      className="settings-dialog w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-card bg-surface p-0 text-ink shadow-popover open:animate-cg-modal-in"
     >
-      <div
-        ref={modalRef}
-        className="w-full max-w-sm rounded-modal bg-surface border border-hairline-strong shadow-popover p-5 space-y-5 animate-cg-modal-in max-h-[90vh] overflow-y-auto"
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-hairline">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand">
-              <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-            </div>
-            <h3 id="settings-dialog-title" className="text-sm font-bold text-ink">
-              {t('settingsTitle')}
-            </h3>
-          </div>
+      <div className="space-y-5 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3 border-b border-hairline pb-3">
+          <h2 id="settings-dialog-title" className="text-xl font-bold tracking-tight">
+            {t('settingsTitle')}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-control text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors focus-ring cursor-pointer"
+            className="grid size-11 shrink-0 place-items-center rounded-control text-ink-muted hover:bg-surface-elevated hover:text-ink"
             aria-label={t('close')}
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="size-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Section 1: Language */}
-        <div className="space-y-2">
-          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{t('languageLabel')}</span>
-          </span>
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
-            <button
-              type="button"
-              onClick={() => setLanguage('id')}
-              aria-pressed={language === 'id'}
-              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
-                language === 'id'
-                  ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
-              }`}
-            >
-              <span>Bahasa Indonesia</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage('en')}
-              aria-pressed={language === 'en'}
-              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
-                language === 'en'
-                  ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
-              }`}
-            >
-              <span>English</span>
-            </button>
-          </div>
-        </div>
+        <SettingChoice
+          label={t('languageLabel')}
+          options={[
+            { label: 'Bahasa Indonesia', active: language === 'id', select: () => setLanguage('id') },
+            { label: 'English', active: language === 'en', select: () => setLanguage('en') },
+          ]}
+        />
 
-        {/* Section 2: Theme */}
-        <div className="space-y-2">
-          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Moon className="w-3.5 h-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{t('themeLabel')}</span>
-          </span>
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
-            <button
-              type="button"
-              onClick={() => setTheme('dark')}
-              aria-pressed={theme === 'dark'}
-              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
-                theme === 'dark'
-                  ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
-              }`}
-            >
-              <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t('themeDark')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme('light')}
-              aria-pressed={theme === 'light'}
-              className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
-                theme === 'light'
-                  ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
-              }`}
-            >
-              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t('themeLight')}</span>
-            </button>
-          </div>
-        </div>
+        <SettingChoice
+          label={t('themeLabel')}
+          options={[
+            { label: t('themeDark'), active: theme === 'dark', select: () => setTheme('dark') },
+            { label: t('themeLight'), active: theme === 'light', select: () => setTheme('light') },
+          ]}
+        />
 
-        {/* Section 3: Motion Preference */}
-        <div className="space-y-2">
-          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{t('motionLabel')}</span>
-          </span>
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
-            <button
-              type="button"
-              onClick={() => setReducedMotion(false)}
-              aria-pressed={!reducedMotion}
-              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
-                !reducedMotion
-                  ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
-              }`}
-            >
-              {t('motionNormal')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setReducedMotion(true)}
-              aria-pressed={reducedMotion}
-              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
-                reducedMotion
-                  ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
-              }`}
-            >
-              {t('motionReduced')}
-            </button>
-          </div>
-        </div>
+        <SettingChoice
+          label={t('motionLabel')}
+          options={[
+            { label: t('motionNormal'), active: !reducedMotion, select: () => setReducedMotion(false) },
+            { label: t('motionReduced'), active: reducedMotion, select: () => setReducedMotion(true) },
+          ]}
+        />
 
-        {/* Section 4: Local Scan History */}
-        <div className="space-y-2">
-          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
-            {t('historyToggleLabel')}
-          </span>
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-control bg-surface-muted border border-hairline">
-            <button
-              type="button"
-              onClick={() => setHistoryEnabled(true)}
-              aria-pressed={historyEnabled}
-              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
-                historyEnabled
-                  ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
-              }`}
-            >
-              {t('historyOn')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setHistoryEnabled(false)}
-              aria-pressed={!historyEnabled}
-              className={`min-h-[40px] flex items-center justify-center py-2 px-3 rounded-badge text-xs font-semibold transition-colors cursor-pointer focus-ring ${
-                !historyEnabled
-                  ? 'bg-brand text-white shadow-subtle'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-elevated'
-              }`}
-            >
-              {t('historyOff')}
-            </button>
-          </div>
-        </div>
+        <SettingChoice
+          label={t('historyToggleLabel')}
+          description={t('historyToggleDesc')}
+          options={[
+            { label: t('historyOn'), active: historyEnabled, select: () => setHistoryEnabled(true) },
+            { label: t('historyOff'), active: !historyEnabled, select: () => setHistoryEnabled(false) },
+          ]}
+        />
 
-        {/* Section 5: Clear AI Cache */}
-        <div className="space-y-2 pt-1">
-          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
-            {t('cacheSectionLabel')}
-          </span>
-          <button
-            type="button"
-            onClick={handleClearCache}
-            className="w-full min-h-[40px] flex items-center justify-center gap-2 px-3 py-2 rounded-control border border-hairline-strong bg-surface-muted hover:bg-surface-elevated text-xs font-semibold text-ink-secondary hover:text-ink transition-colors focus-ring cursor-pointer"
+        <div className="space-y-2 border-t border-hairline pt-4">
+          <h3 className="text-sm font-semibold text-ink">{t('cacheSectionLabel')}</h3>
+          <Button
+            variant="outline"
+            onClick={() => {
+              clearExplanationCache();
+              setCacheCleared(true);
+            }}
+            className="gap-2"
           >
-            {cacheCleared ? (
-              <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-risk-low" aria-hidden="true" />
-                <span className="text-risk-low-ink">{t('cacheClearedMsg')}</span>
-              </>
-            ) : (
-              <>
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{t('clearCacheBtn')}</span>
-              </>
+            <Trash2 className="size-4" aria-hidden="true" />
+            {t('clearCacheBtn')}
+          </Button>
+          <div role="status" className="text-sm text-risk-low-ink">
+            {cacheCleared && (
+              <span className="flex items-start gap-2">
+                <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                {t('cacheClearedMsg')}
+              </span>
             )}
-          </button>
+          </div>
         </div>
 
-        <div className="pt-2 border-t border-hairline text-center">
-          <p className="text-[11px] text-ink-subtle">{t('settingsSavedNote')}</p>
-        </div>
+        <p className="text-sm text-ink-muted">{t('settingsSavedNote')}</p>
       </div>
-    </div>
+    </dialog>
   );
 };

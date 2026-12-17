@@ -45,3 +45,25 @@ test('supports standalone url mode including bare domains without https prefix',
   assert.equal(report.urlInspections.length, 1);
   assert.ok(report.triggerSpans.some((s) => s.text === 'brimo-verifikasi.xyz/login'));
 });
+
+test('inspects the full bare address including numeric and hyphenated subdomains', () => {
+  const link = 'news2.kelas-1.example.org?topic=practice#article';
+  const report = analyzeMessageLocally(link, 'id', { mode: 'url' });
+  assert.equal(report.detectedUrlCount, 1);
+  assert.equal(report.urlInspections[0].hostname, 'news2.kelas-1.example.org');
+  assert.equal(report.urlInspections[0].rawUrl, link);
+});
+
+test('keeps IPv6 address brackets when extracting a URL from a message', () => {
+  const report = analyzeMessageLocally('Meeting room: https://[2001:db8::1].', 'en');
+  assert.equal(report.detectedUrlCount, 1);
+  assert.equal(report.urlInspections[0].hostname, '[2001:db8::1]');
+  assert.equal(report.urlInspections[0].rawUrl, 'https://[2001:db8::1]');
+});
+
+test('rejects invalid standalone addresses with a localized validation error', () => {
+  assert.throws(() => analyzeMessageLocally('saya mau cek.', 'id', { mode: 'url' }), /Masukkan satu alamat web/);
+  for (const input of ['check example.org for me', 'https://example.org:99999', 'ftp://example.org', 'admin@example.org']) {
+    assert.throws(() => analyzeMessageLocally(input, 'en', { mode: 'url' }), /Enter one valid HTTP or HTTPS web address/);
+  }
+});

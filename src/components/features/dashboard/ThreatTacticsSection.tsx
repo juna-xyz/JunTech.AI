@@ -1,141 +1,88 @@
 import React, { useState } from 'react';
-import { THREAT_TACTIC_GUIDES } from './dashboardData';
-import { getSampleMessages } from '../../../services/analyzer/heuristicEngine';
+import { ArrowRight, ChevronDown, Clock, FileWarning, Gift, KeyRound } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
-import { Card } from '../../ui/Card';
-import { Button } from '../../ui/Button';
-import {
-  Clock,
-  KeyRound,
-  FileWarning,
-  Gift,
-  ChevronDown,
-  ChevronUp,
-  Search,
-  ShieldCheck,
-  AlertTriangle,
-} from 'lucide-react';
+import { getSampleMessages } from '../../../services/analyzer/heuristicEngine';
+import { DASHBOARD_COPY, THREAT_TACTIC_GUIDES } from './dashboardData';
 
 interface ThreatTacticsSectionProps {
   onTestSampleInAnalyzer: (sampleText: string) => void;
-  onNavigateQuiz: () => void;
 }
 
-const TACTIC_ICONS = [
-  <Clock className="w-5 h-5 text-risk-medium" key="clock" aria-hidden="true" />,
-  <KeyRound className="w-5 h-5 text-risk-high" key="key" aria-hidden="true" />,
-  <FileWarning className="w-5 h-5 text-risk-high" key="file" aria-hidden="true" />,
-  <Gift className="w-5 h-5 text-brand" key="gift" aria-hidden="true" />,
-];
+const TACTIC_ICONS = [Clock, KeyRound, FileWarning, Gift];
 
-export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({
-  onTestSampleInAnalyzer,
-  onNavigateQuiz,
-}) => {
+export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({ onTestSampleInAnalyzer }) => {
   const { t, language } = useSettings();
+  const copy = DASHBOARD_COPY[language];
   const [expandedId, setExpandedId] = useState<string | null>(THREAT_TACTIC_GUIDES[0].id);
   const samples = getSampleMessages(language);
-
-  const handleTestSample = (sampleId: string) => {
-    const found = samples.find((s) => s.id === sampleId) || samples[0];
-    onTestSampleInAnalyzer(found.fullText);
-  };
+  const english = language === 'en';
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-accent">
-            {t('tacticsBadge')}
-          </span>
-          <h2 className="text-2xl font-bold text-ink tracking-tight">{t('tacticsHeading')}</h2>
-          <p className="text-sm text-ink-muted max-w-2xl">{t('tacticsDesc')}</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={onNavigateQuiz} className="shrink-0 self-start sm:self-auto">
-          {t('heroCtaQuiz')}
-        </Button>
+    <section aria-labelledby="dashboard-tactics" className="grid gap-5 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+      <div className="lg:col-span-5">
+        <h2 id="dashboard-tactics" className="max-w-[17ch] text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+          {copy.tacticsTitle}
+        </h2>
+        <p className="mt-3 max-w-[45ch] text-sm leading-relaxed text-ink-muted sm:text-base">{copy.tacticsDescription}</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {THREAT_TACTIC_GUIDES.map((tactic, idx) => {
+      <div className="divide-y divide-hairline border-y border-hairline lg:col-span-7">
+        {THREAT_TACTIC_GUIDES.map((tactic, index) => {
           const isExpanded = expandedId === tactic.id;
-          const title = language === 'en' ? tactic.titleEn : tactic.titleId;
-          const description = language === 'en' ? tactic.descriptionEn : tactic.descriptionId;
-          const badge = language === 'en' ? tactic.badgeEn : tactic.badgeId;
-          const redFlags = language === 'en' ? tactic.redFlagsEn : tactic.redFlagsId;
-          const defense = language === 'en' ? tactic.defenseEn : tactic.defenseId;
+          const title = english ? tactic.titleEn : tactic.titleId;
+          const description = english ? tactic.descriptionEn : tactic.descriptionId;
+          const redFlags = english ? tactic.redFlagsEn : tactic.redFlagsId;
+          const defense = english ? tactic.defenseEn : tactic.defenseId;
+          const Icon = TACTIC_ICONS[index];
+          const sample = samples.find((item) => item.id === tactic.sampleId);
+          const detailsId = `${tactic.id}-details`;
 
           return (
-            <Card
-              key={tactic.id}
-              className={`space-y-4 transition-colors ${
-                isExpanded ? 'border-brand-border bg-surface' : 'border-hairline'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => setExpandedId(isExpanded ? null : tactic.id)}
-                aria-expanded={isExpanded}
-                className="w-full text-left flex items-start justify-between gap-3 cursor-pointer focus-ring rounded-control"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-control bg-surface-muted border border-hairline flex items-center justify-center shrink-0">
-                    {TACTIC_ICONS[idx]}
-                  </div>
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-ink-muted block">
-                      {badge}
-                    </span>
-                    <h3 className="text-base font-bold text-ink">{title}</h3>
-                    <p className="text-xs text-ink-muted leading-relaxed">{description}</p>
-                  </div>
-                </div>
-                <span className="p-1.5 rounded-control bg-surface-muted border border-hairline text-ink-muted shrink-0 mt-0.5">
-                  {isExpanded ? (
-                    <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
+            <div key={tactic.id}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={detailsId}
+                  onClick={() => setExpandedId(isExpanded ? null : tactic.id)}
+                  className="group grid w-full cursor-pointer grid-cols-[2rem_1fr_auto] items-center gap-2 rounded-control py-4 text-left focus-ring sm:grid-cols-[3rem_1fr_auto] sm:gap-3 sm:py-5"
+                >
+                  <Icon className="ml-0.5 h-5 w-5 text-accent" aria-hidden="true" />
+                  <span className="text-base font-semibold text-ink transition-colors group-hover:text-accent sm:text-lg">{title}</span>
+                  <ChevronDown className={`h-4 w-4 text-ink-muted transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                </button>
+              </h3>
+
+              <div id={detailsId} hidden={!isExpanded}>
+                <div className="space-y-4 pb-5 pl-10 text-sm leading-relaxed text-ink-secondary sm:pl-[3.75rem]">
+                  <p>{description}</p>
+                  <dl className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                    <div>
+                      <dt className="mb-1 font-semibold text-ink">{copy.tacticSigns}</dt>
+                      <dd>
+                        <ul className="list-disc space-y-1 pl-4 marker:text-accent">
+                          {redFlags.map((flag) => <li key={flag}>{flag}</li>)}
+                        </ul>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="mb-1 font-semibold text-ink">{copy.tacticResponse}</dt>
+                      <dd>{defense}</dd>
+                    </div>
+                  </dl>
+                  {sample && (
+                    <button
+                      type="button"
+                      onClick={() => onTestSampleInAnalyzer(sample.fullText)}
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control font-semibold text-accent underline-offset-4 hover:underline focus-ring"
+                    >
+                      {t('tacticsTestAction')}
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
                   )}
-                </span>
-              </button>
-
-              {isExpanded && (
-                <div className="pt-3 border-t border-hairline space-y-3 animate-cg-fade-up">
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold text-risk-medium-ink uppercase tracking-wider flex items-center gap-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5 text-risk-medium" aria-hidden="true" />
-                      {t('tacticsRedFlagsLabel')}
-                    </span>
-                    <ul className="space-y-1 text-xs text-ink-secondary pl-1">
-                      {redFlags.map((flag) => (
-                        <li key={flag} className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-risk-medium mt-1.5 shrink-0" aria-hidden="true" />
-                          <span>{flag}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="p-3 rounded-control bg-risk-low-soft/60 border border-risk-low-border space-y-1">
-                    <span className="text-[11px] font-bold text-risk-low-ink uppercase tracking-wider flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-risk-low" aria-hidden="true" />
-                      {t('tacticsDefenseLabel')}
-                    </span>
-                    <p className="text-xs text-ink-secondary leading-relaxed">{defense}</p>
-                  </div>
-
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleTestSample(tactic.sampleId)}
-                    className="w-full sm:w-auto"
-                  >
-                    <Search className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
-                    <span>{t('tacticsTestAction')}</span>
-                  </Button>
                 </div>
-              )}
-            </Card>
+              </div>
+            </div>
           );
         })}
       </div>

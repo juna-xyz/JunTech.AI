@@ -69,47 +69,33 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline flex-wrap">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
-            <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
+            <h3 className="text-base font-semibold text-ink">
               {t('socialIndicatorsTitle')} ({indicators.length})
             </h3>
           </div>
-          <span
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-badge border ${
-              indicators.length > 0
-                ? 'bg-risk-high-soft text-risk-high-ink border-risk-high-border'
-                : 'bg-risk-low-soft text-risk-low-ink border-risk-low-border'
-            }`}
-          >
-            {indicators.length > 0 ? `${indicators.length} ${t('detectedLabel')}` : t('cleanLabel')}
-          </span>
         </div>
 
         {indicators.length === 0 ? (
-          <div className="p-3.5 rounded-control bg-risk-low-soft border border-risk-low-border flex items-start gap-2.5 text-xs text-risk-low-ink">
+          <div className="p-3.5 rounded-control bg-risk-low-soft border border-risk-low-border flex items-start gap-2.5 text-sm text-risk-low-ink">
             <ShieldCheck className="w-4 h-4 text-risk-low shrink-0 mt-0.5" aria-hidden="true" />
             <span className="leading-relaxed">{t('cleanMessageNote')}</span>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <ul className="divide-y divide-hairline">
             {indicators.map((ind) => {
               const isCrit = ind.severity === 'CRITICAL';
               return (
-                <div
-                  key={ind.id}
-                  className={`p-3.5 rounded-control border bg-surface-muted/80 text-xs space-y-1.5 border-hairline border-l-4 ${
-                    isCrit ? 'border-l-risk-high' : 'border-l-risk-medium'
-                  }`}
-                >
+                <li key={ind.id} className="space-y-1.5 py-3 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       {getCategoryIcon(ind.category)}
-                      <span className="font-bold text-ink">{ind.label}</span>
+                      <span className="text-sm font-semibold text-ink">{ind.label}</span>
                     </div>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-badge uppercase border ${
+                      className={`text-xs font-medium ${
                         isCrit
-                          ? 'bg-risk-high-soft text-risk-high-ink border-risk-high-border'
-                          : 'bg-risk-medium-soft text-risk-medium-ink border-risk-medium-border'
+                          ? 'text-risk-high-ink'
+                          : 'text-risk-medium-ink'
                       }`}
                     >
                       {isCrit ? t('criticalLabel') : t('warningLabel')}
@@ -118,18 +104,18 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
 
                   {ind.detectedSnippet && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                      <span className="text-[11px] text-ink-muted">{t('triggerWordLabel')}</span>
+                      <span className="text-xs text-ink-muted">{t('triggerWordLabel')}</span>
                       <code className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline font-semibold text-accent break-all">
                         "{ind.detectedSnippet}"
                       </code>
                     </div>
                   )}
 
-                  <p className="text-xs text-ink-secondary leading-relaxed">{ind.educationalAdvice}</p>
-                </div>
+                  <p className="text-sm text-ink-secondary leading-relaxed">{ind.educationalAdvice}</p>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </Card>
 
@@ -139,52 +125,38 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
           <div className="flex items-start gap-2">
             <BrainCircuit className="w-4 h-4 text-ink-muted shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
+              <h3 className="text-base font-semibold text-ink">
                 {t('tacticsSectionTitle')}
               </h3>
-              <p className="text-[11px] text-ink-muted mt-0.5">{t('tacticsSectionDesc')}</p>
+              <p className="text-xs text-ink-muted mt-0.5">{t('tacticsSectionDesc')}</p>
             </div>
           </div>
-          <span
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-badge border self-start sm:self-auto shrink-0 ${
-              tactics.length > 0
-                ? 'bg-accent-soft text-accent border-accent-border'
-                : 'bg-risk-low-soft text-risk-low-ink border-risk-low-border'
-            }`}
-          >
-            {tactics.length > 0 ? `${tactics.length} ${t('detectedLabel')}` : t('cleanLabel')}
-          </span>
         </div>
 
         {tactics.length === 0 ? (
-          <div className="p-3.5 rounded-control bg-risk-low-soft border border-risk-low-border flex items-start gap-2.5 text-xs text-risk-low-ink">
+          <div className="p-3.5 rounded-control bg-risk-low-soft border border-risk-low-border flex items-start gap-2.5 text-sm text-risk-low-ink">
             <ShieldCheck className="w-4 h-4 text-risk-low shrink-0 mt-0.5" aria-hidden="true" />
             <span className="leading-relaxed">{t('noTacticsDetected')}</span>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <ul className="divide-y divide-hairline">
             {tactics.map((tactic) => {
               const isCrit = tactic.severity === 'CRITICAL';
               const title = language === 'en' ? tactic.titleEn : tactic.titleId;
               const explanation = language === 'en' ? tactic.explanationEn : tactic.explanationId;
 
               return (
-                <div
-                  key={tactic.type}
-                  className={`p-3.5 rounded-control border border-hairline bg-surface-muted/80 text-xs space-y-2 border-l-4 ${
-                    isCrit ? 'border-l-risk-high' : 'border-l-risk-medium'
-                  }`}
-                >
+                <li key={tactic.type} className="space-y-1.5 py-3 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       {getTacticIcon(tactic.type)}
-                      <span className="font-bold text-ink truncate">{title}</span>
+                      <span className="text-sm font-semibold text-ink">{title}</span>
                     </div>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-badge uppercase shrink-0 border ${
+                      className={`text-xs font-medium shrink-0 ${
                         isCrit
-                          ? 'bg-risk-high-soft text-risk-high-ink border-risk-high-border'
-                          : 'bg-risk-medium-soft text-risk-medium-ink border-risk-medium-border'
+                          ? 'text-risk-high-ink'
+                          : 'text-risk-medium-ink'
                       }`}
                     >
                       {isCrit ? t('criticalLabel') : t('warningLabel')}
@@ -193,18 +165,18 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
 
                   {tactic.matchedSnippet && (
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] text-ink-muted">{t('tacticTriggerSnippet')}</span>
+                      <span className="text-xs text-ink-muted">{t('tacticTriggerSnippet')}</span>
                       <code className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline text-ink-secondary">
                         "{tactic.matchedSnippet}"
                       </code>
                     </div>
                   )}
 
-                  <p className="text-xs text-ink-muted leading-relaxed">{explanation}</p>
-                </div>
+                  <p className="text-sm text-ink-muted leading-relaxed">{explanation}</p>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </Card>
     </div>

@@ -45,8 +45,32 @@ const TWO_PART_SUFFIXES = new Set([
 const DANA_CONTEXT_WORDS = new Set(['klaim', 'kaget', 'login', 'verif', 'verifikasi', 'akun', 'saldo', 'hadiah', 'resmi', 'official', 'id']);
 const EXECUTABLE_EXT_REGEX = /\.(?:apk|exe|msi|bat|scr)(?:$|[?#])/i;
 const IPV4_REGEX = /^(?:\d{1,3}\.){3}\d{1,3}$/;
-const URL_WITH_SCHEME_REGEX = /(?:https?|hxxps?):\/\/[^\s<>"')\]]+/gi;
-const BARE_DOMAIN_REGEX = /(?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,})+(?:\/[^\s<>"')\]]*)?/gi;
+const WEB_SCHEME_REGEX = /^(?:https?|hxxps?):\/\//i;
+export const URL_WITH_SCHEME_REGEX = /(?:https?|hxxps?):\/\/(?:\[[\da-f:.]+\])?[^\s<>"')\]]*/gi;
+const BARE_DOMAIN_REGEX = /(?<![\w.@-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,}|xn--[a-z0-9-]+)(?![\w-])(?::\d+)?(?:[/?#][^\s<>"')\]]*)?/gi;
+const DOMAIN_HOST_REGEX = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})\.?$/i;
+
+export function isStandaloneWebUrl(value: string): boolean {
+  if (/[\s\x00-\x1f\x7f<>"\\]/.test(value)) return false;
+  const hasScheme = WEB_SCHEME_REGEX.test(value);
+  const address = value.replace(WEB_SCHEME_REGEX, '');
+  const authority = address.split(/[/?#]/, 1)[0];
+  if (!authority || authority.endsWith(':')) return false;
+  if (!hasScheme && (authority.includes('@') || (!authority.includes('.') && !authority.startsWith('[')))) {
+    return false;
+  }
+
+  try {
+    const { hostname } = new URL(`https://${address}`);
+    return (
+      DOMAIN_HOST_REGEX.test(hostname) ||
+      IPV4_REGEX.test(hostname) ||
+      hostname.startsWith('[')
+    );
+  } catch {
+    return false;
+  }
+}
 
 export function levenshteinDistance(a: string, b: string): number {
   if (a === b) return 0;
@@ -107,7 +131,7 @@ export function extractCandidateUrls(text: string, allowBareDomain = false): Arr
     const start = m.index ?? -1;
     if (start < 0) continue;
     const cleaned = trimTrailing(m[0]);
-    if (cleaned) matches.push({ start, end: start + cleaned.length, raw: cleaned });
+    if (isStandaloneWebUrl(cleaned)) matches.push({ start, end: start + cleaned.length, raw: cleaned });
   }
 
   if (allowBareDomain && matches.length === 0) {
@@ -115,7 +139,7 @@ export function extractCandidateUrls(text: string, allowBareDomain = false): Arr
       const start = m.index ?? -1;
       if (start < 0) continue;
       const cleaned = trimTrailing(m[0]);
-      if (cleaned && !/\.apk$/i.test(cleaned)) {
+      if (isStandaloneWebUrl(cleaned) && !/\.apk$/i.test(cleaned)) {
         matches.push({ start, end: start + cleaned.length, raw: cleaned });
       }
     }
@@ -172,7 +196,7 @@ function findImpersonatedBrand(hostname: string, sld: string): OfficialBrandEntr
 export function inspectSingleUrl(rawUrl: string, language: 'id' | 'en' = 'id'): UrlInspectionResult {
   const isEn = language === 'en';
   const trimmed = rawUrl.trim();
-  const hasExplicitScheme = /^(?:https?|hxxps?):\/\//i.test(trimmed);
+  const hasExplicitScheme = WEB_SCHEME_REGEX.test(trimmed);
   const hadInsecureHttp = /^hxx?p:\/\//i.test(trimmed);
   const parseTarget = hasExplicitScheme ? trimmed.replace(/^hxxp(s?):\/\//i, 'http$1://') : `https://${trimmed}`;
 

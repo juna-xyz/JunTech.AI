@@ -1,167 +1,158 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { analyzeMessageLocally } from '../../../services/analyzer/heuristicEngine';
-import { TEASER_PRESETS, TeaserPreset } from './dashboardData';
-import { TeaserPreviewCard } from './TeaserPreviewCard';
+import React, { useMemo, useRef, useState } from 'react';
+import { ArrowRight, LockKeyhole } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
-import { Card } from '../../ui/Card';
+import { ANALYZER_MAX_CHAR } from '../../../hooks/useAnalyzerSession';
+import { analyzeMessageLocally } from '../../../services/analyzer/heuristicEngine';
 import { Button } from '../../ui/Button';
-import { Search, ArrowRight, Lock, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { DASHBOARD_COPY, TEASER_PRESETS, type TeaserPreset } from './dashboardData';
+import { TeaserPreviewCard } from './TeaserPreviewCard';
+
+const MIN_MESSAGE_LENGTH = 10;
 
 interface QuickScannerTeaserProps {
   onOpenInAnalyzer: (text: string) => void;
 }
 
 export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenInAnalyzer }) => {
-  const { t, language } = useSettings();
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(TEASER_PRESETS[0].id);
-  const [inputText, setInputText] = useState<string>(
-    language === 'en' ? TEASER_PRESETS[0].textEn : TEASER_PRESETS[0].textId
+  const { language, t } = useSettings();
+  const copy = DASHBOARD_COPY[language];
+  const [customText, setCustomText] = useState('');
+  const [preset, setPreset] = useState<TeaserPreset | null>(null);
+  const [showValidation, setShowValidation] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const inputText = preset?.text[language] ?? customText;
+  const trimmedText = inputText.trim();
+  const isTooLong = trimmedText.length > ANALYZER_MAX_CHAR;
+  const isValid = trimmedText.length >= MIN_MESSAGE_LENGTH && !isTooLong;
+  const validationMessage = isTooLong ? copy.tooLong : showValidation && !isValid ? t('minCharError') : '';
+  const liveReport = useMemo(
+    () => isValid ? analyzeMessageLocally(trimmedText, language) : null,
+    [isValid, trimmedText, language]
   );
-  const [isCustomMode, setIsCustomMode] = useState<boolean>(false);
-
-  const currentPreset = useMemo(
-    () => TEASER_PRESETS.find((p) => p.id === selectedPresetId) || TEASER_PRESETS[0],
-    [selectedPresetId]
-  );
-
-  useEffect(() => {
-    if (!isCustomMode) {
-      setInputText(language === 'en' ? currentPreset.textEn : currentPreset.textId);
-    }
-  }, [language, isCustomMode, currentPreset]);
-
-  const liveReport = useMemo(() => {
-    if (inputText.trim().length < 5) return null;
-    return analyzeMessageLocally(inputText, language);
-  }, [inputText, language]);
-
-  const handleSelectPreset = (preset: TeaserPreset) => {
-    setSelectedPresetId(preset.id);
-    setInputText(language === 'en' ? preset.textEn : preset.textId);
-    setIsCustomMode(false);
-  };
-
-  const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInputText(e.target.value.slice(0, 1000));
-    setIsCustomMode(true);
-  };
-
-  const handleResetToPreset = () => {
-    setInputText(language === 'en' ? currentPreset.textEn : currentPreset.textId);
-    setIsCustomMode(false);
-  };
-
-  const senderLabel = isCustomMode
-    ? '+62 8XX-XXXX-XXXX'
-    : language === 'en'
-      ? currentPreset.senderEn
-      : currentPreset.senderId;
-
-  const timeLabel = isCustomMode
-    ? language === 'en'
-      ? 'Just now'
-      : 'Baru saja'
-    : language === 'en'
-      ? currentPreset.timestampEn
-      : currentPreset.timestampId;
 
   return (
-    <section className="space-y-6 pt-8 border-t border-hairline" id="analisis-teaser">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
-            <Search className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
-            <span>{t('teaserBadge')}</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            {t('teaserHeading')}
-          </h2>
-          <p className="text-sm text-ink-muted leading-relaxed">{t('teaserDesc')}</p>
-        </div>
-        <div className="inline-flex items-center gap-2 text-xs font-medium text-ink-secondary bg-surface px-3 py-2 rounded-control border border-hairline shadow-subtle shrink-0">
-          <Lock className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
-          <span>{t('clientSideNotice')}</span>
-        </div>
-      </div>
+    <section id="analisis-teaser" aria-labelledby="dashboard-heading" className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-16">
+      <div className="min-w-0 lg:col-span-7">
+        <h1 id="dashboard-heading" className="text-[clamp(2.25rem,11.8vw,2.875rem)] font-extrabold leading-[0.99] tracking-[-0.04em] text-ink sm:text-[clamp(2.875rem,7vw,5.25rem)] lg:text-[clamp(3.75rem,6.1vw,5.25rem)]">
+          {copy.headingLead}{' '}
+          <span className="block text-accent">{copy.headingAccent}</span>
+        </h1>
+        <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-ink-secondary sm:mt-5 sm:text-lg">
+          {copy.guidance}
+        </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <Card className="lg:col-span-7 space-y-4">
-          <div className="space-y-2">
-            <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
-              {t('presetLabel')}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {TEASER_PRESETS.map((preset) => {
-                const isActive = !isCustomMode && selectedPresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => handleSelectPreset(preset)}
-                    aria-pressed={isActive}
-                    className={`min-h-[38px] text-xs px-3.5 py-1.5 rounded-control font-semibold transition-colors border cursor-pointer focus-ring ${
-                      isActive
-                        ? 'bg-brand text-white border-transparent shadow-subtle'
-                        : 'bg-surface-muted hover:bg-surface-elevated text-ink-secondary border-hairline'
-                    }`}
-                  >
-                    {language === 'en' ? preset.nameEn : preset.nameId}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <label htmlFor="teaser-message-input" className="font-semibold text-ink">
-                {t('inputLabel')}
+        <form
+          className="mt-6 sm:mt-7"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (isValid) {
+              onOpenInAnalyzer(trimmedText);
+              return;
+            }
+            setShowValidation(true);
+            textareaRef.current?.focus();
+          }}
+        >
+          <div className="rounded-card border border-control-line bg-surface focus-within:border-accent">
+            <div className="flex items-center justify-between gap-3 px-4 pt-3.5 sm:px-5 sm:pt-4">
+              <label htmlFor="teaser-message-input" className="text-sm font-semibold text-ink">
+                {copy.inputLabel}
               </label>
-              {isCustomMode && (
-                <button
-                  type="button"
-                  onClick={handleResetToPreset}
-                  className="inline-flex items-center gap-1 text-accent hover:underline cursor-pointer focus-ring rounded"
-                >
-                  <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                  <span>{t('backToSample')}</span>
-                </button>
-              )}
+              <span id="teaser-count" className={`shrink-0 text-xs tabular-nums ${isTooLong ? 'text-risk-high-ink' : 'text-ink-muted'}`}>
+                {trimmedText.length} / {ANALYZER_MAX_CHAR}
+              </span>
             </div>
             <textarea
+              ref={textareaRef}
               id="teaser-message-input"
               value={inputText}
-              onChange={handleTextChange}
-              rows={4}
-              placeholder={t('inputPlaceholder')}
-              className="w-full rounded-control border border-hairline-strong p-3.5 text-xs sm:text-sm text-ink bg-surface-muted placeholder:text-ink-subtle focus-ring transition-colors leading-relaxed resize-none"
+              onChange={(event) => {
+                setPreset(null);
+                setCustomText(event.target.value);
+                setShowValidation(false);
+              }}
+              aria-describedby="teaser-count teaser-privacy teaser-validation"
+              aria-invalid={Boolean(validationMessage)}
+              autoComplete="off"
+              spellCheck={false}
+              rows={3}
+              placeholder={copy.placeholder}
+              className="block min-h-24 w-full resize-y bg-transparent px-4 py-2.5 text-base leading-relaxed text-ink caret-accent placeholder:text-ink-muted focus:outline-none sm:px-5"
             />
-          </div>
-
-          <div className="pt-2 border-t border-hairline flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="text-[11px] text-ink-muted flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
-              <span>{t('detectNotice')}</span>
+            <p id="teaser-validation" role="status" className={validationMessage ? 'px-4 pb-3 text-sm text-risk-high-ink sm:px-5' : 'sr-only'}>
+              {validationMessage}
+            </p>
+            <div className="flex flex-col gap-3 border-t border-hairline px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <Button type="submit" size="md" className="gap-2 sm:shrink-0">
+                {copy.openAnalyzer}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <p id="teaser-privacy" className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted sm:max-w-56">
+                <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                {copy.privacy}
+              </p>
             </div>
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => onOpenInAnalyzer(inputText)}
-              className="w-full sm:w-auto shrink-0"
-            >
-              <span>{t('openFullAnalyzer')}</span>
-              <ArrowRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
-            </Button>
           </div>
-        </Card>
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-3 text-xs min-[360px]:text-sm sm:mt-2 sm:gap-x-4">
+            <span className="basis-full text-ink-muted sm:basis-auto">{copy.examples}</span>
+            {TEASER_PRESETS.map((example) => (
+              <button
+                key={example.id}
+                type="button"
+                aria-pressed={preset === example}
+                onClick={() => {
+                  setPreset(example);
+                  setShowValidation(false);
+                }}
+                className={`min-h-11 rounded-control font-medium underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-current focus-ring ${preset === example ? 'text-accent decoration-current' : 'text-ink'}`}
+              >
+                {example.name[language]}
+              </button>
+            ))}
+          </div>
+        </form>
+      </div>
 
-        <TeaserPreviewCard
-          inputText={inputText}
-          senderLabel={senderLabel}
-          timeLabel={timeLabel}
-          liveReport={liveReport}
-        />
+      <div className="min-w-0 lg:col-span-5">
+        <div role="status" aria-atomic="true" className="sr-only">
+          {liveReport?.summaryHeading}
+        </div>
+        {liveReport ? (
+          <TeaserPreviewCard inputText={trimmedText} report={liveReport} />
+        ) : (
+          <TeaserPhoto />
+        )}
       </div>
     </section>
   );
 };
+
+function TeaserPhoto() {
+  const { language } = useSettings();
+  const [isLoading, setIsLoading] = useState(true);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  return (
+    <figure className="overflow-hidden rounded-card border border-hairline bg-surface">
+      {!imageFailed && (
+        <div className="relative aspect-[4/3] bg-surface-muted sm:aspect-[3/2] lg:aspect-[11/10]">
+          {isLoading && <div aria-hidden="true" className="absolute inset-0 bg-surface-elevated motion-safe:animate-pulse" />}
+          <img
+            src="/assets/images/hero-juntech.jpg"
+            alt={DASHBOARD_COPY[language].photoAlt}
+            width={1264}
+            height={848}
+            loading="eager"
+            onLoad={() => setIsLoading(false)}
+            onError={() => setImageFailed(true)}
+            className="relative h-full w-full object-cover object-[58%_48%]"
+          />
+        </div>
+      )}
+      <figcaption className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold text-ink sm:px-5 sm:text-base">
+        <span className="h-px w-6 shrink-0 bg-accent" aria-hidden="true" />
+        Think Before You Click.
+      </figcaption>
+    </figure>
+  );
+}

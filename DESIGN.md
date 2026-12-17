@@ -18,7 +18,6 @@ JunTech.AI delivers a calm, high-trust security & digital literacy interface mod
   - Anchored in Swiss Canvas (`#F7F8FA`), Crisp White Cards (`#FFFFFF`), `#E2E8F0` hairlines, Klein Blue (`#1D4ED8`) primary CTAs/active navigation, `#0F172A` / `#475569` inks, Warm Ochre/Amber (`#D97706` / `#92400E`) & Rose (`#BE123C` / `#9F1239`) warning/trigger highlights, and Crisp Emerald (`#059669`) safe accents.
 - Users can switch instantaneously between **Deep Slate** and **Swiss Light** via the Header quick-toggle or System Settings modal, persisted to `localStorage` (`juntech_theme`).
 - Strictly avoid hooded-hacker clichés, neon glow shadows, gradient-clipped headings, excessive backdrop blur, and decorative blinking/pulsing dots.
-- Typography: `Inter` (primary UI & body) with `Plus Jakarta Sans` headings fallback, reserving `JetBrains Mono` strictly for highlighted trigger tokens, URLs, and `.apk` filenames.
 
 ## 3. Design Tokens
 
@@ -54,18 +53,20 @@ Use semantic tokens across components rather than scattering raw color values. M
 
 ## 4. Typography and Layout
 
-- Maintain a clear sans-serif typographic hierarchy (`Inter` / `Plus Jakarta Sans`).
+- Use Bricolage Grotesque for H1 and H2, and Hanken Grotesk for body copy, controls, and smaller headings. Both variable fonts are hosted locally.
+- Reserve the monospace stack for highlighted trigger tokens, URLs, and `.apk` filenames.
 - Body copy uses plain Indonesian (or English when toggled), avoiding unexplained security jargon.
-- Desktop: centered container (`max-w-6xl`), asymmetric split hero (`7/12` + `5/12`) with clean solid editorial frame, balanced workbench columns (`5/12` + `7/12` in Analyzer, `8/12` + `4/12` in Quiz).
+- Desktop uses a centered `max-w-7xl` container. The dashboard hero uses a 7:5 split, the Analyzer and QRIS workbenches use a 5:7 split, and the Quiz gives the scenario 2.2 times the width of the progress sidebar.
 - Mobile (`390px` and down): single-column responsive stacking, ≥40–44px touch targets, quick theme/language controls, and zero horizontal overflow.
 
 ## 5. Screen Requirements
 
 ### A. Home / Learning Dashboard (`/`)
-- Asymmetric Hero with tagline *"Think Before You Click."*, *"Kenali Ancamannya. Pahami Risikonya. Lindungi Dirimu."*, primary CTA **Analisis Pesan Sekarang**, secondary CTA **Mulai Kuis Interaktif**, and editorial hero card (`/assets/images/hero-juntech.jpg`) with semantic caption bar.
+- The hero opens with *"Pesan ini mencurigakan?"* or *"Is this message suspicious?"* and a message field with examples. The photo carries the *"Think Before You Click."* caption until valid input shows a live evidence preview. The main action sends the message to the Analyzer.
+- The QRIS Inspector has a dedicated entry point directly below the hero.
 - 3-step **Analyze → Explain → Educate** framework.
-- Interactive Quick Inspection Sandbox evaluating presets and custom messages live with direct Analyzer handoff.
 - Expandable 4-pattern Social Engineering Playbook with red flags, practical defenses, and one-click Analyzer testing.
+- A Quiz entry point follows the playbook.
 - Transparent educational disclaimer explaining results are risk estimates, never absolute guarantees.
 
 ### B. Suspicious-Message Analyzer (`/analyzer`)
@@ -76,6 +77,10 @@ Use semantic tokens across components rather than scattering raw color values. M
 ### C. Interactive Cyber Quiz (`/quiz`)
 - One realistic Indonesian/English scenario at a time across 5 channels (`WhatsApp`, `SMS`, `Email`, `Group Chat`, `Telegram`) without threat-level spoilers prior to selection.
 - Keyboard shortcuts (`1–3` and `Enter`), accessible `role="radiogroup"`, instant feedback drawer with Trap Anatomy Breakdown, solid `bg-brand` `0%–100%` progress bar, final Scorecard, and Retake flow.
+
+### D. QRIS Inspector (`/qris`)
+- Inspect a QR code on-device through image upload, camera scan, pasted text, or a fictional example.
+- Show the QRIS merchant details, checksum result, and optional merchant-name comparison. For links and other QR payloads, display inspection findings without opening the destination.
 
 ## 6. Accessibility, Security, and Verification
 

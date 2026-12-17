@@ -43,12 +43,10 @@ function parseEntry(raw: unknown): ScanHistoryEntry | null {
 
 export function loadHistoryEnabled(): boolean {
   try {
-    const saved = localStorage.getItem(HISTORY_ENABLED_KEY);
-    if (saved === 'false') return false;
+    return localStorage.getItem(HISTORY_ENABLED_KEY) === 'true';
   } catch {
-    return true;
+    return false;
   }
-  return true;
 }
 
 export function saveHistoryEnabled(enabled: boolean): void {
@@ -86,6 +84,8 @@ export function saveScanHistoryEntry(
   input: Omit<ScanHistoryEntry, 'id' | 'createdAt' | 'preview'>
 ): ScanHistoryEntry[] {
   const existing = loadScanHistory();
+  if (!loadHistoryEnabled()) return existing;
+
   const normalizedInput = input.inputText.trim().replace(/\s+/g, ' ');
   const latest = existing[0];
   if (

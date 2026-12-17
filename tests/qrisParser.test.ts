@@ -49,6 +49,32 @@ test('flags invalid CRC-16 tampered QRIS payload as HIGH risk CRITICAL', () => {
   assert.ok(report.flags.some((f) => f.id === 'qris-invalid-crc' && f.severity === 'CRITICAL'));
 });
 
+test('rejects data after a matching CRC tag', () => {
+  const payload = `${QRIS_SAMPLE_PRESETS[0].payload}610540115`;
+  const report = analyzeQrPayload(payload);
+
+  assert.equal(report.payloadType, 'QRIS_EMVCO');
+  assert.equal(report.qris?.crcValid, false);
+  assert.equal(report.riskLevel, 'HIGH');
+  assert.ok(report.flags.some((flag) => flag.id === 'qris-invalid-structure'));
+});
+
+test('flags incomplete payment data even when the checksum matches', () => {
+  const payload = buildQrisPayloadWithCrc('00020101021126310011ID.CO.BCA.W02121234000000005911TOKO CONTOH');
+  const report = analyzeQrPayload(payload, 'en');
+
+  assert.equal(report.payloadType, 'QRIS_EMVCO');
+  assert.equal(report.qris?.crcValid, true);
+  assert.equal(report.riskLevel, 'HIGH');
+  assert.ok(report.flags.some((flag) => flag.id === 'qris-invalid-structure'));
+});
+
+test('treats a truncated QRIS format marker as incomplete payment data', () => {
+  const report = analyzeQrPayload('000201', 'en');
+  assert.equal(report.payloadType, 'QRIS_EMVCO');
+  assert.equal(report.riskLevel, 'HIGH');
+});
+
 test('flags static QRIS with pre-filled locked transaction amount as MEDIUM risk WARNING', () => {
   const swapPreset = QRIS_SAMPLE_PRESETS.find((p) => p.id === 'qris-sticker-swap');
   assert.ok(swapPreset);
@@ -114,7 +140,7 @@ test('classifies dangerous non-HTTP QR schemes (WIFI, intent, SMSTO, javascript)
   assert.equal(js.riskLevel, 'HIGH');
 });
 
-test('formats anonymized WhatsApp alert without exposing NMID or PAN', () => {
+test('formats WhatsApp alerts without including payment data or location names', () => {
   const swapPreset = QRIS_SAMPLE_PRESETS.find((p) => p.id === 'qris-sticker-swap');
   assert.ok(swapPreset);
   const report = analyzeQrPayload(swapPreset.payload, 'id');
@@ -122,7 +148,19 @@ test('formats anonymized WhatsApp alert without exposing NMID or PAN', () => {
   const waText = formatQrisWhatsAppWarning(report, mismatch);
 
   assert.ok(waText.includes('RISIKO TINGGI'));
-  assert.ok(waText.includes('PERORANGAN RESTORASI JAYA'));
+  assert.match(waText, /Nama merchant QRIS berbeda/);
+  assert.ok(!waText.includes('PERORANGAN RESTORASI JAYA'));
+  assert.ok(!waText.includes('Masjid Al-Ikhlas Bandung'));
   assert.ok(!waText.includes('ID1026000098765'));
   assert.ok(!waText.includes('9360091530000098765'));
+});
+
+test('keeps web addresses and plain text out of WhatsApp alerts', () => {
+  const report = analyzeQrPayload('https://example.org/private-path?token=private-token#private-fragment', 'en');
+  const linkAlert = formatQrisWhatsAppWarning(report);
+  assert.match(linkAlert, /Web Link QR/);
+  assert.doesNotMatch(linkAlert, /example|private-path|private-token|private-fragment/i);
+
+  const plainReport = analyzeQrPayload('Your private reference is P83QXZ.', 'en');
+  assert.doesNotMatch(formatQrisWhatsAppWarning(plainReport), /P83QXZ/);
 });

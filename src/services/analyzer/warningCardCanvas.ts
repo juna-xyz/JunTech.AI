@@ -152,7 +152,7 @@ export async function generateWarningCardPng(
 
   const p = resolvePalette(report, theme);
   const isEn = report.language === 'en';
-  const fontStack = 'Inter, "Plus Jakarta Sans", system-ui, sans-serif';
+  const fontStack = '"Hanken Grotesk", system-ui, sans-serif';
 
   // Background & main editorial frame
   ctx.fillStyle = p.canvas;

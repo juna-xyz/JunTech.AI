@@ -1,22 +1,12 @@
 import React from 'react';
+import { CheckCircle2, Clock3, XCircle } from 'lucide-react';
 import type { QuizQuestion, QuizStats, QuizUserAnswer } from '../../../types';
-import { Card } from '../../ui/Card';
 import { useSettings } from '../../../context/SettingsContext';
-import {
-  BookOpen,
-  CheckCircle2,
-  XCircle,
-  Lock,
-  Award,
-  ShieldCheck,
-  Trophy,
-} from 'lucide-react';
 
 interface QuizProgressSidebarProps {
   questions: QuizQuestion[];
   currentIndex: number;
   userAnswers: QuizUserAnswer[];
-  isCompleted: boolean;
   totalBankCount: number;
   quizStats: QuizStats;
 }
@@ -25,141 +15,77 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
   questions,
   currentIndex,
   userAnswers,
-  isCompleted,
   totalBankCount,
   quizStats,
 }) => {
   const { t } = useSettings();
-  const correctCount = userAnswers.filter((a) => a.isSafe).length;
-
-  const getScenarioStatus = (idx: number): 'done' | 'active' | 'locked' => {
-    if (isCompleted || idx < currentIndex) return 'done';
-    if (idx === currentIndex) return 'active';
-    return 'locked';
-  };
-
-  const formatShortLabel = (context: string) =>
-    context
-      .replace(/^Simulasi\s+/i, '')
-      .replace(/\s+Simulation$/i, '')
-      .trim();
+  const correctCount = userAnswers.filter((answer) => answer.isSafe).length;
 
   return (
-    <aside className="lg:col-span-4 space-y-4" aria-label={t('scenarioProgressTitle')}>
-      <Card className="space-y-3">
-        <div className="flex items-center justify-between pb-2.5 border-b border-hairline gap-2">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
-            <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
-              {t('scenarioProgressTitle')}
-            </h2>
-          </div>
-          <span className="text-[11px] font-bold text-accent bg-accent-soft px-2 py-0.5 rounded-badge border border-accent-border">
-            {correctCount} / {userAnswers.length} {t('safeLabel')}
+    <aside className="space-y-6 border-t border-hairline pt-5 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0" aria-labelledby="scenario-progress-heading">
+      <section>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="scenario-progress-heading" className="text-base font-bold tracking-tight text-ink">{t('scenarioProgressTitle')}</h2>
+          <span className="shrink-0 text-sm font-semibold tabular-nums text-accent">
+            {correctCount}/{questions.length} {t('safeLabel')}
           </span>
         </div>
 
-        <ul className="space-y-2">
-          {questions.map((q, idx) => {
-            const status = getScenarioStatus(idx);
-            const answer = userAnswers.find((a) => a.questionId === q.id);
-            const answeredCorrectly = answer ? answer.isSafe : null;
-
+        <ol className="mt-3 divide-y divide-hairline border-y border-hairline">
+          {questions.map((question, index) => {
+            const answer = userAnswers.find((item) => item.questionId === question.id);
+            const isCurrent = index === currentIndex;
+            const Icon = answer ? (answer.isSafe ? CheckCircle2 : XCircle) : Clock3;
+            const title = answer
+              ? question.scenarioContext.replace(/^Simulasi\s+/i, '').replace(/\s+Simulation$/i, '')
+              : question.channel;
             return (
               <li
-                key={q.id}
-                className={`flex items-center gap-2.5 p-2.5 rounded-control border text-xs transition-colors ${
-                  status === 'active'
-                    ? 'border-brand-border bg-brand-soft text-ink font-semibold'
-                    : status === 'done'
-                      ? 'border-hairline bg-surface-muted text-ink-secondary'
-                      : 'border-hairline bg-surface-muted/40 text-ink-muted opacity-65'
-                }`}
+                key={question.id}
+                aria-current={isCurrent ? 'step' : undefined}
+                className="flex min-h-11 items-center gap-3 px-2 text-sm transition-colors aria-[current=step]:bg-brand-soft aria-[current=step]:font-semibold"
               >
-                <span className="shrink-0" aria-hidden="true">
-                  {status === 'done' ? (
-                    answeredCorrectly ? (
-                      <CheckCircle2 className="w-4 h-4 text-risk-low" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-risk-high" />
-                    )
-                  ) : status === 'active' ? (
-                    <span className="w-4 h-4 rounded-full bg-brand inline-flex items-center justify-center">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                    </span>
-                  ) : (
-                    <Lock className="w-3.5 h-3.5 text-ink-subtle" />
-                  )}
-                </span>
-                <span className="leading-tight flex-1 truncate">
-                  <span className="font-bold text-accent mr-1">S{idx + 1}:</span>
-                  {formatShortLabel(q.scenarioContext)}
-                </span>
-                {status === 'active' && (
-                  <span className="text-[10px] font-bold text-accent bg-surface px-1.5 py-0.5 rounded-badge border border-brand-border shrink-0">
-                    {t('activeLabel')}
-                  </span>
-                )}
+                <span className="w-6 text-center text-xs font-semibold tabular-nums text-ink-muted">{String(index + 1).padStart(2, '0')}</span>
+                <span className="flex-1 py-1.5 text-ink-secondary">{title}</span>
+                {answer && <span className="sr-only">{t(answer.isSafe ? 'safeLabel' : 'riskyLabel')}</span>}
+                {isCurrent && !answer
+                  ? <span className="shrink-0 text-xs font-semibold text-accent">{t('activeLabel')}</span>
+                  : <Icon className={`size-4 shrink-0 ${answer ? (answer.isSafe ? 'text-risk-low-ink' : 'text-risk-high-ink') : 'text-ink-muted'}`} aria-hidden="true" />}
               </li>
             );
           })}
+        </ol>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-base font-bold tracking-tight text-ink">{t('quizStatsTitle')}</h2>
+        <dl className="space-y-2 text-sm">
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-muted">{t('quizBankLabel')}</dt>
+            <dd className="font-semibold tabular-nums text-ink">{totalBankCount}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-muted">{t('quizBestScoreLabel')}</dt>
+            <dd className="font-semibold tabular-nums text-accent">
+              {quizStats.sessionsCompleted > 0 ? `${quizStats.bestScore}/${quizStats.bestTotal}` : '—'}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-muted">{t('quizSessionsLabel')}</dt>
+            <dd className="font-semibold tabular-nums text-ink">{quizStats.sessionsCompleted}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <details className="border-t border-hairline py-3">
+        <summary className="list-item min-h-11 cursor-pointer py-2 text-sm font-semibold text-ink">{t('scoringTitle')}</summary>
+        <ul className="space-y-2 pb-3 ps-4 text-sm leading-relaxed text-ink-muted">
+          <li>{t('scoringRule1')}</li>
+          <li>{t('scoringRule2')}</li>
+          <li>{t('scoringRule3')}</li>
         </ul>
-      </Card>
-
-      <Card variant="muted" className="space-y-2.5">
-        <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
-          <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
-            {t('quizStatsTitle')}
-          </h2>
-        </div>
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="p-2 rounded-control bg-surface border border-hairline">
-            <span className="text-[10px] text-ink-muted block">{t('quizBankLabel')}</span>
-            <span className="text-xs font-bold text-ink">{totalBankCount}</span>
-          </div>
-          <div className="p-2 rounded-control bg-surface border border-hairline">
-            <span className="text-[10px] text-ink-muted block">{t('quizBestScoreLabel')}</span>
-            <span className="text-xs font-bold text-accent">
-              {quizStats.sessionsCompleted > 0
-                ? `${quizStats.bestScore}/${quizStats.bestTotal}`
-                : '--'}
-            </span>
-          </div>
-          <div className="p-2 rounded-control bg-surface border border-hairline">
-            <span className="text-[10px] text-ink-muted block">{t('quizSessionsLabel')}</span>
-            <span className="text-xs font-bold text-ink">{quizStats.sessionsCompleted}</span>
-          </div>
-        </div>
-      </Card>
-
-      <Card variant="muted" className="space-y-2.5">
-        <h2 className="text-xs font-bold text-ink uppercase tracking-wider">{t('scoringTitle')}</h2>
-        <ul className="space-y-1.5 text-xs text-ink-muted leading-relaxed">
-          <li className="flex items-start gap-2">
-            <CheckCircle2 className="w-3.5 h-3.5 text-risk-low shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{t('scoringRule1')}</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <XCircle className="w-3.5 h-3.5 text-risk-high shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{t('scoringRule2')}</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Award className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{t('scoringRule3')}</span>
-          </li>
-        </ul>
-      </Card>
-
-      <div className="flex items-start gap-3 p-3.5 rounded-control bg-brand-soft border border-brand-border">
-        <ShieldCheck className="w-5 h-5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="space-y-0.5">
-          <p className="text-xs font-bold text-ink">{t('thinkBeforeReminderTitle')}</p>
-          <p className="text-xs text-ink-secondary leading-relaxed">
-            {t('thinkBeforeReminderDesc')}
-          </p>
-        </div>
-      </div>
+        <p className="border-t border-hairline pt-3 text-sm leading-relaxed text-ink-muted">{t('thinkBeforeReminderDesc')}</p>
+      </details>
     </aside>
   );
 };

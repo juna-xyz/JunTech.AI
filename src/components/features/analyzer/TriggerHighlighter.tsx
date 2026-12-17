@@ -67,8 +67,8 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
   return (
     <div className="space-y-3">
       <div
-        className={`rounded-control bg-surface-muted border border-hairline leading-relaxed font-sans break-words whitespace-pre-wrap text-ink-secondary ${
-          compact ? 'p-3 text-xs' : 'p-4 text-xs sm:text-sm'
+        className={`rounded-control bg-surface-muted border border-hairline leading-relaxed font-sans [overflow-wrap:anywhere] whitespace-pre-wrap text-ink-secondary ${
+          compact ? 'p-3 text-xs' : 'p-4 text-sm'
         }`}
       >
         {text ? nodes : <span className="text-ink-subtle italic">({language === 'en' ? 'Empty message' : 'Pesan kosong'})</span>}
@@ -79,11 +79,7 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className={`p-3.5 rounded-control border border-hairline border-l-4 bg-surface text-xs space-y-1.5 animate-cg-fade-up ${
-              activeSpan.severity === 'CRITICAL'
-                ? 'border-l-risk-high'
-                : 'border-l-risk-medium'
-            }`}
+            className="p-3.5 rounded-control border border-hairline bg-surface text-sm space-y-1.5"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-ink">
@@ -98,7 +94,7 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
                 type="button"
                 onClick={() => setSelectedSpanIndex(null)}
                 aria-label={t('close')}
-                className="p-1 rounded text-ink-muted hover:text-ink focus-ring cursor-pointer"
+                className="min-h-10 min-w-10 inline-flex shrink-0 items-center justify-center rounded text-ink-muted hover:text-ink focus-ring cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -106,7 +102,7 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
             <p className="text-ink-secondary leading-relaxed">
               {activeSpan.educationalAdvice}
             </p>
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-xs text-ink-muted [overflow-wrap:anywhere]">
               {t('triggerWordLabel')}{' '}
               <code className="font-mono px-1.5 py-0.5 rounded bg-surface-muted border border-hairline text-ink">
                 {activeSpan.text}
