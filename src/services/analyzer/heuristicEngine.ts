@@ -8,7 +8,8 @@ import type {
   SampleMessage,
   TriggerSpan,
 } from '../../types/index.ts';
-import { extractCandidateUrls, inspectUrlsInText } from './urlInspector.ts';
+import { TRANSLATIONS } from '../../i18n/translations.ts';
+import { inspectSingleUrl, isStandaloneWebUrl, URL_WITH_SCHEME_REGEX } from './urlInspector.ts';
 
 export const SAMPLE_MESSAGES_ID: SampleMessage[] = [
   {
@@ -186,7 +187,7 @@ function collectRegexRanges(
     let matchedNorm = match[0];
 
     if (trimTrailingPunct) {
-      const stripped = matchedNorm.replace(/[.,;:!?)\]}]+$/, '');
+      const stripped = matchedNorm.replace(/[.,;:!?)}]+$/, '');
       if (!stripped) continue;
       normEnd = normStart + stripped.length;
       matchedNorm = stripped;
@@ -457,7 +458,7 @@ export function analyzeMessageLocally(
   const mapping = buildNormalizedMapping(trimmed);
   const detectedIndicators: ObservableIndicator[] = [];
   const spanCandidates: SpanCandidate[] = [];
-  const allowBareUrl = options?.mode === 'url';
+  const isUrlMode = options?.mode === 'url';
 
   const registerIndicator = (
     id: string,
@@ -508,30 +509,27 @@ export function analyzeMessageLocally(
   registerIndicator('ind-malicious-apk', 'MALICIOUS_LINK', 'CRITICAL', apkRanges);
 
   // 3b. Extract & Deep-Inspect URLs safely (never visited or fetched)
-  const urlRegex = /(?:https?|hxxps?):\/\/[^\s<>"')\]]+/gi;
-  let allUrlRanges = collectRegexRanges(trimmed, mapping, urlRegex, true);
-  if (allowBareUrl && allUrlRanges.length === 0) {
-    allUrlRanges = extractCandidateUrls(trimmed, true).map((item) => ({
-      start: item.start,
-      end: item.end,
-      text: trimmed.slice(item.start, item.end),
-    }));
+  const urlRanges = isUrlMode
+    ? [{ start: 0, end: trimmed.length, text: trimmed }]
+    : collectRegexRanges(trimmed, mapping, URL_WITH_SCHEME_REGEX, true);
+  const urlCandidates = urlRanges
+    .map((range) => ({
+      range,
+      address: range.text.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g, ''),
+    }))
+    .filter(({ address }) => isStandaloneWebUrl(address));
+  if (isUrlMode && urlCandidates.length === 0) {
+    throw new Error(TRANSLATIONS[language].urlMinCharError);
   }
-
-  const urlInspections = allUrlRanges.map((urlRange) => {
-    const cleanCandidate = urlRange.text.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g, '');
-    return inspectUrlsInText(cleanCandidate, language, true)[0];
-  }).filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const urlInspections = urlCandidates.map(({ address }) => inspectSingleUrl(address, language));
 
   const suspiciousUrlRanges: Array<{ start: number; end: number; text: string }> = [];
   const shortenerUrlRanges: Array<{ start: number; end: number; text: string }> = [];
   const warningUrlRanges: Array<{ start: number; end: number; text: string }> = [];
 
-  allUrlRanges.forEach((urlRange, idx) => {
+  urlCandidates.forEach(({ range: urlRange, address }, idx) => {
     const inspection = urlInspections[idx];
-    const normalizedCandidate = urlRange.text
-      .replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g, '')
-      .replace(/^hxxps?/i, 'https');
+    const normalizedCandidate = address.replace(/^hxxps?/i, 'https');
 
     if (inspection?.riskLevel === 'HIGH') {
       suspiciousUrlRanges.push(urlRange);
@@ -690,7 +688,7 @@ export function analyzeMessageLocally(
     detectionBoundaryNote,
     analyzedAt: isEn ? formattedTime : `${formattedTime} WIB`,
     language,
-    detectedUrlCount: Math.max(allUrlRanges.length, urlInspections.length),
+    detectedUrlCount: urlInspections.length,
     engineSource: 'LOCAL_HEURISTIC',
   };
 }

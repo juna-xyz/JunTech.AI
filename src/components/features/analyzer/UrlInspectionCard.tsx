@@ -21,31 +21,31 @@ export const UrlInspectionCard: React.FC<UrlInspectionCardProps> = ({ inspection
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-hairline">
         <div className="flex items-center gap-2">
           <Link2 className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
-          <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
+          <h3 className="text-base font-semibold text-ink">
             {t('urlInspectorTitle')} ({inspections.length})
           </h3>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
           <Lock className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
           <span>{t('urlInspectorNoFetchNote')}</span>
         </span>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-hairline">
         {inspections.map((item) => (
           <div
             key={`${item.hostname}-${item.displayUrl}`}
-            className="p-3.5 rounded-control border border-hairline bg-surface-muted space-y-3"
+            className="space-y-3 py-4 first:pt-0 last:pb-0"
           >
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div className="min-w-0 space-y-1 flex-1">
                 <code className="block font-mono text-xs font-semibold text-ink break-all bg-surface px-2.5 py-1.5 rounded-badge border border-hairline">
                   {item.displayUrl}
                 </code>
-                <div className="flex items-center gap-2 flex-wrap text-[11px] text-ink-muted">
+                <div className="flex items-center gap-2 flex-wrap text-xs text-ink-muted">
                   <span>
                     {t('urlHostLabel')}{' '}
-                    <strong className="font-mono text-ink-secondary">
+                    <strong className="break-all text-ink-secondary">
                       {item.hostname || '-'}
                     </strong>
                   </span>
@@ -77,15 +77,13 @@ export const UrlInspectionCard: React.FC<UrlInspectionCardProps> = ({ inspection
                 </span>
               </div>
             ) : (
-              <ul className="space-y-2">
+              <ul className="divide-y divide-hairline">
                 {item.flags.map((flag) => {
                   const isCrit = flag.severity === 'CRITICAL';
                   return (
                     <li
                       key={flag.type}
-                      className={`p-2.5 rounded-badge border border-hairline border-l-4 bg-surface text-xs space-y-1 ${
-                        isCrit ? 'border-l-risk-high' : 'border-l-risk-medium'
-                      }`}
+                      className="space-y-1 py-3 first:pt-0 last:pb-0 text-sm"
                     >
                       <div className="flex items-center gap-2">
                         {isCrit ? (
@@ -101,7 +99,7 @@ export const UrlInspectionCard: React.FC<UrlInspectionCardProps> = ({ inspection
                           {flag.label}
                         </span>
                       </div>
-                      <p className="text-[11px] text-ink-secondary leading-relaxed">
+                      <p className="text-sm text-ink-secondary leading-relaxed">
                         {flag.detail}
                       </p>
                     </li>

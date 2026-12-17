@@ -1,117 +1,49 @@
 import React from 'react';
-import { AnalysisReport } from '../../../types';
-import { Card } from '../../ui/Card';
+import { Fingerprint, ShieldCheck } from 'lucide-react';
+import type { AnalysisReport } from '../../../types';
+import { useSettings } from '../../../context/SettingsContext';
 import { Badge } from '../../ui/Badge';
 import { TriggerHighlighter } from '../analyzer/TriggerHighlighter';
-import { useSettings } from '../../../context/SettingsContext';
-import { Smartphone, ShieldAlert, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { DASHBOARD_COPY } from './dashboardData';
 
 interface TeaserPreviewCardProps {
   inputText: string;
-  senderLabel: string;
-  timeLabel: string;
-  liveReport: AnalysisReport | null;
+  report: AnalysisReport;
 }
 
-export const TeaserPreviewCard: React.FC<TeaserPreviewCardProps> = ({
-  inputText,
-  senderLabel,
-  timeLabel,
-  liveReport,
-}) => {
-  const { t } = useSettings();
-  const activeRisk = liveReport?.riskLevel ?? 'LOW';
+export const TeaserPreviewCard: React.FC<TeaserPreviewCardProps> = ({ inputText, report }) => {
+  const { language } = useSettings();
+  const copy = DASHBOARD_COPY[language];
 
   return (
-    <Card variant="surface" className="lg:col-span-5 space-y-4">
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-hairline flex-wrap">
-        <div className="flex items-center gap-2">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              activeRisk === 'HIGH'
-                ? 'bg-risk-high'
-                : activeRisk === 'MEDIUM'
-                  ? 'bg-risk-medium'
-                  : 'bg-risk-low'
-            }`}
-            aria-hidden="true"
-          />
-          <h3 className="text-sm font-bold text-ink">{t('simulationTitle')}</h3>
+    <section aria-labelledby="teaser-evidence-heading" className="animate-cg-fade-up rounded-card border border-hairline bg-surface">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline px-4 py-3.5 sm:px-5">
+        <Fingerprint className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+        <h2 id="teaser-evidence-heading" className="mr-auto text-base font-semibold text-ink">{copy.evidenceTitle}</h2>
+        <Badge riskLevel={report.riskLevel} />
+      </header>
+
+      <div className="space-y-3 px-4 py-4 sm:px-5">
+        <p className="text-sm leading-relaxed text-ink-muted">
+          {report.triggerSpans.length > 0 ? copy.evidenceHint : report.explanation}
+        </p>
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label={copy.inputLabel}
+          className="max-h-[22rem] overflow-y-auto rounded-control focus-ring [overflow-wrap:anywhere]"
+        >
+          <TriggerHighlighter text={inputText} spans={report.triggerSpans} />
         </div>
-        <Badge riskLevel={activeRisk} />
       </div>
 
-      <div className="rounded-control bg-surface-muted border border-hairline p-3 space-y-2">
-        <div className="flex items-center justify-between text-[11px] text-ink-muted pb-1.5 border-b border-hairline gap-2">
-          <span className="flex items-center gap-1.5 font-semibold text-ink-secondary truncate">
-            <Smartphone className="w-3.5 h-3.5 text-ink-muted shrink-0" aria-hidden="true" />
-            <span className="truncate">{senderLabel}</span>
-          </span>
-          <span className="shrink-0">{timeLabel}</span>
+      <div className="flex items-start gap-2.5 border-t border-hairline px-4 py-4 text-sm leading-relaxed sm:px-5">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+        <div>
+          <h3 className="font-semibold text-ink">{copy.nextStep}</h3>
+          <p className="mt-0.5 text-ink-secondary">{report.safeNextSteps[0]}</p>
         </div>
-        <TriggerHighlighter text={inputText} spans={liveReport?.triggerSpans ?? []} compact />
       </div>
-
-      <div className="space-y-2">
-        <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
-          {t('threatVectorHeading')}
-        </span>
-
-        {!liveReport ? (
-          <p className="text-xs text-ink-muted p-3 rounded-control bg-surface-muted border border-hairline">
-            {t('teaserMinLengthHint')}
-          </p>
-        ) : liveReport.detectedIndicators.length === 0 ? (
-          <div className="p-3 rounded-control bg-risk-low-soft border border-risk-low-border flex items-start gap-2 text-xs text-risk-low-ink">
-            <ShieldCheck className="w-4 h-4 text-risk-low shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{t('noThreatsDetected')}</span>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {liveReport.detectedIndicators.slice(0, 3).map((ind) => {
-              const isCrit = ind.severity === 'CRITICAL';
-              return (
-                <div
-                  key={ind.id}
-                  className="flex items-start gap-2.5 p-2.5 rounded-control bg-surface-muted border border-hairline text-xs"
-                >
-                  {isCrit ? (
-                    <ShieldAlert className="w-4 h-4 text-risk-high shrink-0 mt-0.5" aria-hidden="true" />
-                  ) : (
-                    <AlertTriangle className="w-4 h-4 text-risk-medium shrink-0 mt-0.5" aria-hidden="true" />
-                  )}
-                  <div className="space-y-0.5 min-w-0">
-                    <span className={`font-bold block ${isCrit ? 'text-risk-high-ink' : 'text-risk-medium-ink'}`}>
-                      {ind.label}
-                    </span>
-                    <p className="text-[11px] text-ink-muted leading-relaxed">
-                      {ind.educationalAdvice}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div className="pt-3 border-t border-hairline space-y-1.5">
-        <div className="flex items-start justify-between gap-2 text-xs flex-wrap">
-          <span className="font-semibold text-ink-muted">{t('verdictHeading')}</span>
-          <span
-            className={`font-bold ${
-              activeRisk === 'HIGH'
-                ? 'text-risk-high-ink'
-                : activeRisk === 'MEDIUM'
-                  ? 'text-risk-medium-ink'
-                  : 'text-risk-low-ink'
-            }`}
-          >
-            {activeRisk === 'HIGH' ? t('actionDontClick') : t('actionVerify')}
-          </span>
-        </div>
-        <p className="text-[11px] text-ink-subtle leading-relaxed">{t('courierTip')}</p>
-      </div>
-    </Card>
+    </section>
   );
 };

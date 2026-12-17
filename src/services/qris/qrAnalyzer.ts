@@ -5,7 +5,7 @@ import type {
   RiskLevel,
 } from '../../types/index.ts';
 import { analyzeMessageLocally } from '../analyzer/heuristicEngine.ts';
-import { inspectSingleUrl } from '../analyzer/urlInspector.ts';
+import { inspectSingleUrl, isStandaloneWebUrl } from '../analyzer/urlInspector.ts';
 import { isQrisCandidate, parseQrisPayload } from './qrisParser.ts';
 
 interface SchemeRule {
@@ -114,9 +114,6 @@ const DANGEROUS_SCHEME_RULES: SchemeRule[] = [
   },
 ];
 
-const URL_LIKE_REGEX = /^(?:https?|hxxps?):\/\/\S+$/i;
-const BARE_URL_QR_REGEX = /^(?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,})+(?:\/\S*)?$/i;
-
 function sanitizePreview(raw: string, maxLen = 220): string {
   const cleaned = raw.replace(/[\x00-\x1F\x7F]/g, ' ').replace(/\s+/g, ' ').trim();
   if (cleaned.length <= maxLen) return cleaned;
@@ -146,8 +143,19 @@ export function analyzeQrPayload(rawPayload: string, language: 'id' | 'en' = 'id
           severity: 'CRITICAL',
           label: isEn ? 'Invalid CRC-16 Integrity Checksum' : 'Checksum CRC-16 Tidak Valid (Rusak / Dimodifikasi)',
           detail: isEn
-            ? `Declared CRC "${parsed.crcDeclared || 'missing'}" does not match computed "${parsed.crcComputed}". The QRIS payload may be corrupted or tampered with.`
-            : `Nilai CRC tertera "${parsed.crcDeclared || 'kosong'}" tidak cocok dengan hasil hitung "${parsed.crcComputed}". Data QRIS mungkin rusak atau diubah.`,
+            ? 'The QRIS must end with a CRC-16 tag whose value matches the computed checksum.'
+            : 'Data QRIS harus berakhir dengan tag CRC-16 yang nilainya cocok dengan hasil perhitungan checksum.',
+        });
+      }
+
+      if (parsed.parseWarnings.length > 0) {
+        flags.push({
+          id: 'qris-invalid-structure',
+          severity: 'CRITICAL',
+          label: isEn ? 'Incomplete or Malformed QRIS Data' : 'Data QRIS Tidak Lengkap atau Rusak',
+          detail: isEn
+            ? 'Required payment fields are missing or invalid, or the payload contains malformed, duplicate, or trailing data.'
+            : 'Kolom pembayaran wajib tidak lengkap atau tidak valid, atau muatan QRIS memuat data rusak, duplikat, atau tambahan di akhir.',
         });
       }
 
@@ -166,7 +174,7 @@ export function analyzeQrPayload(rawPayload: string, language: 'id' | 'en' = 'id
         flags.push({
           id: 'qris-non-id-country',
           severity: 'WARNING',
-          label: isEn ? `Non-Indonesian Country Code (${parsed.countryCode})` : `Kode Negara Bukan Indonesia (${parsed.countryCode})`,
+          label: isEn ? 'Non-Indonesian Country Code' : 'Kode Negara Bukan Indonesia',
           detail: isEn
             ? 'Expected "ID" for domestic Indonesian QRIS. Confirm if you intentionally scanned a cross-border QR.'
             : 'QRIS domestik semestinya berkode negara "ID". Pastikan Anda memang berniat bertransaksi lintas negara.',
@@ -177,7 +185,7 @@ export function analyzeQrPayload(rawPayload: string, language: 'id' | 'en' = 'id
         flags.push({
           id: 'qris-non-idr-currency',
           severity: 'WARNING',
-          label: isEn ? `Non-IDR Currency (${parsed.currencyLabel})` : `Mata Uang Bukan Rupiah (${parsed.currencyLabel})`,
+          label: isEn ? 'Non-IDR Currency' : 'Mata Uang Bukan Rupiah',
           detail: isEn
             ? 'Standard Indonesian QRIS uses ISO 4217 currency code 360 (IDR).'
             : 'QRIS Indonesia menggunakan kode mata uang 360 (IDR). Periksa kembali sebelum membayar.',
@@ -189,8 +197,8 @@ export function analyzeQrPayload(rawPayload: string, language: 'id' | 'en' = 'id
           id: 'qris-static-fixed-amount',
           severity: 'WARNING',
           label: isEn
-            ? `Static QRIS Contains Pre-Filled Amount (${parsed.transactionAmountFormatted})`
-            : `QRIS Statis Memuat Nominal Terkunci (${parsed.transactionAmountFormatted})`,
+            ? 'Static QRIS Contains a Pre-Filled Amount'
+            : 'QRIS Statis Memuat Nominal Terkunci',
           detail: isEn
             ? 'Printed static QRIS stickers usually let buyers type the amount manually. A pre-filled amount on a static sticker can be abused to overcharge unsuspecting victims.'
             : 'Stiker QRIS statis umumnya meminta pembeli mengetik nominal sendiri. Nominal yang sudah terkunci pada stiker statis perlu dicurigai dan dikonfirmasi ke kasir.',
@@ -257,8 +265,8 @@ export function analyzeQrPayload(rawPayload: string, language: 'id' | 'en' = 'id
               ? 'The QRIS checksum is intact, but unusual parameters (such as a locked amount on a static sticker or non-domestic currency) require direct confirmation with the cashier.'
               : 'Checksum QRIS valid, namun ada parameter tak lazim (seperti nominal terkunci di stiker statis atau mata uang non-IDR) yang wajib dikonfirmasi ke kasir.'
             : isEn
-              ? 'CRC-16 integrity passed and EMVCo merchant fields were decoded offline. Remember: a valid CRC does NOT guarantee a sticker was not swapped—always match the Merchant Name below with the physical store.'
-              : 'Checksum CRC-16 valid dan data merchant EMVCo berhasil dibaca secara offline. Ingat: CRC valid BUKAN jaminan stiker tidak ditimpa—wajib cocokkan Nama Merchant di bawah dengan papan toko/kasir.',
+              ? 'The payment details passed the basic format check. Confirm the recipient name with the cashier before paying.'
+              : 'Format data pembayaran lolos pemeriksaan dasar. Tanyakan nama penerima kepada kasir dan cocokkan sebelum membayar.',
         flags,
         qris: parsed,
         safeNextSteps: isEn
@@ -327,7 +335,7 @@ export function analyzeQrPayload(rawPayload: string, language: 'id' | 'en' = 'id
   }
 
   // 3. URL / Quishing link inspection
-  if (URL_LIKE_REGEX.test(trimmed) || BARE_URL_QR_REGEX.test(trimmed)) {
+  if (isStandaloneWebUrl(trimmed)) {
     const urlInspection = inspectSingleUrl(trimmed, language);
     const flags: QrisFlag[] = [
       {

@@ -37,6 +37,13 @@ export default {
           soft: 'var(--color-accent-soft)',
           border: 'var(--color-accent-border)',
         },
+        cta: {
+          DEFAULT: 'var(--color-cta)',
+          hover: 'var(--color-cta-hover)',
+          ink: 'var(--color-cta-ink)',
+        },
+        'control-line': 'var(--color-control-line)',
+        'danger-fill': 'var(--color-danger-fill)',
         risk: {
           high: {
             DEFAULT: 'var(--color-risk-high)',
@@ -77,7 +84,8 @@ export default {
         modal: 'var(--radius-modal)',
       },
       fontFamily: {
-        sans: ['Inter', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        sans: ['"Hanken Grotesk"', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', '"Hanken Grotesk"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       boxShadow: {

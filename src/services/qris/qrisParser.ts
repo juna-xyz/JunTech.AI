@@ -110,13 +110,13 @@ export function buildQrisPayloadWithCrc(bodyWithoutCrc: string): string {
 }
 
 export function isQrisCandidate(raw: string): boolean {
-  const trimmed = raw.trim();
-  return trimmed.length >= 20 && trimmed.startsWith('000201');
+  return raw.trim().startsWith('000201');
 }
 
-function parseTlvSequence(raw: string): { items: TlvItem[]; warnings: string[] } {
+function parseTlvSequence(raw: string, stopAtCrc = false): { items: TlvItem[]; warnings: string[]; end: number } {
   const items: TlvItem[] = [];
   const warnings: string[] = [];
+  const seenTags = new Set<string>();
   let offset = 0;
 
   while (offset < raw.length) {
@@ -132,6 +132,9 @@ function parseTlvSequence(raw: string): { items: TlvItem[]; warnings: string[] }
       break;
     }
 
+    if (seenTags.has(tag)) warnings.push(`Duplicate TLV tag ${tag}`);
+    seenTags.add(tag);
+
     const len = Number.parseInt(lenStr, 10);
     const valueStart = offset + 4;
     const valueEnd = valueStart + len;
@@ -145,7 +148,7 @@ function parseTlvSequence(raw: string): { items: TlvItem[]; warnings: string[] }
     items.push({ tag, value: raw.slice(valueStart, valueEnd) });
     offset = valueEnd;
 
-    if (tag === '63') {
+    if (stopAtCrc && tag === '63') {
       if (offset < raw.length) {
         warnings.push('Trailing characters found after CRC tag 63');
       }
@@ -153,7 +156,7 @@ function parseTlvSequence(raw: string): { items: TlvItem[]; warnings: string[] }
     }
   }
 
-  return { items, warnings };
+  return { items, warnings, end: offset };
 }
 
 function resolveAcquirerName(gui: string): string {
@@ -180,8 +183,7 @@ export function parseQrisPayload(raw: string): ParsedQrisData | null {
   const trimmed = raw.trim();
   if (!isQrisCandidate(trimmed)) return null;
 
-  const { items, warnings } = parseTlvSequence(trimmed);
-  if (items.length < 3) return null;
+  const { items, warnings, end } = parseTlvSequence(trimmed, true);
 
   const tagMap = new Map<string, string>();
   const acquirers: QrisAcquirerInfo[] = [];
@@ -192,6 +194,7 @@ export function parseQrisPayload(raw: string): ParsedQrisData | null {
 
     if (tagNum >= 26 && tagNum <= 45) {
       const sub = parseTlvSequence(item.value);
+      warnings.push(...sub.warnings);
       const subMap = new Map(sub.items.map((s) => [s.tag, s.value]));
       const gui = subMap.get('00') || '';
       acquirers.push({
@@ -211,6 +214,7 @@ export function parseQrisPayload(raw: string): ParsedQrisData | null {
   const tag51 = tagMap.get('51');
   if (tag51) {
     const sub51 = parseTlvSequence(tag51);
+    warnings.push(...sub51.warnings);
     const subMap51 = new Map(sub51.items.map((s) => [s.tag, s.value]));
     nmid = subMap51.get('02');
     const c51 = parseCriteria(subMap51.get('03'));
@@ -242,19 +246,36 @@ export function parseQrisPayload(raw: string): ParsedQrisData | null {
     }
   }
 
+  const merchantName = (tagMap.get('59') || '').trim();
+  const merchantCity = (tagMap.get('60') || '').trim();
+  const countryCode = (tagMap.get('58') || '').trim().toUpperCase();
+
+  if (!/^\d{4}$/.test(tagMap.get('52') || '')) warnings.push('Missing or invalid merchant category');
+  if (!/^\d{3}$/.test(currencyCode)) warnings.push('Missing or invalid currency');
+  if (!/^[A-Z]{2}$/.test(countryCode)) warnings.push('Missing or invalid country');
+  if (!merchantCity) warnings.push('Missing merchant city');
+  if (!acquirers.some((a) => a.gui.trim() && (a.merchantPan?.trim() || a.merchantId?.trim())) && !nmid?.trim()) {
+    warnings.push('Missing merchant account information');
+  }
+  if ((amountRaw !== undefined || initiationMethod === 'DYNAMIC') && !transactionAmount) {
+    warnings.push('Missing or invalid transaction amount');
+  }
+  if (initRaw !== undefined && initiationMethod === 'UNKNOWN') warnings.push('Invalid initiation method');
+
   const crcDeclared = (tagMap.get('63') || '').toUpperCase();
-  const crcTagIndex = trimmed.lastIndexOf('6304');
-  const crcPrefix = crcTagIndex >= 0 ? trimmed.slice(0, crcTagIndex + 4) : '';
-  const crcComputed = crcPrefix ? computeCrc16Ccitt(crcPrefix) : '';
-  const crcValid = Boolean(crcDeclared) && crcDeclared.length === 4 && crcDeclared === crcComputed;
+  const crcComputed =
+    items[items.length - 1]?.tag === '63' && trimmed.slice(end - 8, end - 4) === '6304'
+      ? computeCrc16Ccitt(trimmed.slice(0, end - 4))
+      : '';
+  const crcValid = end === trimmed.length && /^[0-9A-F]{4}$/.test(crcDeclared) && crcDeclared === crcComputed;
 
   return {
     payloadFormatIndicator: tagMap.get('00') || '',
     initiationMethod,
-    merchantName: (tagMap.get('59') || '').trim(),
-    merchantCity: (tagMap.get('60') || '').trim(),
+    merchantName,
+    merchantCity,
     postalCode: tagMap.get('61')?.trim() || undefined,
-    countryCode: (tagMap.get('58') || '').trim().toUpperCase(),
+    countryCode,
     currencyCode,
     currencyLabel,
     transactionAmount,

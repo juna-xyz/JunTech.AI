@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { Connect } from 'vite';
@@ -130,6 +133,39 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      {
+        name: 'offline-shell',
+        apply: 'build',
+        async writeBundle({ dir }, bundle) {
+          if (!dir) return;
+
+          const files = [
+            'index.html',
+            'manifest.webmanifest',
+            'theme-init.js',
+            'fonts/fonts.css',
+            'fonts/hanken-grotesk-latin-wght-normal.woff2',
+            'fonts/bricolage-grotesque-latin-wght-normal.woff2',
+            'assets/images/juntech-shield.svg',
+            'assets/images/hero-juntech.jpg',
+            'assets/icons/apple-touch-icon.png',
+            'assets/icons/icon-192.png',
+            'assets/icons/icon-512.png',
+            ...Object.keys(bundle).filter((file) => file !== 'index.html' && !file.endsWith('.map')),
+          ].sort();
+          const workerPath = join(dir, 'sw.js');
+          const [worker, ...assets] = await Promise.all([
+            readFile(workerPath, 'utf8'),
+            ...files.map((file) => readFile(join(dir, file))),
+          ]);
+          const hash = createHash('sha256').update(worker);
+          files.forEach((file, index) => hash.update(file).update('\0').update(assets[index]).update('\0'));
+
+          const version = JSON.stringify(hash.digest('hex').slice(0, 16));
+          const precache = JSON.stringify(files.map((file) => `/${file}`));
+          await writeFile(workerPath, `const BUILD_VERSION = ${version};\nconst PRECACHE_ASSETS = ${precache};\n\n${worker}`);
+        },
+      },
       {
         name: 'gemini-server-proxy',
         configureServer(server) {

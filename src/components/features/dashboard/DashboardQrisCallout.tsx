@@ -1,50 +1,31 @@
 import React from 'react';
+import { ArrowRight, QrCode } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
-import { Card } from '../../ui/Card';
 import { Button } from '../../ui/Button';
-import { QrCode, ArrowRight } from 'lucide-react';
+import { DASHBOARD_COPY } from './dashboardData';
 
 interface DashboardQrisCalloutProps {
   onOpenQris: () => void;
 }
 
 export const DashboardQrisCallout: React.FC<DashboardQrisCalloutProps> = ({ onOpenQris }) => {
-  const { t } = useSettings();
+  const { t, language } = useSettings();
+  const copy = DASHBOARD_COPY[language];
 
   return (
-    <section>
-      <Card
-        variant="surface"
-        className="border-brand-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5"
-      >
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand shrink-0 mt-0.5">
-            <QrCode className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div className="space-y-1 min-w-0">
-            <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-badge bg-brand-soft text-accent border border-brand-border">
-              {t('dashQrisBadge')}
-            </span>
-            <h2 className="text-base sm:text-lg font-extrabold text-ink tracking-tight">
-              {t('dashQrisTitle')}
-            </h2>
-            <p className="text-xs text-ink-muted leading-relaxed max-w-2xl">
-              {t('dashQrisDesc')}
-            </p>
-          </div>
-        </div>
-
-        <Button
-          variant="secondary"
-          size="md"
-          onClick={onOpenQris}
-          className="shrink-0 w-full sm:w-auto"
-        >
-          <QrCode className="w-4 h-4 mr-1.5" aria-hidden="true" />
-          <span>{t('dashQrisCta')}</span>
-          <ArrowRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
-        </Button>
-      </Card>
+    <section
+      aria-labelledby="dashboard-qris"
+      className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-3 border-y border-hairline py-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-x-5"
+    >
+      <QrCode className="mt-0.5 h-6 w-6 text-accent sm:mt-0 sm:h-8 sm:w-8" aria-hidden="true" />
+      <div>
+        <h2 id="dashboard-qris" className="text-lg font-semibold leading-tight text-ink">{copy.qrisTitle}</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{copy.qrisDescription}</p>
+      </div>
+      <Button variant="outline" size="md" onClick={onOpenQris} className="col-start-2 justify-self-start gap-2 sm:col-start-auto">
+        {t('dashQrisCta')}
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Button>
     </section>
   );
 };

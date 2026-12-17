@@ -14,9 +14,9 @@ export const Card: React.FC<CardProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    surface: 'bg-surface border border-hairline shadow-card',
+    surface: 'bg-surface border border-hairline',
     muted: 'bg-surface-muted border border-hairline',
-    glass: 'bg-surface border border-hairline-strong shadow-card',
+    glass: 'bg-surface border border-hairline-strong',
     interactive:
       'bg-surface border border-hairline hover:border-hairline-strong hover:bg-surface-elevated transition-colors duration-150 cursor-pointer',
   }[variant];

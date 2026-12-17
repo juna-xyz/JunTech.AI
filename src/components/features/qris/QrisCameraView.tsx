@@ -6,16 +6,18 @@ import { Camera, StopCircle, AlertCircle, Upload, ScanLine } from 'lucide-react'
 
 interface QrisCameraViewProps {
   enabled: boolean;
+  onStart: () => void;
   onDetect: (payload: string) => void;
   onSwitchToUpload: () => void;
 }
 
 export const QrisCameraView: React.FC<QrisCameraViewProps> = ({
   enabled,
+  onStart,
   onDetect,
   onSwitchToUpload,
 }) => {
-  const { t } = useSettings();
+  const { t, language } = useSettings();
   const camera = useQrisCamera({ enabled, onDetect });
 
   const getCameraErrorText = (code: CameraErrorCode | null): string => {
@@ -32,26 +34,30 @@ export const QrisCameraView: React.FC<QrisCameraViewProps> = ({
           ref={camera.videoRef}
           playsInline
           muted
-          className={`w-full h-full object-cover ${camera.status === 'scanning' ? 'block' : 'hidden'}`}
+          className={`w-full h-full object-contain bg-slate-950 ${camera.status === 'scanning' ? 'block' : 'hidden'}`}
         />
         {camera.status === 'scanning' && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="w-48 h-48 border-2 border-brand rounded-control" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="relative aspect-square w-1/2 max-w-48 overflow-hidden rounded-control border-2 border-accent">
+              <div className="qris-scan-line" />
+            </div>
           </div>
         )}
         {camera.status !== 'scanning' && (
           <div className="p-6 text-center space-y-2.5 max-w-xs">
-            <div className="w-11 h-11 rounded-control bg-brand-soft border border-brand-border text-brand mx-auto flex items-center justify-center">
-              <ScanLine className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <p className="text-xs text-ink-muted leading-relaxed">{t('qrisCameraReadyHint')}</p>
+            <ScanLine className="w-6 h-6 text-accent mx-auto" aria-hidden="true" />
+            <p role="status" className="text-sm text-ink-muted leading-relaxed">
+              {camera.status === 'starting'
+                ? language === 'en' ? 'Starting the camera…' : 'Menyalakan kamera…'
+                : t('qrisCameraReadyHint')}
+            </p>
           </div>
         )}
       </div>
 
       {camera.status === 'error' && (
         <div className="p-3 rounded-control bg-risk-high-soft border border-risk-high-border space-y-2">
-          <div className="flex items-start gap-2 text-xs text-risk-high-ink">
+          <div role="alert" className="flex items-start gap-2 text-sm text-risk-high-ink">
             <AlertCircle className="w-4 h-4 text-risk-high shrink-0 mt-0.5" aria-hidden="true" />
             <p className="leading-relaxed">{getCameraErrorText(camera.errorCode)}</p>
           </div>
@@ -69,7 +75,10 @@ export const QrisCameraView: React.FC<QrisCameraViewProps> = ({
             <span>{t('qrisStopCamera')}</span>
           </Button>
         ) : (
-          <Button variant="primary" size="md" onClick={camera.startCamera} className="w-full">
+          <Button variant="primary" size="md" onClick={() => {
+            onStart();
+            void camera.startCamera();
+          }} className="w-full">
             <Camera className="w-4 h-4 mr-2" aria-hidden="true" />
             <span>{t('qrisStartCamera')}</span>
           </Button>
@@ -77,7 +86,7 @@ export const QrisCameraView: React.FC<QrisCameraViewProps> = ({
       </div>
 
       {camera.status === 'scanning' && (
-        <p className="text-[11px] text-accent font-medium text-center">{t('qrisCameraScanning')}</p>
+        <p role="status" className="text-sm text-accent font-medium text-center">{t('qrisCameraScanning')}</p>
       )}
     </div>
   );

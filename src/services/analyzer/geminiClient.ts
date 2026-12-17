@@ -5,13 +5,11 @@
  * Handles abort signals, 15s request timeout, HTTP 429 rate-limits, and sessionStorage cache.
  */
 
-import { AnalysisReport } from '../../types';
+import type { AnalysisReport, RiskLevel } from '../../types/index.ts';
 
 export interface GeminiRequestPayload {
-  riskLevel: string;
-  indicatorCount: number;
-  indicatorLabels: string[];
-  detectedSnippets: string[];
+  riskLevel: RiskLevel;
+  indicatorIds: string[];
 }
 
 export interface GeminiExplanation {
@@ -48,7 +46,7 @@ export class GeminiApiError extends Error {
 }
 
 const TIMEOUT_MS = 15_000;
-const SESSION_CACHE_PREFIX = 'jt_ai_exp_v2_';
+const SESSION_CACHE_PREFIX = 'jt_ai_exp_v3_';
 const memoryCache = new Map<string, GeminiExplanation>();
 const inflightRequests = new Map<string, Promise<GeminiExplanation | null>>();
 
@@ -66,32 +64,10 @@ function hashString(str: string): string {
 }
 
 export function buildSanitizedPayload(report: AnalysisReport): GeminiRequestPayload {
-  const snippets = report.detectedIndicators
-    .filter((i) => Boolean(i.detectedSnippet && i.detectedSnippet.trim()))
-    .map((i) => (i.detectedSnippet as string).trim().slice(0, 60))
-    .filter((snippet, idx, arr) => arr.indexOf(snippet) === idx)
-    .slice(0, 3);
-
   return {
     riskLevel: report.riskLevel,
-    indicatorCount: report.detectedIndicators.length,
-    indicatorLabels: report.detectedIndicators.map((i) => i.label).slice(0, 5),
-    detectedSnippets: snippets,
+    indicatorIds: report.detectedIndicators.map((indicator) => indicator.id),
   };
-}
-
-function buildSanitizedText(payload: GeminiRequestPayload): string {
-  const indicatorList =
-    payload.indicatorLabels.length > 0
-      ? `Indicators: ${payload.indicatorLabels.join('; ')}`
-      : 'Indicators: None';
-
-  const snippetList =
-    payload.detectedSnippets.length > 0
-      ? `Snippets (max 3): ${payload.detectedSnippets.map((s) => `"${s}"`).join(', ')}`
-      : 'Snippets: None';
-
-  return [`Risk: ${payload.riskLevel}`, indicatorList, snippetList].join('\n');
 }
 
 export function getSanitizedAnalysisCacheKey(
@@ -103,9 +79,7 @@ export function getSanitizedAnalysisCacheKey(
     .map((i) => i.id)
     .sort()
     .join(',');
-  const baseText = originalText
-    ? normalizeAnalysisInput(originalText)
-    : normalizeAnalysisInput(buildSanitizedText(buildSanitizedPayload(report)));
+  const baseText = originalText ? normalizeAnalysisInput(originalText) : '';
 
   const composite = `${language}|${report.riskLevel}|${indicatorSignature}|${baseText}`;
   return `${SESSION_CACHE_PREFIX}${language}_${hashString(composite)}`;
@@ -213,7 +187,7 @@ export async function explainWithGemini(
     throw new DOMException('Aborted', 'AbortError');
   }
 
-  const sanitizedText = buildSanitizedText(buildSanitizedPayload(report));
+  const payload = buildSanitizedPayload(report);
   const internalController = new AbortController();
   let timedOut = false;
 
@@ -232,7 +206,7 @@ export async function explainWithGemini(
       const response = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: sanitizedText, language }),
+        body: JSON.stringify({ ...payload, language }),
         signal: internalController.signal,
       });
 

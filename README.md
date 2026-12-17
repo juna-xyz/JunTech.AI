@@ -27,12 +27,12 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
    - **Pustaka Taktik Rekayasa Sosial**: Kartu interaktif untuk membedah pola manipulasi populer (*Urgensi Palsu*, *Permintaan OTP/Kredensial*, *Berkas .APK*, *Umpan Hadiah/Bansos*) yang terhubung langsung ke Analyzer.
 2. **Penganalisis Pesan, Tautan & Screenshot (`/analyzer`)**:
    - **Tiga Mode Input (`Pesan / Chat`, `Cek Tautan / URL`, & `Screenshot`):** Mendukung pemeriksaan teks pesan, tautan/domain langsung, maupun unggah/tempel screenshot chat.
-   - **Screenshot Chat Scan (`/api/scan-image` — Ephemeral):** Kompresi gambar di Canvas browser (`<= 1.8MB`), persetujuan privasi eksplisit (UU PDP), validasi *magic-byte* (PNG/JPEG/WebP), dan ekstraksi teks Gemini Vision di memori server (tanpa penyimpanan) yang langsung diproses mesin heuristik lokal.
+   - **Screenshot Chat Scan (`/api/scan-image`):** Gambar dikompresi di peramban (`<= 1.8MB`). Setelah pengguna memberi persetujuan untuk tiap gambar, server memvalidasi format PNG, JPEG, atau WebP dan mengirim gambar ke Gemini Vision untuk ekstraksi teks. Mesin heuristik di peramban memeriksa teks hasil ekstraksi.
    - **Trigger Word Highlighting:** Normalisasi teks dengan pemetaan indeks UTF-16 presisi tanpa menggeser posisi teks asli.
    - **URL Deep Inspector (100% Offline, Tanpa Visit):** Deteksi *typosquatting* domain bank/kurir/instansi resmi RI, *Punycode/homograph*, kamuflase `@` (*userinfo spoofing*), TLD rawan (`.xyz`, `.top`, `.site`), *shortener*, IP mentah, subdomain berlapis, HTTP tidak terenkripsi, dan lampiran `.apk`.
    - **Dual Share Tanpa Database:** Salin teks peringatan teranonimkan untuk grup WhatsApp maupun unduh **Kartu Peringatan PNG (`1080×1080`)** langsung dari Canvas browser.
-   - **Riwayat Cek Lokal (`localStorage`):** Menyimpan maks 10 cek terakhir secara lokal dengan hapus 1-klik dan toggle opt-out di Pengaturan.
-   - **Pemisahan Jelas Heuristik vs Gemini AI:** Penjelasan Gemini AI bersifat opsional dengan persetujuan eksplisit, hanya mengirim ringkasan indikator tersanitasi, dilindungi rate limiter per-IP di server, serta memiliki **Local Deterministic Fallback**.
+   - **Riwayat Cek Lokal (`localStorage`):** Nonaktif secara bawaan. Pengguna dapat mengaktifkannya di Pengaturan untuk menyimpan hingga 10 pemeriksaan terakhir di perangkat. Menonaktifkan riwayat menghentikan penyimpanan pemeriksaan baru. Entri yang sudah ada masih bisa dihapus.
+   - **Penjelasan Kontekstual Gemini AI:** Dengan persetujuan pengguna, aplikasi mengirim tingkat risiko, ID indikator yang sudah ditentukan, dan bahasa ke server. Server memvalidasi ID, meneruskan tingkat risiko dan label indikator baku berbahasa Inggris ke Gemini, lalu meminta jawaban dalam bahasa pilihan pengguna. Analisis heuristik dapat digunakan tanpa Gemini.
 3. **Inspektor QRIS & Kode QR Aman (`/qris` — 100% Offline & Ephemeral)**:
    - **Tiga Mode Input Lokal:** Kamera belakang langsung (`facingMode: environment` dengan pemutusan track otomatis), unggah/seret/tempel foto (`Ctrl+V`), serta tempel payload mentah + 4 skenario demo fiktif.
    - **Hybrid Offline Decoder (`BarcodeDetector` + `jsqr` Lazy Chunk):** Berjalan sepenuhnya di perangkat pengguna tanpa mengirim frame kamera atau foto ke server.
@@ -43,7 +43,7 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
    - **Bank 12 Skenario Indonesia & Inggris (5 Acak/Sesi):** Menarik 5 skenario acak per sesi dengan preferensi soal baru saat diulang, mencakup kurir `.APK`, undangan nikah `.APK`, stiker QRIS timpa, *task scam* like/subscribe, pinjol ilegal, pembajakan WA keluarga, investasi kilat, hingga *AI voice cloning*.
    - Umpan balik langsung, bedah mekanisme jebakan (*Trap Anatomy Breakdown*), dukungan pintasan keyboard (`1–3` & `Enter`), dan rekap skor terbaik di `localStorage`.
 5. **Dukungan PWA Offline & Dual-Theme (`Header Quick-Toggle` & `/settings`)**:
-   - **PWA Installable (`manifest.webmanifest` + `sw.js` + Shortcut `/qris`):** Dapat dipasang ke Home Screen Android/Desktop; shell aplikasi, Heuristic Engine, URL Deep Inspector, QRIS Inspector, dan Kuis tetap dapat diakses meski offline.
+   - **PWA Installable (`manifest.webmanifest` + `sw.js` + Shortcut `/qris`):** Setelah pemasangan awal berhasil saat online, kerangka aplikasi, analisis heuristik, pengecekan tautan dan QRIS, serta kuis tersedia secara offline. Penjelasan Gemini dan ekstraksi teks dari screenshot memerlukan koneksi.
    - Pergantian Bahasa **Indonesia ↔ English** dan tema **Deep Slate** (`#0B0F17` / `#131A26` / `#3B82F6` / `#93C5FD`) ↔ **Swiss Light** (`#F7F8FA` / `#FFFFFF` / `#1D4ED8`).
 
 ---
@@ -91,3 +91,9 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
    pnpm test
    pnpm run build
    ```
+
+## Alur Pengembangan dan Rilis
+
+1. Mulai perubahan di branch `dev`. GPT-6.3 Astra membuat rencana, GPT-6.2 Sol mengerjakan perubahan, lalu Astra meninjau hasilnya.
+2. Jalankan `pnpm test` dan `pnpm run build` di `dev`. Setelah tinjauan selesai dan keduanya lulus, gabungkan `dev` ke `main`.
+3. GPT-6.3 Astra meninjau kembali hasil penggabungan dan menjalankan kedua pemeriksaan di `main` sebelum push. Setelah push, periksa status deployment produksi proyek yang sudah ada di Vercel.

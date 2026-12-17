@@ -26,27 +26,27 @@ export const MitigationChecklistCard: React.FC<MitigationChecklistCardProps> = (
       <Card className="space-y-2.5">
         <div className="flex items-center gap-2 pb-2 border-b border-hairline">
           <Lightbulb className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
-          <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
+          <h3 className="text-base font-semibold text-ink">
             {t('whyDangerousTitle')}
           </h3>
         </div>
-        <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">{explanation}</p>
+        <p className="text-sm text-ink-secondary leading-relaxed">{explanation}</p>
       </Card>
 
       <Card className="space-y-3.5">
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline flex-wrap">
           <div className="flex items-center gap-2">
             <CheckSquare className="w-4 h-4 text-risk-low shrink-0" aria-hidden="true" />
-            <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
+            <h3 className="text-base font-semibold text-ink">
               {t('mitigationProtocolTitle')}
             </h3>
           </div>
-          <span className="text-[11px] font-semibold text-accent bg-accent-soft px-2 py-0.5 rounded-badge border border-accent-border">
+          <span className="text-xs font-medium text-ink-muted">
             {doneCount} {language === 'en' ? 'of' : 'dari'} {safeNextSteps.length} {t('securedOf')}
           </span>
         </div>
 
-        <div className="space-y-2">
+        <div className="divide-y divide-hairline">
           {safeNextSteps.map((step, idx) => {
             const isDone = Boolean(completedSteps[idx]);
             return (
@@ -55,10 +55,10 @@ export const MitigationChecklistCard: React.FC<MitigationChecklistCardProps> = (
                 type="button"
                 onClick={() => onToggleStep(idx)}
                 aria-pressed={isDone}
-                className={`w-full min-h-[44px] text-left p-3 rounded-control border text-xs flex items-start gap-3 transition-colors cursor-pointer focus-ring ${
+                className={`w-full min-h-[44px] text-left px-2 py-3 rounded-control text-sm flex items-start gap-3 transition-colors cursor-pointer focus-ring ${
                   isDone
-                    ? 'border-risk-low-border bg-risk-low-soft text-ink-muted line-through'
-                    : 'border-hairline bg-surface-muted hover:bg-surface-elevated text-ink-secondary'
+                    ? 'bg-risk-low-soft text-ink-muted'
+                    : 'hover:bg-surface-elevated text-ink-secondary'
                 }`}
               >
                 <span className="shrink-0 mt-0.5" aria-hidden="true">

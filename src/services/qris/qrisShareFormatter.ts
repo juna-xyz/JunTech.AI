@@ -2,7 +2,7 @@ import type { MerchantNameMatchResult, QrInspectionReport } from '../../types/in
 
 /**
  * Formats an anonymized, family-friendly WhatsApp warning for QRIS/QR findings.
- * Never includes raw NMID, PAN, or clickable live malicious links.
+ * Shares findings and safe next steps without including QR payload values.
  */
 export function formatQrisWhatsAppWarning(
   report: QrInspectionReport,
@@ -31,27 +31,13 @@ export function formatQrisWhatsAppWarning(
 
   const lines: string[] = [header, report.summaryHeading, ''];
 
-  if (report.payloadType === 'QRIS_EMVCO' && report.qris) {
+  if (report.payloadType === 'QRIS_EMVCO' && merchantMatch?.status === 'MISMATCH') {
     lines.push(
       isEn
-        ? `*QRIS Merchant Readout:* ${report.qris.merchantName || '-'} (${report.qris.merchantCity || '-'})`
-        : `*Data Merchant QRIS:* ${report.qris.merchantName || '-'} (${report.qris.merchantCity || '-'})`
+        ? 'Warning: The QRIS merchant name differs from the expected location.'
+        : 'Peringatan: Nama merchant QRIS berbeda dengan nama lokasi.',
+      ''
     );
-    if (merchantMatch && merchantMatch.status === 'MISMATCH') {
-      lines.push(
-        isEn
-          ? `Warning: QRIS merchant name does NOT match expected location "${merchantMatch.expectedName}".`
-          : `Peringatan: Nama merchant QRIS TIDAK COCOK dengan nama lokasi "${merchantMatch.expectedName}".`
-      );
-    }
-    lines.push('');
-  } else if (report.payloadType === 'URL_LINK' && report.urlInspection) {
-    lines.push(
-      isEn
-        ? `*Defanged Link (Do Not Open):* ${report.urlInspection.displayUrl}`
-        : `*Tautan Aman (Jangan Dibuka):* ${report.urlInspection.displayUrl}`
-    );
-    lines.push('');
   }
 
   const warningFlags = report.flags.filter((f) => f.severity !== 'INFO').slice(0, 3);

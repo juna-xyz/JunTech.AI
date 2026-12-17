@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { decodeQrFromVideoFrame } from '../services/qris/qrDecoder';
 
 export type CameraStatus = 'idle' | 'starting' | 'scanning' | 'error';
@@ -17,9 +17,8 @@ interface UseQrisCameraOptions {
 export function useQrisCamera({ enabled, onDetect }: UseQrisCameraOptions) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const timerRef = useRef<number | null>(null);
-  const isDecodingRef = useRef(false);
+  const cameraRunRef = useRef(0);
   const onDetectRef = useRef(onDetect);
   onDetectRef.current = onDetect;
 
@@ -27,6 +26,7 @@ export function useQrisCamera({ enabled, onDetect }: UseQrisCameraOptions) {
   const [errorCode, setErrorCode] = useState<CameraErrorCode | null>(null);
 
   const stopCamera = useCallback(() => {
+    cameraRunRef.current += 1;
     if (timerRef.current !== null) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
@@ -41,12 +41,12 @@ export function useQrisCamera({ enabled, onDetect }: UseQrisCameraOptions) {
       videoRef.current.srcObject = null;
     }
 
-    isDecodingRef.current = false;
     setStatus('idle');
   }, []);
 
   const startCamera = useCallback(async () => {
     stopCamera();
+    if (!enabled) return;
     setErrorCode(null);
 
     if (typeof window === 'undefined' || !window.isSecureContext) {
@@ -61,6 +61,10 @@ export function useQrisCamera({ enabled, onDetect }: UseQrisCameraOptions) {
       return;
     }
 
+    if (document.visibilityState === 'hidden') return;
+    const cameraRun = cameraRunRef.current;
+    const isCurrentRun = () =>
+      cameraRunRef.current === cameraRun && document.visibilityState !== 'hidden';
     setStatus('starting');
 
     try {
@@ -69,41 +73,44 @@ export function useQrisCamera({ enabled, onDetect }: UseQrisCameraOptions) {
         audio: false,
       });
 
+      if (!isCurrentRun()) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
 
       const video = videoRef.current;
       if (!video) {
-        stream.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-        setStatus('idle');
+        stopCamera();
         return;
       }
 
       video.srcObject = stream;
       await video.play();
+      if (!isCurrentRun()) return;
 
-      if (!canvasRef.current) {
-        canvasRef.current = document.createElement('canvas');
-      }
+      const canvas = document.createElement('canvas');
+      let isDecoding = false;
 
       setStatus('scanning');
 
       timerRef.current = window.setInterval(async () => {
-        if (isDecodingRef.current || !videoRef.current || !canvasRef.current) return;
-        isDecodingRef.current = true;
+        if (isDecoding || !isCurrentRun()) return;
+        isDecoding = true;
         try {
-          const decoded = await decodeQrFromVideoFrame(videoRef.current, canvasRef.current);
-          if (decoded) {
+          const decoded = await decodeQrFromVideoFrame(video, canvas);
+          if (decoded && isCurrentRun()) {
             stopCamera();
             onDetectRef.current(decoded);
           }
         } catch {
           // Ignore single-frame decode failure and keep scanning
         } finally {
-          isDecodingRef.current = false;
+          isDecoding = false;
         }
       }, 220);
     } catch (err) {
+      if (!isCurrentRun()) return;
       stopCamera();
       const name = err instanceof Error ? err.name : '';
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
@@ -115,17 +122,17 @@ export function useQrisCamera({ enabled, onDetect }: UseQrisCameraOptions) {
       }
       setStatus('error');
     }
-  }, [stopCamera]);
+  }, [enabled, stopCamera]);
 
   // Stop camera immediately if tab switches away from camera mode
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!enabled) {
       stopCamera();
     }
   }, [enabled, stopCamera]);
 
   // Stop camera immediately if page goes into background
-  useEffect(() => {
+  useLayoutEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
         stopCamera();

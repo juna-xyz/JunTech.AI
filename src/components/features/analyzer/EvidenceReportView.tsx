@@ -37,70 +37,48 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
     }));
   };
 
-  const borderAccent =
-    report.riskLevel === 'HIGH'
-      ? 'border-l-4 border-l-risk-high'
-      : report.riskLevel === 'MEDIUM'
-        ? 'border-l-4 border-l-risk-medium'
-        : 'border-l-4 border-l-risk-low';
-
   const criticalCount = report.detectedIndicators.filter((i) => i.severity === 'CRITICAL').length;
   const warningCount = report.detectedIndicators.filter((i) => i.severity === 'WARNING').length;
 
   return (
     <div className="space-y-5 animate-cg-fade-up" role="region" aria-label={t('evidenceStatusTitle')}>
       {/* 1. Executive Risk Summary Card + Qualitative Radar Gauge */}
-      <Card className={`space-y-4 ${borderAccent}`}>
+      <Card className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline">
           <div className="space-y-2">
-            <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
-              {t('evidenceStatusTitle')}
-            </span>
             <Badge riskLevel={report.riskLevel} className="text-xs py-1 px-3" />
-            <p className="text-sm sm:text-base font-bold text-ink pt-1">{report.summaryHeading}</p>
-            <div className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
-              <Cpu className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
-              <span>
-                {t('heuristicDetectionLabel')} · {report.analyzedAt}
-              </span>
+            <h2 className="text-xl font-bold text-ink tracking-tight">{report.summaryHeading}</h2>
+            <div className="flex items-start gap-1.5 text-xs text-ink-muted">
+              <Cpu className="w-3.5 h-3.5 mt-0.5 text-accent shrink-0" aria-hidden="true" />
+              <span>{t('heuristicDetectionLabel')} · {report.analyzedAt}</span>
             </div>
           </div>
 
           <RiskRadarGauge riskLevel={report.riskLevel} className="shrink-0" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3 rounded-control bg-surface-muted border border-hairline space-y-1">
-            <span className="text-[11px] font-semibold text-ink-muted block">
-              {t('evidenceSummaryTitle')}
-            </span>
-            <span className="text-xs font-bold text-ink block">
+        <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div>
+            <dt className="text-xs text-ink-muted">{t('evidenceSummaryTitle')}</dt>
+            <dd className="mt-1 font-semibold text-ink">
               {report.detectedIndicators.length > 0
                 ? language === 'en'
-                  ? `${report.detectedIndicators.length} indicator(s) found`
-                  : `${report.detectedIndicators.length} indikator ditemukan`
+                  ? `${report.detectedIndicators.length} found`
+                  : `${report.detectedIndicators.length} ditemukan`
                 : t('cleanLabel')}
-            </span>
+            </dd>
           </div>
-
-          <div className="p-3 rounded-control bg-surface-muted border border-hairline space-y-1">
-            <span className="text-[11px] font-semibold text-ink-muted block">
-              {t('threatClassificationTitle')}
-            </span>
-            <span className="text-xs font-bold text-ink block">
+          <div>
+            <dt className="text-xs text-ink-muted">{t('threatClassificationTitle')}</dt>
+            <dd className="mt-1 font-semibold text-ink">
               {criticalCount} {t('criticalLabel')} · {warningCount} {t('warningLabel')}
-            </span>
+            </dd>
           </div>
-
-          <div className="p-3 rounded-control bg-surface-muted border border-hairline space-y-1">
-            <span className="text-[11px] font-semibold text-ink-muted block">
-              {t('urlCountLabel')}
-            </span>
-            <span className="text-xs font-bold text-accent block">
-              {report.detectedUrlCount} URL
-            </span>
+          <div>
+            <dt className="text-xs text-ink-muted">{t('urlCountLabel')}</dt>
+            <dd className="mt-1 font-semibold text-ink">{report.detectedUrlCount}</dd>
           </div>
-        </div>
+        </dl>
       </Card>
 
       {/* Dual Share Bar (Anonymized WA Text + Client PNG Card) */}
@@ -114,12 +92,12 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
               <Image className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
               <span>{t('screenshotMetaTitle')}</span>
             </div>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-badge bg-accent-soft text-accent border border-accent-border">
+            <span className="text-xs text-ink-muted">
               {t('screenshotEphemeralBadge')}
             </span>
           </div>
           {screenshotMeta.senderHeader && (
-            <p className="text-xs text-ink-secondary">
+            <p className="text-sm text-ink-secondary">
               <span className="font-semibold text-ink">{t('screenshotSenderLabel')}: </span>
               <span className="font-mono">{screenshotMeta.senderHeader}</span>
             </p>
@@ -144,16 +122,16 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-hairline">
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
-            <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
+            <h3 className="text-sm font-semibold text-ink">
               {t('triggerWordInspection')}
             </h3>
           </div>
-          <div className="flex items-center gap-2 text-[10px] font-semibold">
-            <span className="inline-flex items-center gap-1.5 text-risk-high-ink bg-risk-high-soft px-2 py-0.5 rounded-badge border border-risk-high-border">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-risk-high-ink">
               <span className="w-1.5 h-1.5 rounded-full bg-risk-high" aria-hidden="true" />
               {t('criticalTrigger')}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-risk-medium-ink bg-risk-medium-soft px-2 py-0.5 rounded-badge border border-risk-medium-border">
+            <span className="inline-flex items-center gap-1.5 text-risk-medium-ink">
               <span className="w-1.5 h-1.5 rounded-full bg-risk-medium" aria-hidden="true" />
               {t('warningTrigger')}
             </span>
@@ -163,7 +141,7 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
         <TriggerHighlighter text={analyzedText} spans={report.triggerSpans} />
 
         {report.triggerSpans.length > 0 && (
-          <p className="text-[11px] text-ink-muted">{t('hoverWordHint')}</p>
+          <p className="text-xs text-ink-muted">{t('hoverWordHint')}</p>
         )}
       </Card>
 

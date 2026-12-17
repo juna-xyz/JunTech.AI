@@ -54,6 +54,12 @@ test('handles bare domain inspection when allowBareDomain is true', () => {
   assert.ok(inspected[0].flags.some((f) => f.type === 'RISKY_TLD'));
 });
 
+test('keeps numeric and hyphenated domain labels and query parameters together', () => {
+  const url = 'news2.kelas-1.example.org?source=practice';
+  const text = `Check ${url} before the meeting.`;
+  assert.deepEqual(extractCandidateUrls(text, true), [{ start: 6, end: 6 + url.length, raw: url }]);
+});
+
 test('computes Levenshtein edit distance accurately', () => {
   assert.equal(levenshteinDistance('shopee', 'sh0pee'), 1);
   assert.equal(levenshteinDistance('tokopedia', 'tokoped1a'), 1);

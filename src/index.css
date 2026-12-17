@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   /* Swiss Editorial Light + Klein Blue */
   --color-canvas: #F7F8FA;
   --color-surface: #FFFFFF;
@@ -28,6 +29,11 @@
   --color-accent: #1D4ED8;
   --color-accent-soft: #EFF6FF;
   --color-accent-border: #BFDBFE;
+  --color-cta: #214CD2;
+  --color-cta-hover: #1E3FAF;
+  --color-cta-ink: #FFFFFF;
+  --color-control-line: #8593A7;
+  --color-danger-fill: #BE123C;
 
   /* Semantic Qualitative Risk Colors */
   --color-risk-high: #BE123C;
@@ -67,6 +73,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Deep Slate & Sapphire + Ice Periwinkle */
   --color-canvas: #0B0F17;
   --color-surface: #131A26;
@@ -78,8 +85,8 @@
   --color-hairline-strong: rgba(255, 255, 255, 0.14);
   --color-ink: #F8FAFC;
   --color-ink-secondary: #CBD5E1;
-  --color-ink-muted: #9CA3AF;
-  --color-ink-subtle: #848D9D;
+  --color-ink-muted: #A8B3C3;
+  --color-ink-subtle: #98A5B7;
 
   /* Sapphire Blue Primary & Ice Periwinkle Accent */
   --color-brand: #3B82F6;
@@ -92,6 +99,11 @@
   --color-accent: #93C5FD;
   --color-accent-soft: rgba(147, 197, 253, 0.10);
   --color-accent-border: rgba(147, 197, 253, 0.22);
+  --color-cta: #2C62E0;
+  --color-cta-hover: #2D68E7;
+  --color-cta-ink: #FFFFFF;
+  --color-control-line: #687A94;
+  --color-danger-fill: #BE123C;
 
   /* Semantic Qualitative Risk Colors */
   --color-risk-high: #FB7185;
@@ -126,20 +138,91 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 7.5rem;
+    scrollbar-color: var(--color-control-line) var(--color-canvas);
   }
 
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
-    font-family: Inter, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+    caret-color: var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  h1, h2 {
+    @apply font-display;
   }
 }
 
 /* Accessible focus visible utility */
 .focus-ring {
-  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+  outline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.site-nav-link::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background-color: currentColor;
+  scale: 0 1;
+  transition: scale 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  content: '';
+}
+
+.site-nav-link[aria-current='page']::after {
+  scale: 1 1;
+}
+
+.settings-dialog {
+  margin: auto;
+  max-height: min(90dvh, 48rem);
+}
+
+.settings-dialog::backdrop {
+  background: rgba(9, 15, 26, 0.68);
+}
+
+.qris-scan-line {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.qris-scan-line::after {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2px;
+  background-color: #93C5FD;
+  animation: qrisSweep 2.8s ease-in-out infinite alternate;
+  content: '';
+}
+
+@keyframes qrisSweep {
+  from { top: 0; }
+  to { top: calc(100% - 2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qris-scan-line::after { animation: none; }
+}
+
+.reduced-motion .qris-scan-line::after {
+  animation: none;
+}
+
+@keyframes quizAdvance {
+  from { opacity: 0.78; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.quiz-advance {
+  animation: quizAdvance 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Crisp GPU-accelerated UI transitions */

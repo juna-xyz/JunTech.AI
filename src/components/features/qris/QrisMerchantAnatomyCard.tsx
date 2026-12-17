@@ -8,9 +8,6 @@ import {
   ShieldCheck,
   ShieldAlert,
   AlertTriangle,
-  Building2,
-  Tag,
-  Banknote,
   CheckCircle2,
   SearchCheck,
 } from 'lucide-react';
@@ -63,19 +60,19 @@ export const QrisMerchantAnatomyCard: React.FC<QrisMerchantAnatomyCardProps> = (
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-hairline">
         <div className="flex items-center gap-2">
           <Store className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
-          <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
+          <h3 className="text-base font-semibold text-ink">
             {t('qrisAnatomyTitle')}
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-badge bg-surface-muted border border-hairline text-ink-secondary">
+          <span className="text-sm text-ink-secondary">
             {initiationLabel}
           </span>
           <span
-            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-badge border ${
+            className={`inline-flex items-center gap-1 text-xs font-semibold ${
               qris.crcValid
-                ? 'bg-risk-low-soft text-risk-low-ink border-risk-low-border'
-                : 'bg-risk-high-soft text-risk-high-ink border-risk-high-border'
+                ? 'text-risk-low-ink'
+                : 'text-risk-high-ink'
             }`}
           >
             {qris.crcValid ? (
@@ -89,8 +86,8 @@ export const QrisMerchantAnatomyCard: React.FC<QrisMerchantAnatomyCardProps> = (
       </div>
 
       {/* Hero Merchant Readout */}
-      <div className="p-4 rounded-control bg-surface-muted border border-hairline-strong space-y-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted block">
+      <div className="space-y-2">
+        <span className="text-xs font-medium text-ink-muted block">
           {t('qrisMerchantNameLabel')}
         </span>
         <p className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight break-words">
@@ -103,20 +100,14 @@ export const QrisMerchantAnatomyCard: React.FC<QrisMerchantAnatomyCardProps> = (
               {t('qrisMerchantCityLabel')}: <strong className="text-ink">{qris.merchantCity || '-'}</strong>
             </span>
           </span>
-          {qris.transactionAmountFormatted && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-badge bg-risk-medium-soft text-risk-medium-ink border border-risk-medium-border font-semibold">
-              <Banknote className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{qris.transactionAmountFormatted}</span>
-            </span>
-          )}
         </div>
       </div>
 
       {/* Physical Store Name Cross-Check */}
-      <div className="p-3.5 rounded-control border border-hairline bg-surface space-y-2.5">
+      <div className="space-y-2.5 border-y border-hairline py-4">
         <label
           htmlFor="qris-store-match-input"
-          className="flex items-center gap-1.5 text-xs font-bold text-ink"
+          className="flex items-center gap-1.5 text-sm font-semibold text-ink"
         >
           <SearchCheck className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
           <span>{t('qrisStoreCheckLabel')}</span>
@@ -127,13 +118,13 @@ export const QrisMerchantAnatomyCard: React.FC<QrisMerchantAnatomyCardProps> = (
           value={expectedStoreName}
           onChange={(e) => onExpectedStoreNameChange(e.target.value)}
           placeholder={t('qrisStoreCheckPlaceholder')}
-          className="w-full min-h-[40px] rounded-control border border-hairline bg-surface-muted px-3 py-2 text-xs text-ink placeholder:text-ink-subtle focus-ring"
+          className="w-full min-h-11 rounded-control border border-hairline-strong bg-surface-muted px-3 py-2 text-base text-ink placeholder:text-ink-muted focus-ring"
         />
-        <p className="text-[11px] text-ink-muted">{t('qrisStoreCheckHint')}</p>
+        <p className="text-xs text-ink-muted">{t('qrisStoreCheckHint')}</p>
 
         {merchantMatch && merchantMatch.status !== 'NONE' && (
           <div
-            className={`p-3 rounded-badge border flex items-start gap-2.5 text-xs ${
+            className={`p-3 rounded-badge border flex items-start gap-2.5 text-sm ${
               merchantMatch.status === 'MATCH'
                 ? 'bg-risk-low-soft border-risk-low-border text-risk-low-ink'
                 : merchantMatch.status === 'PARTIAL'
@@ -150,50 +141,48 @@ export const QrisMerchantAnatomyCard: React.FC<QrisMerchantAnatomyCardProps> = (
             )}
             <div className="space-y-0.5">
               <p className="font-bold">{merchantMatch.headline}</p>
-              <p className="text-[11px] leading-relaxed opacity-90">{merchantMatch.explanation}</p>
+              <p className="text-sm leading-relaxed">{merchantMatch.explanation}</p>
             </div>
           </div>
         )}
       </div>
 
       {/* Structured EMVCo Metadata Grid */}
-      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-        <div className="p-2.5 rounded-badge bg-surface-muted border border-hairline">
-          <dt className="text-[11px] text-ink-muted flex items-center gap-1">
-            <Building2 className="w-3 h-3 text-brand" aria-hidden="true" />
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div>
+          <dt className="text-xs text-ink-muted">
             <span>{t('qrisAcquirerLabel')}</span>
           </dt>
           <dd className="font-semibold text-ink mt-0.5 break-words">{acquirerDisplay}</dd>
         </div>
-        <div className="p-2.5 rounded-badge bg-surface-muted border border-hairline">
-          <dt className="text-[11px] text-ink-muted flex items-center gap-1">
-            <Tag className="w-3 h-3 text-brand" aria-hidden="true" />
+        <div>
+          <dt className="text-xs text-ink-muted">
             <span>{t('qrisCategoryLabel')}</span>
           </dt>
           <dd className="font-semibold text-ink mt-0.5">
             {isEn ? qris.mccLabelEn : qris.mccLabelId} ({qris.mcc})
           </dd>
         </div>
-        <div className="p-2.5 rounded-badge bg-surface-muted border border-hairline">
-          <dt className="text-[11px] text-ink-muted">{t('qrisCriteriaLabel')}</dt>
+        <div>
+          <dt className="text-xs text-ink-muted">{t('qrisCriteriaLabel')}</dt>
           <dd className="font-semibold text-ink mt-0.5">{criteriaDisplay}</dd>
         </div>
-        <div className="p-2.5 rounded-badge bg-surface-muted border border-hairline">
-          <dt className="text-[11px] text-ink-muted">{t('qrisAmountLabel')}</dt>
+        <div>
+          <dt className="text-xs text-ink-muted">{t('qrisAmountLabel')}</dt>
           <dd className="font-semibold text-ink mt-0.5">
             {qris.transactionAmountFormatted || t('qrisAmountOpen')}
           </dd>
         </div>
-        <div className="p-2.5 rounded-badge bg-surface-muted border border-hairline">
-          <dt className="text-[11px] text-ink-muted">{t('qrisCurrencyCountryLabel')}</dt>
+        <div>
+          <dt className="text-xs text-ink-muted">{t('qrisCurrencyCountryLabel')}</dt>
           <dd className="font-semibold text-ink mt-0.5">
             {qris.currencyLabel} · {qris.countryCode || '-'}
           </dd>
         </div>
         {qris.nmid && (
-          <div className="p-2.5 rounded-badge bg-surface-muted border border-hairline">
-            <dt className="text-[11px] text-ink-muted">{t('qrisNmidLabel')}</dt>
-            <dd className="font-mono text-[11px] font-semibold text-ink mt-0.5 break-all">
+          <div>
+            <dt className="text-xs text-ink-muted">{t('qrisNmidLabel')}</dt>
+            <dd className="text-sm font-semibold text-ink mt-0.5 break-all">
               {qris.nmid}
             </dd>
           </div>

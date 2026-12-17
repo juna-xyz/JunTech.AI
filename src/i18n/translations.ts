@@ -109,7 +109,7 @@ export const TRANSLATIONS = {
     // Analyzer Screen
     analyzerBadge: 'Meja Kerja Forensik Teks',
     analyzerSubtitle: 'Modul Analisis Lokal + Penjelasan AI Opsional',
-    analyzerHeading: 'Penganalisis Pesan & Tautan Mencurigakan',
+    analyzerHeading: 'Periksa pesan dan tautan',
     analyzerDesc:
       'Tempel teks SMS, pesan WhatsApp, atau email untuk memeriksa indikator rekayasa sosial berbasis bukti. Tautan yang ditempel tidak akan pernah dikunjungi atau dibuka oleh sistem.',
     engineStatusPill: 'Mesin Heuristik Deterministik v3.0',
@@ -133,7 +133,7 @@ export const TRANSLATIONS = {
     // Analyzer States & Evidence Report
     emptyTitle: 'Siap Menganalisis Pesan',
     emptyDesc:
-      'Tempel pesan yang ingin Anda periksa di panel kiri atau pilih salah satu dari 4 skenario uji (termasuk contoh pesan aman) untuk melihat laporan bukti lengkap.',
+      'Tempel pesan atau tautan, unggah tangkapan layar, atau pilih contoh untuk melihat hasil pemeriksaan.',
     loadingTitle: 'Memindai pola rekayasa sosial & indikator risiko...',
     loadingDesc: 'Menormalisasi teks, memeriksa tuntutan urgensi, permintaan OTP, tautan mencurigakan, dan taktik manipulasi.',
     errorTitle: 'Analisis Tidak Dapat Diproses',
@@ -181,9 +181,9 @@ export const TRANSLATIONS = {
     aiOptional: 'Opsional · Terpisah dari Hasil Heuristik',
     aiConsentPrompt: 'Minta Penjelasan Tambahan dari Gemini AI?',
     aiConsentDesc:
-      'Hanya ringkasan indikator terdeteksi yang telah disanitasi (tingkat risiko, label kategori, dan maksimal 3 potongan frasa pemicu) yang dikirim ke endpoint server — bukan seluruh teks pesan pribadi Anda.',
+      'Untuk penjelasan ini, JunTech.AI hanya mengirim tingkat risiko dan jenis indikator yang ditemukan ke Gemini AI.',
     aiConsentWarning:
-      'Jangan kirim pesan yang memuat informasi rahasia. Penjelasan AI bersifat pelengkap edukatif dan tidak mengubah penilaian deterministik di atas.',
+      'Penjelasan AI membantu Anda memahami temuan dari pemeriksaan lokal.',
     aiExplainBtn: 'Jelaskan dengan Gemini AI',
     privacyPolicy: 'Kebijakan Privasi Google',
     aiLoading: 'Menghubungi endpoint server Gemini AI...',
@@ -298,7 +298,7 @@ export const TRANSLATIONS = {
     urlInputLabel: 'Tempel Tautan atau Domain Mencurigakan',
     urlPlaceholder: 'Contoh: http://bca-klik-verifikasi.xyz/login atau bit.ly/...',
     urlSampleTitle: 'Contoh Tautan Uji',
-    urlMinCharError: 'Masukkan alamat tautan atau domain yang valid (misal: contoh.xyz/login).',
+    urlMinCharError: 'Masukkan satu alamat web HTTP atau HTTPS yang valid, misalnya contoh.org/login.',
     urlSafetyNote: 'Tautan diperiksa dari pola teksnya saja—tidak pernah dibuka atau dikunjungi oleh sistem.',
     urlInspectorTitle: 'Inspeksi Mendalam Tautan (Offline)',
     urlInspectorNoFetchNote: 'Aman: Tautan di atas didefang dan tidak pernah dibuka/di-fetch.',
@@ -320,15 +320,16 @@ export const TRANSLATIONS = {
     historyClearAll: 'Hapus Semua',
     historyDeleteItem: 'Hapus item riwayat',
     historyToggleLabel: 'Riwayat Cek Lokal',
+    historyToggleDesc: 'Jika diaktifkan, perangkat ini menyimpan hingga 10 pemeriksaan terakhir, termasuk teks pesan, tautan, dan teks hasil ekstraksi tangkapan layar.',
     historyOn: 'Aktif (Maks 10)',
     historyOff: 'Nonaktif',
 
     // Wave 2: Screenshot Scan & Expanded Quiz Stats
     modeScreenshotTab: 'Screenshot',
     screenshotPanelLabel: 'Unggah / Tempel Screenshot Pesan',
-    visionBadge: 'Gemini Vision (Ephemeral)',
+    visionBadge: 'Google Gemini Vision',
     screenshotPrivacyFooter:
-      'Gambar diproses sementara di memori server dan tidak pernah disimpan.',
+      'JunTech.AI mengirim gambar ke Gemini Vision untuk ekstraksi teks. Riwayat lokal dapat menyimpan teks hasil ekstraksi jika diaktifkan.',
     screenshotDropTitle: 'Pilih, Seret, atau Tempel (Ctrl+V) Screenshot',
     screenshotDropHint:
       'Mendukung PNG, JPEG, WebP. Dikompresi otomatis di peramban sebelum dikirim.',
@@ -337,13 +338,13 @@ export const TRANSLATIONS = {
     screenshotPrivacyWarning:
       'Penting (UU PDP): Potong atau tutup data sensitif seperti OTP, PIN, KTP, atau nomor HP pribadi sebelum memindai.',
     screenshotConsentLabel:
-      'Saya telah memeriksa gambar & setuju teks diekstrak sementara oleh Gemini Vision (tanpa disimpan).',
+      'Saya telah memeriksa gambar ini dan setuju mengirimnya ke Google Gemini Vision untuk ekstraksi teks.',
     screenshotAnalyzeBtn: 'Ekstrak & Analisis Screenshot',
     screenshotScanningBtn: 'Mengekstrak Teks Screenshot...',
     screenshotReadError: 'Gagal memproses atau mengekstrak teks dari screenshot.',
     screenshotFallbackTextBtn: 'Atau tempel teks pesan langsung di tab Pesan',
     screenshotMetaTitle: 'Hasil Ekstraksi Screenshot (Gemini Vision)',
-    screenshotEphemeralBadge: 'Sementara · Tidak Disimpan',
+    screenshotEphemeralBadge: 'Diekstrak oleh Gemini Vision',
     screenshotSenderLabel: 'Header Pengirim Terdeteksi',
     quizStatsTitle: 'Statistik Kuis Lokal',
     quizBankLabel: 'Bank Skenario',
@@ -359,9 +360,9 @@ export const TRANSLATIONS = {
       'Pindai kamera, unggah foto, atau tempel data QR untuk memeriksa nama merchant EMVCo, checksum CRC-16, dan tautan jebakan tanpa membukanya.',
     dashQrisCta: 'Buka Cek QRIS',
     qrisBadge: 'Inspektor QRIS & Anti-Quishing',
-    qrisHeading: 'Pemeriksa QRIS & Kode QR Aman',
+    qrisHeading: 'Periksa QRIS dan kode QR',
     qrisDesc:
-      'Periksa identitas merchant QRIS (EMVCo), validitas CRC-16, dan jebakan tautan QR (quishing) sebelum memindai di aplikasi pembayaran. 100% berjalan offline di perangkat Anda.',
+      'Periksa nama penerima, kelengkapan data pembayaran, dan tanda tautan mencurigakan sebelum membayar. Pemeriksaan berlangsung di perangkat Anda.',
     qrisOfflinePill: '100% Offline · Kamera & Foto Tidak Dikirim ke Server',
     qrisEphemeralPill: 'Sementara · Tidak Disimpan ke Riwayat',
     qrisTabCamera: 'Kamera',
@@ -383,7 +384,7 @@ export const TRANSLATIONS = {
     qrisSwitchToUpload: 'Buka Tab Foto QR',
     qrisUploadTitle: 'Pilih, Seret, atau Tempel (Ctrl+V) Foto QR',
     qrisUploadHint:
-      'Mendukung PNG, JPEG, WebP (maks 10 MB). Diproses lokal via BarcodeDetector / jsQR.',
+      'Gunakan foto PNG, JPEG, atau WebP hingga 10 MB.',
     qrisUploadDecoding: 'Membaca kode QR dari gambar secara offline...',
     qrisUploadNoQr:
       'Kode QR tidak ditemukan di gambar ini. Pastikan QR cukup tajam, terang, dan tidak terpotong.',
@@ -397,7 +398,7 @@ export const TRANSLATIONS = {
     qrisSamplesTitle: 'Coba Skenario Demo Fiktif',
     qrisEmptyTitle: 'Siap Memeriksa QRIS & Kode QR',
     qrisEmptyDesc:
-      'Pindai stiker QRIS dengan kamera, unggah foto QR, atau pilih salah satu skenario demo di panel kiri untuk membedah nama merchant, checksum CRC-16, dan tanda quishing secara offline.',
+      'Pindai kode QR, unggah foto, tempel isi kode, atau coba contoh untuk melihat hasil pemeriksaan.',
     qrisErrorTitle: 'Gagal Membaca Kode QR',
     qrisAnatomyTitle: 'Anatomi Merchant QRIS (EMVCo)',
     qrisMerchantNameLabel: 'Nama Merchant (Tag 59)',
@@ -424,7 +425,7 @@ export const TRANSLATIONS = {
     qrisPlainTextTitle: 'Isi Teks QR (Hanya Baca)',
     qrisShareTitle: 'Bagikan Peringatan QR ke Grup',
     qrisSharePrivacyNote:
-      'NMID, PAN, dan tautan aktif tidak disertakan — aman dibagikan ke grup keluarga/warga.',
+      'Peringatan hanya memuat temuan dan langkah aman. Isi QR dan nama lokasi tetap di perangkat ini.',
     qrisTypeBadgeQris: 'EMVCo QRIS',
     qrisTypeBadgeUrl: 'Tautan Web (Bukan QRIS)',
     qrisTypeBadgeScheme: 'Skema Aksi Perangkat',
@@ -538,7 +539,7 @@ export const TRANSLATIONS = {
     // Analyzer Screen
     analyzerBadge: 'Forensic Text Workbench',
     analyzerSubtitle: 'Local Heuristic Engine + Optional AI Explanation',
-    analyzerHeading: 'Suspicious Message & Link Analyzer',
+    analyzerHeading: 'Check messages and links',
     analyzerDesc:
       'Paste SMS, WhatsApp, or email text to inspect evidence-based social engineering indicators safely. Pasted URLs are never visited, fetched, or executed.',
     engineStatusPill: 'Deterministic Heuristic Engine v3.0',
@@ -562,7 +563,7 @@ export const TRANSLATIONS = {
     // Analyzer States & Evidence Report
     emptyTitle: 'Ready to Inspect a Message',
     emptyDesc:
-      'Paste a message on the left or choose one of the 4 test scenarios (including a safe message baseline) to view the full evidence breakdown.',
+      'Paste a message or link, upload a screenshot, or choose a sample to see your report.',
     loadingTitle: 'Scanning social engineering patterns & risk signals...',
     loadingDesc: 'Normalizing text, checking artificial urgency, OTP requests, suspicious links, and psychological tactics.',
     errorTitle: 'Inspection Could Not Proceed',
@@ -610,9 +611,9 @@ export const TRANSLATIONS = {
     aiOptional: 'Optional · Separated from Heuristic Results',
     aiConsentPrompt: 'Request Additional Explanation from Gemini AI?',
     aiConsentDesc:
-      'Only a sanitized indicator summary (risk level, category labels, and up to 3 short trigger snippets) is sent to the server endpoint — never your raw personal message.',
+      'For this explanation, JunTech.AI sends Gemini AI only the risk level and the types of indicators found.',
     aiConsentWarning:
-      'Do not proceed if the message holds private personal secrets. AI explanations are educational and never replace the deterministic evidence above.',
+      'The AI explanation helps you understand the findings from the local check.',
     aiExplainBtn: 'Explain with Gemini AI',
     privacyPolicy: 'Google Privacy Policy',
     aiLoading: 'Contacting Gemini AI server endpoint...',
@@ -727,7 +728,7 @@ export const TRANSLATIONS = {
     urlInputLabel: 'Paste Suspicious Link or Domain',
     urlPlaceholder: 'Example: http://bca-klik-verifikasi.xyz/login or bit.ly/...',
     urlSampleTitle: 'Test Link Samples',
-    urlMinCharError: 'Please enter a valid link or domain (e.g., example.xyz/login).',
+    urlMinCharError: 'Enter one valid HTTP or HTTPS web address, such as example.org/login.',
     urlSafetyNote: 'Links are inspected purely as text strings—never visited or fetched by the system.',
     urlInspectorTitle: 'Deep Link Inspection (Offline)',
     urlInspectorNoFetchNote: 'Safe: URLs above are defanged and never visited or fetched.',
@@ -749,15 +750,16 @@ export const TRANSLATIONS = {
     historyClearAll: 'Clear All',
     historyDeleteItem: 'Delete history item',
     historyToggleLabel: 'Local Check History',
+    historyToggleDesc: 'When enabled, this device saves up to 10 recent checks, including message text, links, and text extracted from screenshots.',
     historyOn: 'Enabled (Max 10)',
     historyOff: 'Off',
 
     // Wave 2: Screenshot Scan & Expanded Quiz Stats
     modeScreenshotTab: 'Screenshot',
     screenshotPanelLabel: 'Upload / Paste Chat Screenshot',
-    visionBadge: 'Gemini Vision (Ephemeral)',
+    visionBadge: 'Google Gemini Vision',
     screenshotPrivacyFooter:
-      'Images are processed ephemerally in server memory and never stored.',
+      'JunTech.AI sends the image to Gemini Vision to extract text. Local history can save the extracted text when enabled.',
     screenshotDropTitle: 'Browse, Drop, or Paste (Ctrl+V) Screenshot',
     screenshotDropHint:
       'Supports PNG, JPEG, WebP. Auto-compressed in browser before sending.',
@@ -766,13 +768,13 @@ export const TRANSLATIONS = {
     screenshotPrivacyWarning:
       'Privacy notice (UU PDP): Crop or mask OTPs, PINs, national IDs, or personal phone numbers before scanning.',
     screenshotConsentLabel:
-      'I reviewed the image & consent to ephemeral text extraction via Gemini Vision (never stored).',
+      'I reviewed this image and agree to send it to Google Gemini Vision to extract text.',
     screenshotAnalyzeBtn: 'Extract & Analyze Screenshot',
     screenshotScanningBtn: 'Extracting Screenshot Text...',
     screenshotReadError: 'Failed to process or extract text from screenshot.',
     screenshotFallbackTextBtn: 'Or paste message text directly in the Message tab',
     screenshotMetaTitle: 'Screenshot Extraction Result (Gemini Vision)',
-    screenshotEphemeralBadge: 'Ephemeral · Not Stored',
+    screenshotEphemeralBadge: 'Extracted by Gemini Vision',
     screenshotSenderLabel: 'Detected Sender Header',
     quizStatsTitle: 'Local Quiz Stats',
     quizBankLabel: 'Bank Size',
@@ -788,9 +790,9 @@ export const TRANSLATIONS = {
       'Scan via camera, upload a photo, or paste QR data to inspect EMVCo merchant identity, CRC-16 integrity, and phishing links without opening them.',
     dashQrisCta: 'Open QRIS Inspector',
     qrisBadge: 'QRIS & Anti-Quishing Inspector',
-    qrisHeading: 'Safe QRIS & QR Code Inspector',
+    qrisHeading: 'Check QRIS and QR codes',
     qrisDesc:
-      'Inspect EMVCo QRIS merchant details, CRC-16 integrity, and QR phishing traps before scanning in your banking app. Runs 100% offline on your device.',
+      'Check the recipient name, payment details, and signs of suspicious links before paying. The check runs on your device.',
     qrisOfflinePill: '100% Offline · Camera & Photos Never Leave Device',
     qrisEphemeralPill: 'Ephemeral · Never Saved to History',
     qrisTabCamera: 'Camera',
@@ -812,7 +814,7 @@ export const TRANSLATIONS = {
     qrisSwitchToUpload: 'Switch to Photo',
     qrisUploadTitle: 'Browse, Drop, or Paste (Ctrl+V) QR Image',
     qrisUploadHint:
-      'Supports PNG, JPEG, WebP (max 10 MB). Decoded locally via BarcodeDetector / jsQR.',
+      'Use a PNG, JPEG, or WebP photo up to 10 MB.',
     qrisUploadDecoding: 'Decoding QR code from image offline...',
     qrisUploadNoQr:
       'No QR code found in this image. Ensure the QR is sharp, well-lit, and uncropped.',
@@ -826,7 +828,7 @@ export const TRANSLATIONS = {
     qrisSamplesTitle: 'Try Fictional Demo Scenarios',
     qrisEmptyTitle: 'Ready to Inspect QRIS & QR Codes',
     qrisEmptyDesc:
-      'Scan a QRIS sticker with your camera, upload a QR photo, or pick a demo scenario on the left to inspect merchant identity, CRC-16 integrity, and quishing cues offline.',
+      'Scan a QR code, upload a photo, paste its contents, or try a sample to see your report.',
     qrisErrorTitle: 'Could Not Decode QR Code',
     qrisAnatomyTitle: 'QRIS Merchant Anatomy (EMVCo)',
     qrisMerchantNameLabel: 'Merchant Name (Tag 59)',
@@ -853,7 +855,7 @@ export const TRANSLATIONS = {
     qrisPlainTextTitle: 'QR Text Content (Read-Only)',
     qrisShareTitle: 'Share QR Safety Alert',
     qrisSharePrivacyNote:
-      'NMID, PAN, and live clickable links are excluded — safe to share in family/community groups.',
+      'The warning includes only findings and safe next steps. QR contents and location names stay on this device.',
     qrisTypeBadgeQris: 'EMVCo QRIS',
     qrisTypeBadgeUrl: 'Web URL (Not QRIS)',
     qrisTypeBadgeScheme: 'Device Action Scheme',

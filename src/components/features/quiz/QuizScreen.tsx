@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { ActiveTab, QuizState, QuizStats } from '../../../types';
 import {
   QUIZ_SESSION_SIZE,
@@ -17,7 +17,9 @@ interface QuizScreenProps {
 }
 
 export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
-  const { t, language } = useSettings();
+  const { t, language, isSettingsOpen, reducedMotion } = useSettings();
+  const quizRef = useRef<HTMLDivElement>(null);
+  const focusHeading = useRef<string | null>(null);
   const [sessionIds, setSessionIds] = useState<number[]>(() =>
     drawRandomQuizSession('id', QUIZ_SESSION_SIZE).map((q) => q.id)
   );
@@ -50,6 +52,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
   }, []);
 
   const handleSubmitAnswer = useCallback(() => {
+    if (!quizState.selectedOptionId || quizState.isAnswerSubmitted) return;
+    focusHeading.current = 'quiz-feedback-heading';
     setQuizState((prev) => {
       if (!prev.selectedOptionId || prev.isAnswerSubmitted) return prev;
       const question = questions[prev.currentQuestionIndex];
@@ -69,11 +73,12 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
         ],
       };
     });
-  }, [questions]);
+  }, [questions, quizState.selectedOptionId, quizState.isAnswerSubmitted]);
 
   const handleNextQuestion = useCallback(() => {
     if (!quizState.isAnswerSubmitted || quizState.isQuizCompleted) return;
     if (quizState.currentQuestionIndex < totalQuestions - 1) {
+      focusHeading.current = 'quiz-scenario-heading';
       setQuizState((prev) => ({
         ...prev,
         currentQuestionIndex: prev.currentQuestionIndex + 1,
@@ -85,6 +90,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
 
     const correctCount = quizState.userAnswers.filter((a) => a.isSafe).length;
     const recorded = recordQuizResult(correctCount, totalQuestions);
+    focusHeading.current = 'quiz-score-heading';
     setQuizStats(recorded.stats);
     setIsNewBest(recorded.isNewBest);
     setQuizState((prev) => ({ ...prev, isQuizCompleted: true }));
@@ -100,6 +106,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
     const nextBatch = drawRandomQuizSession(language, QUIZ_SESSION_SIZE, sessionIds);
     setSessionIds(nextBatch.map((q) => q.id));
     setIsNewBest(false);
+    focusHeading.current = 'quiz-scenario-heading';
     setQuizState({
       currentQuestionIndex: 0,
       selectedOptionId: null,
@@ -110,22 +117,41 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
   }, [language, sessionIds]);
 
   useEffect(() => {
-    if (quizState.isQuizCompleted || !currentQuestion) return;
+    if (!focusHeading.current) return;
+    const heading = quizRef.current?.querySelector<HTMLElement>(`#${focusHeading.current}`);
+    focusHeading.current = null;
+    if (!heading) return;
+
+    const canAnimate = !reducedMotion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({
+      block: heading.id === 'quiz-feedback-heading' ? 'nearest' : 'start',
+      behavior: heading.id === 'quiz-feedback-heading' && canAnimate ? 'smooth' : 'auto',
+    });
+  }, [quizState, reducedMotion]);
+
+  useEffect(() => {
+    if (isSettingsOpen || quizState.isQuizCompleted || !currentQuestion) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement
-      ) {
+      if (e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (!(target instanceof Element)) return;
+
+      const isQuizRadio = target instanceof HTMLInputElement
+        && target.name === 'quiz-choice'
+        && quizRef.current?.contains(target);
+      if (!isQuizRadio && target.closest('input, textarea, select, button, a, summary, dialog, [role="button"], [contenteditable]')) {
         return;
       }
 
       if (!quizState.isAnswerSubmitted && (e.key === '1' || e.key === '2' || e.key === '3')) {
         const option = currentQuestion.options[Number(e.key) - 1];
-        if (option) handleSelectOption(option.id);
-      } else if (e.key === 'Enter' && !(target instanceof HTMLButtonElement)) {
+        if (option) {
+          e.preventDefault();
+          handleSelectOption(option.id);
+        }
+      } else if (e.key === 'Enter') {
         if (!quizState.isAnswerSubmitted && quizState.selectedOptionId) {
           e.preventDefault();
           handleSubmitAnswer();
@@ -139,6 +165,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    isSettingsOpen,
     quizState.isQuizCompleted,
     quizState.isAnswerSubmitted,
     quizState.selectedOptionId,
@@ -149,26 +176,20 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
   ]);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2 max-w-2xl">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-            {t('interactiveQuizBadge')}
-          </span>
-          <span className="text-xs text-ink-muted">· {t('quizBadgeSub')}</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+    <div ref={quizRef} className="space-y-8 sm:space-y-9">
+      <div className="max-w-3xl space-y-3 border-b border-hairline pb-6 lg:max-w-none">
+        <h1 className="text-balance text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-ink sm:text-5xl lg:text-[3.5rem]">
           {t('quizHeading')}
         </h1>
-        <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">{t('quizDesc')}</p>
+        <p className="max-w-[66ch] text-base leading-relaxed text-ink-muted">{t('quizDesc')}</p>
       </div>
 
       {!quizState.isQuizCompleted ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 space-y-5">
-            <div className="space-y-2 p-3.5 rounded-control bg-surface border border-hairline shadow-subtle">
-              <div className="flex items-center justify-between text-xs font-bold gap-2">
-                <span className="text-accent">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)] lg:gap-10">
+          <div className="min-w-0 space-y-5">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 text-sm font-semibold tabular-nums">
+                <span className="text-ink">
                   {t('scenarioLabel')} {quizState.currentQuestionIndex + 1} {t('scenarioOf')}{' '}
                   {totalQuestions}
                 </span>
@@ -177,7 +198,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                 </span>
               </div>
               <div
-                className="w-full h-2.5 rounded-full bg-surface-muted overflow-hidden border border-hairline"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-surface-elevated"
                 role="progressbar"
                 aria-valuenow={progressPercent}
                 aria-valuemin={0}
@@ -185,7 +206,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                 aria-label={t('scenarioProgressTitle')}
               >
                 <div
-                  className="h-full bg-brand transition-all duration-300 ease-out rounded-full"
+                  className="h-full rounded-full bg-brand transition-[width] duration-300 ease-out"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -193,6 +214,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
 
             {currentQuestion && (
               <QuizScenarioCard
+                key={currentQuestion.id}
                 question={currentQuestion}
                 questionIndex={quizState.currentQuestionIndex}
                 totalQuestions={totalQuestions}
@@ -209,7 +231,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
             questions={questions}
             currentIndex={quizState.currentQuestionIndex}
             userAnswers={quizState.userAnswers}
-            isCompleted={quizState.isQuizCompleted}
             totalBankCount={totalBankCount}
             quizStats={quizStats}
           />
