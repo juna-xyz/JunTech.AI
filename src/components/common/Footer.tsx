@@ -63,6 +63,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button
                   type="button"
+                  onClick={() => onNavigate('qris')}
+                  className="text-ink-muted hover:text-accent transition-colors cursor-pointer text-left focus-ring rounded"
+                >
+                  {t('footerNavQris')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => onNavigate('quiz')}
                   className="text-ink-muted hover:text-accent transition-colors cursor-pointer text-left focus-ring rounded"
                 >

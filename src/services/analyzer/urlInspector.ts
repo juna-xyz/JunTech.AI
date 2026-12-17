@@ -176,7 +176,9 @@ export function inspectSingleUrl(rawUrl: string, language: 'id' | 'en' = 'id'): 
   const hadInsecureHttp = /^hxx?p:\/\//i.test(trimmed);
   const parseTarget = hasExplicitScheme ? trimmed.replace(/^hxxp(s?):\/\//i, 'http$1://') : `https://${trimmed}`;
 
-  const rawAuthority = (parseTarget.match(/^https?:\/\/([^/?#]+)/i)?.[1] || '').split('@').pop()?.replace(/:\d+$/, '') || '';
+  const rawAuthorityFull = parseTarget.match(/^https?:\/\/([^/?#]+)/i)?.[1] || '';
+  const hasUserinfoSpoof = rawAuthorityFull.includes('@');
+  const rawAuthority = rawAuthorityFull.split('@').pop()?.replace(/:\d+$/, '') || '';
   const hasNonAsciiHost = /[^\x20-\x7E]/.test(rawAuthority);
 
   let hostname = rawAuthority.toLowerCase();
@@ -195,6 +197,17 @@ export function inspectSingleUrl(rawUrl: string, language: 'id' | 'en' = 'id'): 
   const flags: UrlInspectionFlag[] = [];
   const verifiedBrand = OFFICIAL_BRANDS.find((entry) => isOfficialHost(hostname, entry.officialDomains));
   const { sld, subdomainCount, tld } = splitDomainStructure(hostname);
+
+  if (hasUserinfoSpoof) {
+    flags.push({
+      type: 'USERINFO_SPOOF',
+      severity: 'CRITICAL',
+      label: isEn ? 'Deceptive "@" Authority Spoofing' : 'Trik Kamuflase "@" pada Alamat Situs',
+      detail: isEn
+        ? `Text before "@" is treated as credentials; the browser actually connects to "${hostname || 'unknown host'}".`
+        : `Bagian sebelum tanda "@" hanya dianggap kredensial; peramban sebenarnya membuka domain "${hostname || 'tidak diketahui'}".`,
+    });
+  }
 
   if (hostname.includes('xn--') || hasNonAsciiHost) {
     flags.push({

@@ -29,5 +29,20 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cek QRIS & QR Aman",
+      "short_name": "Cek QRIS",
+      "description": "Periksa identitas merchant QRIS dan jebakan quishing secara offline.",
+      "url": "/qris",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

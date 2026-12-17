@@ -58,3 +58,11 @@ test('computes Levenshtein edit distance accurately', () => {
   assert.equal(levenshteinDistance('shopee', 'sh0pee'), 1);
   assert.equal(levenshteinDistance('tokopedia', 'tokoped1a'), 1);
 });
+
+test('flags @ authority userinfo spoofing as HIGH risk CRITICAL', () => {
+  const spoofed = inspectSingleUrl('https://bca.co.id@evil-verif.xyz/login', 'id');
+  assert.equal(spoofed.riskLevel, 'HIGH');
+  assert.equal(spoofed.hostname, 'evil-verif.xyz');
+  assert.equal(spoofed.isOfficialVerifiedDomain, false);
+  assert.ok(spoofed.flags.some((f) => f.type === 'USERINFO_SPOOF' && f.severity === 'CRITICAL'));
+});
