@@ -2,6 +2,7 @@ import React, { Suspense, useState, useEffect, useCallback, useRef } from 'react
 import { ActiveTab } from './types';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
+import { ScreenErrorBoundary } from './components/common/ScreenErrorBoundary';
 import { DashboardScreen } from './components/features/dashboard/DashboardScreen';
 import { AnalyzerScreen } from './components/features/analyzer/AnalyzerScreen';
 import { QuizScreen } from './components/features/quiz/QuizScreen';
@@ -10,6 +11,9 @@ import { SettingsProvider, useSettings } from './context/SettingsContext';
 const QrisInspectorScreen = React.lazy(
   () => import('./components/features/qris/QrisInspectorScreen')
 );
+const BlueprintScreen = React.lazy(
+  () => import('./components/features/blueprint/BlueprintScreen')
+);
 
 const getInitialTab = (): ActiveTab => {
   const path = window.location.pathname;
@@ -17,6 +21,7 @@ const getInitialTab = (): ActiveTab => {
   if (path === '/analyzer' || hash === '#/analyzer') return 'analyzer';
   if (path === '/qris' || hash === '#/qris') return 'qris';
   if (path === '/quiz' || hash === '#/quiz') return 'quiz';
+  if (path === '/blueprint' || hash === '#/blueprint') return 'blueprint';
   return 'dashboard';
 };
 
@@ -108,10 +113,27 @@ export const AppContent: React.FC = () => {
               </div>
             }
           >
-            <QrisInspectorScreen />
+            <ScreenErrorBoundary>
+              <QrisInspectorScreen />
+            </ScreenErrorBoundary>
           </Suspense>
         )}
         {activeTab === 'quiz' && <QuizScreen onNavigate={handleNavigate} />}
+        {activeTab === 'blueprint' && (
+          <Suspense
+            fallback={
+              <div className="space-y-4 py-6" aria-busy="true">
+                <div className="h-7 w-64 rounded-badge bg-surface-elevated animate-pulse" />
+                <div className="h-72 rounded-card bg-surface-elevated animate-pulse" />
+                <p className="text-sm text-ink-muted">{t('bpLoadingFallback')}</p>
+              </div>
+            }
+          >
+            <ScreenErrorBoundary>
+              <BlueprintScreen />
+            </ScreenErrorBoundary>
+          </Suspense>
+        )}
       </main>
 
       <Footer />

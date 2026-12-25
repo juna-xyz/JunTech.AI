@@ -1,0 +1,36 @@
+{
+  "projectSlug": "juntech-ai",
+  "moduleSlug": "blueprint",
+  "totalFRs": 14,
+  "totalScreens": 3,
+  "stitch": false,
+  "screens": [
+    {
+      "frIds": ["FR-01", "FR-02", "FR-14"],
+      "screenId": "screen-01-start",
+      "title": "Start",
+      "route": "/blueprint",
+      "condition": "Tidak ada draft tersimpan",
+      "purpose": "Memilih satu dari empat contoh atau mulai kosong",
+      "primaryComponent": "BlueprintStart"
+    },
+    {
+      "frIds": ["FR-01", "FR-03", "FR-04", "FR-05", "FR-06", "FR-07", "FR-08", "FR-09", "FR-10", "FR-11", "FR-13", "FR-14"],
+      "screenId": "screen-02-studio",
+      "title": "Studio",
+      "route": "/blueprint",
+      "condition": "Ada draft aktif",
+      "purpose": "Mengisi empat bagian, melihat hasil langsung, lalu menyalin atau mengunduh",
+      "primaryComponent": "BlueprintEditor + BlueprintPreview"
+    },
+    {
+      "frIds": ["FR-01", "FR-12", "FR-14"],
+      "screenId": "screen-03-keys-dialog",
+      "title": "Dialog Kunci API",
+      "route": "/blueprint",
+      "condition": "Dibuka dari Studio",
+      "purpose": "Mengisi atau menghapus key Gemini dan Context7 milik user",
+      "primaryComponent": "BlueprintKeysDialog"
+    }
+  ]
+}

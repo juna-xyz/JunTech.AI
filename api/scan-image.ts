@@ -1,5 +1,6 @@
 import { handleGeminiVisionScan } from '../server/geminiVisionHandler.js';
 import { createRateLimiter, extractClientIp } from '../server/rateLimiter.js';
+import { isJsonContentType } from '../server/requestGuard.js';
 
 const MAX_BODY_BYTES = 3 * 1024 * 1024;
 const visionRateLimiter = createRateLimiter({
@@ -65,6 +66,13 @@ export default {
           status: 405,
           headers: { Allow: 'POST' },
         }
+      );
+    }
+
+    if (!isJsonContentType(request.headers.get('content-type'))) {
+      return Response.json(
+        { configured: false, available: false, error: 'Content-Type must be application/json.' },
+        { status: 415 }
       );
     }
 
