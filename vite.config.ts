@@ -4,9 +4,12 @@ import { join } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { Connect } from 'vite';
+import { handleBlueprintExpand } from './server/blueprintExpandHandler';
+import { handleContext7Search } from './server/context7SearchHandler';
 import { handleGeminiAnalyze } from './server/geminiProxyHandler';
 import { handleGeminiVisionScan } from './server/geminiVisionHandler';
 import { createRateLimiter, extractClientIp } from './server/rateLimiter';
+import { isJsonContentType } from './server/requestGuard';
 
 const MAX_ANALYZE_BODY_BYTES = 16 * 1024;
 const MAX_VISION_BODY_BYTES = 3 * 1024 * 1024;
@@ -21,6 +24,23 @@ const localVisionLimiter = createRateLimiter({
   maxRequests: 6,
 });
 
+const localContext7Limiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 20,
+});
+
+const localExpandLimiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 6,
+});
+
+interface KeySource {
+  envName: string;
+  /** Request header that carries the visitor's own key. It wins over the server key. */
+  headerName?: string;
+  defaultModel?: string;
+}
+
 function createJsonPostMiddleware(
   route: string,
   mode: string,
@@ -31,7 +51,8 @@ function createJsonPostMiddleware(
     body: unknown,
     apiKey: string,
     model?: string
-  ) => Promise<{ status: number; payload: Record<string, unknown> }>
+  ) => Promise<{ status: number; payload: Record<string, unknown> }>,
+  { envName, headerName, defaultModel = 'gemini-2.5-flash' }: KeySource = { envName: 'GEMINI_API_KEY' }
 ) {
   return async (
     req: Connect.IncomingMessage,
@@ -43,6 +64,12 @@ function createJsonPostMiddleware(
     if (req.method !== 'POST') {
       res.statusCode = 405;
       res.end(JSON.stringify({ error: 'Method not allowed' }));
+      return;
+    }
+
+    if (!isJsonContentType(req.headers['content-type'])) {
+      res.statusCode = 415;
+      res.end(JSON.stringify({ available: false, error: 'Content-Type must be application/json.' }));
       return;
     }
 
@@ -63,8 +90,9 @@ function createJsonPostMiddleware(
     }
 
     const currentEnv = loadEnv(mode, process.cwd(), '');
-    const apiKey = (currentEnv.GEMINI_API_KEY || process.env.GEMINI_API_KEY || '').trim();
-    const model = (currentEnv.GEMINI_MODEL || process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const visitorKey = headerName ? String(req.headers[headerName] ?? '').trim() : '';
+    const apiKey = visitorKey || (currentEnv[envName] || process.env[envName] || '').trim();
+    const model = (currentEnv.GEMINI_MODEL || process.env.GEMINI_MODEL || defaultModel).trim();
 
     let rawBody = '';
     let byteCount = 0;
@@ -126,6 +154,30 @@ function attachApiMiddlewares(middlewares: Connect.Server, mode: string) {
       handleGeminiVisionScan
     )
   );
+  middlewares.use(
+    '/api/context7-search',
+    createJsonPostMiddleware(
+      '/api/context7-search',
+      mode,
+      MAX_ANALYZE_BODY_BYTES,
+      localContext7Limiter,
+      'Terlalu banyak pencarian. Tunggu sejenak atau ketik nama teknologi manual.',
+      handleContext7Search,
+      { envName: 'CONTEXT7_API_KEY', headerName: 'x-context7-key' }
+    )
+  );
+  middlewares.use(
+    '/api/blueprint-expand',
+    createJsonPostMiddleware(
+      '/api/blueprint-expand',
+      mode,
+      MAX_ANALYZE_BODY_BYTES,
+      localExpandLimiter,
+      'Terlalu banyak permintaan ke Gemini AI. Silakan tunggu sejenak sebelum mencoba lagi.',
+      handleBlueprintExpand,
+      { envName: 'GEMINI_API_KEY', headerName: 'x-ai-key', defaultModel: 'gemini-3.5-flash-lite' }
+    )
+  );
 }
 
 // https://vitejs.dev/config/
@@ -178,7 +230,6 @@ export default defineConfig(({ mode }) => {
     ],
     server: {
       port: 5173,
-      host: true,
     },
   };
 });

@@ -42,7 +42,10 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
 4. **Kuis Keputusan Siber Interaktif (`/quiz`)**:
    - **Bank 12 Skenario Indonesia & Inggris (5 Acak/Sesi):** Menarik 5 skenario acak per sesi dengan preferensi soal baru saat diulang, mencakup kurir `.APK`, undangan nikah `.APK`, stiker QRIS timpa, *task scam* like/subscribe, pinjol ilegal, pembajakan WA keluarga, investasi kilat, hingga *AI voice cloning*.
    - Umpan balik langsung, bedah mekanisme jebakan (*Trap Anatomy Breakdown*), dukungan pintasan keyboard (`1–3` & `Enter`), dan rekap skor terbaik di `localStorage`.
-5. **Dukungan PWA Offline & Dual-Theme (`Header Quick-Toggle` & `/settings`)**:
+5. **Blueprint.AI (`/blueprint`)**:
+   - Mengubah ide menjadi satu file rencana `.md` dan satu prompt siap tempel untuk Claude Code, Antigravity, Cursor, atau Codex. Tersedia dalam bahasa Indonesia dan Inggris, dan tetap berjalan tanpa key apa pun.
+   - Pencarian teknologi memakai Context7 (`/api/context7-search`, `CONTEXT7_API_KEY` opsional), dan isian otomatis memakai Gemini (`/api/blueprint-expand`, `GEMINI_API_KEY`). Pengguna juga bisa memakai key sendiri, yang hanya disimpan di peramban dan dikirim lewat header.
+6. **Dukungan PWA Offline & Dual-Theme (`Header Quick-Toggle` & `/settings`)**:
    - **PWA Installable (`manifest.webmanifest` + `sw.js` + Shortcut `/qris`):** Setelah pemasangan awal berhasil saat online, kerangka aplikasi, analisis heuristik, pengecekan tautan dan QRIS, serta kuis tersedia secara offline. Penjelasan Gemini dan ekstraksi teks dari screenshot memerlukan koneksi.
    - Pergantian Bahasa **Indonesia ↔ English** dan tema **Deep Slate** (`#0B0F17` / `#131A26` / `#3B82F6` / `#93C5FD`) ↔ **Swiss Light** (`#F7F8FA` / `#FFFFFF` / `#1D4ED8`).
 

@@ -21,6 +21,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
     { tab: 'analyzer', path: '/analyzer', label: t('navAnalyzer') },
     { tab: 'qris', path: '/qris', label: t('navQris') },
     { tab: 'quiz', path: '/quiz', label: t('navQuiz') },
+    { tab: 'blueprint', path: '/blueprint', label: t('navBlueprint') },
   ] as const;
 
   const navigate = (event: React.MouseEvent<HTMLAnchorElement>, tab: ActiveTab) => {

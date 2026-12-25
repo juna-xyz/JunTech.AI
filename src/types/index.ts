@@ -1,4 +1,4 @@
-export type ActiveTab = 'dashboard' | 'analyzer' | 'qris' | 'quiz';
+export type ActiveTab = 'dashboard' | 'analyzer' | 'qris' | 'quiz' | 'blueprint';
 
 export type AnalyzerInputMode = 'text' | 'url' | 'screenshot';
 
@@ -277,4 +277,56 @@ export interface QrisSamplePreset {
   expectedStoreHintId?: string;
   expectedStoreHintEn?: string;
   payload: string;
+}
+
+export type BlueprintLang = 'id' | 'en';
+
+export type BlueprintAgent = 'claude-code' | 'antigravity' | 'cursor' | 'codex';
+
+export type SkillCategory = 'engineering' | 'design' | 'qa';
+
+export interface BlueprintSkill {
+  id: string;
+  name: string;
+  category: SkillCategory;
+  isCustom?: boolean;
+  summary: string;
+  rules: string[];
+}
+
+export interface BlueprintStackEntry {
+  id: string;
+  name: string;
+  role: string;
+  /** Only ever set from a Context7 search result, e.g. "/vercel/next.js". */
+  libraryId?: string;
+  version?: string;
+}
+
+export interface BlueprintState {
+  id: string;
+  updatedAt: string;
+  outputLang: BlueprintLang;
+  agent: BlueprintAgent;
+  presetId: string;
+  projectName: string;
+  idea: string;
+  goal: string;
+  users: string;
+  features: string[];
+  outOfScope: string[];
+  constraints: string[];
+  lookAndFeel: string;
+  /** Empty means the agent picks the stack and verifies it. */
+  stack: BlueprintStackEntry[];
+  enabledSkillIds: string[];
+  customSkills: BlueprintSkill[];
+  includeContext7: boolean;
+  /** The agent may ask up to three questions before building. */
+  askFirst: boolean;
+}
+
+export interface BlueprintKeys {
+  gemini: string;
+  context7: string;
 }
