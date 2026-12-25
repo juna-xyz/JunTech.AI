@@ -1,5 +1,6 @@
 import { handleGeminiAnalyze } from '../server/geminiProxyHandler.js';
 import { createRateLimiter, extractClientIp } from '../server/rateLimiter.js';
+import { isJsonContentType } from '../server/requestGuard.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 const analyzeRateLimiter = createRateLimiter({
@@ -7,14 +8,14 @@ const analyzeRateLimiter = createRateLimiter({
   maxRequests: 12,
 });
 
-class PayloadTooLargeError extends Error {
+export class PayloadTooLargeError extends Error {
   constructor() {
     super('Request body exceeds 16KB limit.');
     this.name = 'PayloadTooLargeError';
   }
 }
 
-async function readBodyTextWithLimit(request: Request, maxBytes: number): Promise<string> {
+export async function readBodyTextWithLimit(request: Request, maxBytes: number): Promise<string> {
   if (!request.body) {
     return '';
   }
@@ -65,6 +66,13 @@ export default {
           status: 405,
           headers: { Allow: 'POST' },
         }
+      );
+    }
+
+    if (!isJsonContentType(request.headers.get('content-type'))) {
+      return Response.json(
+        { configured: false, available: false, error: 'Content-Type must be application/json.' },
+        { status: 415 }
       );
     }
 
