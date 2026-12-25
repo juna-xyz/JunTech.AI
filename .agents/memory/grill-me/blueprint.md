@@ -99,6 +99,8 @@ Belum diverifikasi: jawaban Gemini yang sukses dengan key nyata, karena tidak ad
 | Isi otomatis menimpa peran teknologi yang diketik user | `mergeSuggestion` membandingkan nama dan peran |
 | Proyek tanpa nama hilang saat membuat proyek baru, dan teks yang dihapus tetap tersimpan di riwayat | Riwayat mengikuti perubahan isi, bukan hanya nama dan ide |
 | Dua tab saling menimpa tulisan | Tab mengambil draft yang lebih baru lewat event `storage` |
+| Gemini sesaat menjawab 503 saat ramai (1 dari 3 permintaan pada uji production) | Isi otomatis mengulang sampai 2 kali di dalam batas 12 detik |
+| Analyzer dan scan screenshot memanggil Gemini tanpa batas waktu | Timeout 1 detik lebih cepat dari batas tunggu browser |
 | Key Context7 milik server yang rusak mematikan pencarian untuk semua orang | Pencarian diulang tanpa key |
 | Ide yang diawali `<!--` menyembunyikan bagian setelahnya, backslash merusak kolom tabel | Escape tambahan di compiler |
 

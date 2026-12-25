@@ -114,3 +114,17 @@ test('the sanitizer caps lengths and item counts', () => {
   assert.equal(result?.stack.length, 6);
   assert.deepEqual(result?.stack[0], { name: 'z'.repeat(80), role: '' });
 });
+
+test('retries a short overload and gives up after three attempts', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', ((run: () => void) => { run(); return 0; }) as unknown as typeof setTimeout);
+  let failures = 1;
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
+    failures-- > 0 ? new Response('{}', { status: 503 }) : gemini('{"goal":"Tujuan"}')
+  );
+  assert.equal((await handleBlueprintExpand(validBody, KEY)).status, 200);
+  assert.equal(fetchMock.mock.callCount(), 2);
+
+  failures = 99;
+  assert.equal((await handleBlueprintExpand(validBody, KEY)).status, 503);
+  assert.equal(fetchMock.mock.callCount(), 5);
+});

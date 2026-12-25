@@ -53,3 +53,10 @@ test('sends only risk and recognized indicators from the client through to Gemin
   assert.deepEqual(await explainWithGemini(report, undefined, 'en', { originalText: message }), result);
   assert.equal(sentToGemini, true);
 });
+
+test('limits how long it waits for Gemini', async (t) => {
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 503 }));
+  await handleGeminiAnalyze({ riskLevel: 'HIGH', indicatorIds: ['ind-urgency'], language: 'id' }, 'AIza-secret-value');
+  const [, init] = fetchMock.mock.calls[0].arguments as unknown as [string, RequestInit];
+  assert.ok(init.signal instanceof AbortSignal);
+});

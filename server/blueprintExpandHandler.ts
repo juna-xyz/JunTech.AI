@@ -16,6 +16,8 @@ export interface BlueprintExpandResult {
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const UPSTREAM_TIMEOUT_MS = 12_000;
+// Gemini often answers 503 for a moment under load. All attempts share the 12 second limit.
+const OVERLOAD_RETRY_DELAYS_MS = [600, 1500];
 const MIN_IDEA_LENGTH = 10;
 const MAX_IDEA_LENGTH = 3000;
 
@@ -139,7 +141,7 @@ export async function handleBlueprintExpand(
   ].join('\n');
 
   try {
-    const response = await fetch(url, {
+    const init: RequestInit = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
       body: JSON.stringify({
@@ -152,7 +154,13 @@ export async function handleBlueprintExpand(
         },
       }),
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-    });
+    };
+    let response = await fetch(url, init);
+    for (const delay of OVERLOAD_RETRY_DELAYS_MS) {
+      if (response.status !== 503) break;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      response = await fetch(url, init);
+    }
 
     if (response.status === 429) {
       return failure(

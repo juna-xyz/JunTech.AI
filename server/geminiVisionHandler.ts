@@ -274,6 +274,8 @@ export async function handleGeminiVisionScan(
           temperature: 0.1,
         },
       }),
+      // The browser stops waiting after 25 seconds, so a longer call only burns server time
+      signal: AbortSignal.timeout(24_000),
     });
 
     if (!response.ok) {
