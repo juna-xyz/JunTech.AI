@@ -163,6 +163,8 @@ ${findings}`;
           temperature: 0.2,
         },
       }),
+      // The browser stops waiting after 15 seconds, so a longer call only burns server time
+      signal: AbortSignal.timeout(14_000),
     });
 
     if (!response.ok) {
