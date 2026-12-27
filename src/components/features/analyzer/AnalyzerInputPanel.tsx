@@ -68,7 +68,7 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
 
       {inputMode !== 'screenshot' && (
         <p className="flex items-start gap-2 text-sm text-ink-muted leading-relaxed">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
           <span>{t('privacyNoticeDesc')}</span>
         </p>
       )}
@@ -139,7 +139,7 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
       )}
 
       <div className="pt-3 border-t border-hairline flex items-start gap-2 text-xs text-ink-muted">
-        <Lock className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
+        <Lock className="w-3.5 h-3.5 text-ink-muted shrink-0 mt-0.5" aria-hidden="true" />
         <span>{inputMode === 'screenshot' ? t('screenshotPrivacyFooter') : t('privacyPill')}</span>
       </div>
     </Card>

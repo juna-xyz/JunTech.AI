@@ -2,12 +2,14 @@
   const root = document.documentElement;
 
   try {
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
     const savedTheme = localStorage.getItem('juntech_theme');
     if (savedTheme === 'light') {
       root.classList.remove('dark');
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#F7F8FA');
+      themeMeta?.setAttribute('content', '#F5F5F2');
     } else {
       root.classList.add('dark');
+      themeMeta?.setAttribute('content', '#101820');
     }
 
     const savedMotion = localStorage.getItem('juntech_reduced_motion');

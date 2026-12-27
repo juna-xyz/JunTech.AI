@@ -30,7 +30,7 @@ const Section: React.FC<SectionProps> = ({ number, title, help, children }) => (
   <section aria-labelledby={`bp-section-${number}`} className="space-y-5 p-5 sm:p-6">
     <div className="space-y-1.5">
       <h2 id={`bp-section-${number}`} className="flex items-baseline gap-2.5 text-xl font-bold tracking-tight text-ink">
-        <span className="tabular-nums text-accent">{number}</span>
+        <span className="tabular-nums text-ink-muted">{number}</span>
         {title}
       </h2>
       <p className="max-w-[60ch] text-sm leading-relaxed text-ink-muted">{help}</p>

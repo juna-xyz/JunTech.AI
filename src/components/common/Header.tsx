@@ -45,10 +45,8 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
             className="col-start-1 row-start-1 inline-flex min-h-14 min-w-0 items-center justify-self-start gap-2.5 rounded-control font-bold tracking-tight text-ink sm:min-h-16"
             aria-label={`JunTech.AI · ${t('navHome')}`}
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-cta text-cta-ink">
-              <ShieldCheck className="size-[18px]" aria-hidden="true" />
-            </span>
-            <span className="text-[17px] sm:text-lg">JunTech<span className="text-accent">.AI</span></span>
+            <ShieldCheck className="size-[22px] shrink-0 text-ink" aria-hidden="true" />
+            <span className="text-[17px] sm:text-lg">JunTech<span className="text-ink-muted">.AI</span></span>
           </a>
 
           <nav

@@ -47,7 +47,7 @@ export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({ onTe
                   onClick={() => setExpandedId(isExpanded ? null : tactic.id)}
                   className="group grid w-full cursor-pointer grid-cols-[2rem_1fr_auto] items-center gap-2 rounded-control py-4 text-left focus-ring sm:grid-cols-[3rem_1fr_auto] sm:gap-3 sm:py-5"
                 >
-                  <Icon className="ml-0.5 h-5 w-5 text-accent" aria-hidden="true" />
+                  <Icon className="ml-0.5 h-5 w-5 text-ink-muted" aria-hidden="true" />
                   <span className="text-base font-semibold text-ink transition-colors group-hover:text-accent sm:text-lg">{title}</span>
                   <ChevronDown className={`h-4 w-4 text-ink-muted transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
@@ -60,7 +60,7 @@ export const ThreatTacticsSection: React.FC<ThreatTacticsSectionProps> = ({ onTe
                     <div>
                       <dt className="mb-1 font-semibold text-ink">{copy.tacticSigns}</dt>
                       <dd>
-                        <ul className="list-disc space-y-1 pl-4 marker:text-accent">
+                        <ul className="list-disc space-y-1 pl-4 marker:text-ink-subtle">
                           {redFlags.map((flag) => <li key={flag}>{flag}</li>)}
                         </ul>
                       </dd>

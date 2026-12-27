@@ -35,7 +35,7 @@ export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenIn
       <div className="min-w-0 lg:col-span-7">
         <h1 id="dashboard-heading" className="text-[clamp(2.25rem,11.8vw,2.875rem)] font-extrabold leading-[0.99] tracking-[-0.04em] text-ink sm:text-[clamp(2.875rem,7vw,5.25rem)] lg:text-[clamp(3.75rem,6.1vw,5.25rem)]">
           {copy.headingLead}{' '}
-          <span className="block text-accent">{copy.headingAccent}</span>
+          <span className="block">{copy.headingAccent}</span>
         </h1>
         <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-ink-secondary sm:mt-5 sm:text-lg">
           {copy.guidance}
@@ -88,7 +88,7 @@ export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenIn
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <p id="teaser-privacy" className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted sm:max-w-56">
-                <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
                 {copy.privacy}
               </p>
             </div>
@@ -150,7 +150,7 @@ function TeaserPhoto() {
         </div>
       )}
       <figcaption className="flex items-center gap-3 px-4 py-3.5 text-sm font-semibold text-ink sm:px-5 sm:text-base">
-        <span className="h-px w-6 shrink-0 bg-accent" aria-hidden="true" />
+        <span className="h-px w-6 shrink-0 bg-hairline-strong" aria-hidden="true" />
         Think Before You Click.
       </figcaption>
     </figure>

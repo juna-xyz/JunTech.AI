@@ -35,7 +35,7 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
       case 'MALICIOUS_LINK':
         return <FileCode className="w-4 h-4 text-risk-high shrink-0" aria-hidden="true" />;
       case 'FINANCIAL_LURE':
-        return <Gift className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />;
+        return <Gift className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />;
       case 'IMPERSONATION':
         return <Building className="w-4 h-4 text-risk-medium shrink-0" aria-hidden="true" />;
       case 'SECRECY':
@@ -54,7 +54,7 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
       case 'FEAR':
         return <AlertTriangle className="w-4 h-4 text-risk-high shrink-0" aria-hidden="true" />;
       case 'REWARD_BAIT':
-        return <Gift className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />;
+        return <Gift className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />;
       case 'SECRECY':
         return <Lock className="w-4 h-4 text-risk-high shrink-0" aria-hidden="true" />;
       default:
@@ -105,7 +105,7 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
                   {ind.detectedSnippet && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                       <span className="text-xs text-ink-muted">{t('triggerWordLabel')}</span>
-                      <code className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline font-semibold text-accent break-all">
+                      <code className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline font-semibold text-ink break-all">
                         "{ind.detectedSnippet}"
                       </code>
                     </div>

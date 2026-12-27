@@ -78,7 +78,7 @@ export const QrisInspectorScreen: React.FC = () => {
           {t('qrisDesc')}
         </p>
         <p className="flex items-start gap-2 text-sm text-ink-muted">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
           <span>{t('qrisOfflinePill')} · {t('qrisEphemeralPill')}</span>
         </p>
       </header>

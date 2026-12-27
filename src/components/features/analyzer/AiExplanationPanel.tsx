@@ -117,19 +117,19 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
     <div className="border-t-2 border-dashed border-hairline-strong pt-6 space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+          <Sparkles className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
           <h3 className="text-xs font-bold text-ink uppercase tracking-wider">{t('aiTitle')}</h3>
         </div>
-        <span className="text-[11px] text-accent font-medium bg-accent-soft px-2.5 py-0.5 rounded-badge border border-accent-border">
+        <span className="text-[11px] text-ink-muted font-medium bg-surface-muted px-2.5 py-0.5 rounded-badge border border-hairline">
           {t('aiOptional')}
         </span>
       </div>
 
       {aiStatus === 'idle' && (
-        <Card variant="surface" className="border-brand-border space-y-3.5">
+        <Card variant="surface" className="border-hairline-strong space-y-3.5">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center shrink-0 mt-0.5">
-              <Sparkles className="w-4 h-4 text-brand" aria-hidden="true" />
+            <div className="w-9 h-9 rounded-control bg-surface-elevated border border-hairline flex items-center justify-center shrink-0 mt-0.5">
+              <Sparkles className="w-4 h-4 text-ink-muted" aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <p className="text-xs sm:text-sm font-bold text-ink">{t('aiConsentPrompt')}</p>

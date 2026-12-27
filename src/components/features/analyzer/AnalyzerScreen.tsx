@@ -82,7 +82,7 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
         <section aria-label={t('evidenceStatusTitle')} className="lg:col-span-7 lg:row-span-2 min-w-0">
           {uiState === 'empty' && (
             <Card variant="muted" className="text-center py-14 px-6 space-y-3">
-              <FileText className="h-7 w-7 text-accent mx-auto" aria-hidden="true" />
+              <FileText className="h-7 w-7 text-ink-muted mx-auto" aria-hidden="true" />
               <h2 className="text-lg font-semibold text-ink">{t('emptyTitle')}</h2>
               <p className="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
                 {t('emptyDesc')}

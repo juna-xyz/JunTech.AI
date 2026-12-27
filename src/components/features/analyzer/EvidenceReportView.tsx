@@ -49,7 +49,7 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
             <Badge riskLevel={report.riskLevel} className="text-xs py-1 px-3" />
             <h2 className="text-xl font-bold text-ink tracking-tight">{report.summaryHeading}</h2>
             <div className="flex items-start gap-1.5 text-xs text-ink-muted">
-              <Cpu className="w-3.5 h-3.5 mt-0.5 text-accent shrink-0" aria-hidden="true" />
+              <Cpu className="w-3.5 h-3.5 mt-0.5 text-ink-muted shrink-0" aria-hidden="true" />
               <span>{t('heuristicDetectionLabel')} · {report.analyzedAt}</span>
             </div>
           </div>
@@ -86,10 +86,10 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
 
       {/* 1b. Ephemeral Vision Extraction Strip (when analyzed from Screenshot) */}
       {screenshotMeta && (
-        <Card variant="muted" className="space-y-2.5 border-accent-border">
+        <Card variant="muted" className="space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2 text-xs font-bold text-ink">
-              <Image className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+              <Image className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
               <span>{t('screenshotMetaTitle')}</span>
             </div>
             <span className="text-xs text-ink-muted">

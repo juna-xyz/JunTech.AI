@@ -25,7 +25,7 @@ export const MitigationChecklistCard: React.FC<MitigationChecklistCardProps> = (
     <div className="space-y-5">
       <Card className="space-y-2.5">
         <div className="flex items-center gap-2 pb-2 border-b border-hairline">
-          <Lightbulb className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+          <Lightbulb className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
           <h3 className="text-base font-semibold text-ink">
             {t('whyDangerousTitle')}
           </h3>
@@ -76,7 +76,7 @@ export const MitigationChecklistCard: React.FC<MitigationChecklistCardProps> = (
       </Card>
 
       <div className="p-3.5 rounded-control bg-surface-muted text-xs text-ink-muted flex items-start gap-2.5 border border-hairline">
-        <Info className="w-4 h-4 text-brand shrink-0 mt-0.5" aria-hidden="true" />
+        <Info className="w-4 h-4 text-ink-muted shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">{detectionBoundaryNote}</p>
       </div>
     </div>
