@@ -39,9 +39,9 @@ export const ScanHistoryPanel: React.FC<ScanHistoryPanelProps> = ({
                 <Badge riskLevel={entry.riskLevel} className="text-[10px] py-0.5 px-2" />
                 <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
                   {entry.mode === 'url' ? (
-                    <Link2 className="w-3 h-3 text-brand" aria-hidden="true" />
+                    <Link2 className="w-3 h-3 text-ink-muted" aria-hidden="true" />
                   ) : entry.mode === 'screenshot' ? (
-                    <Image className="w-3 h-3 text-accent" aria-hidden="true" />
+                    <Image className="w-3 h-3 text-ink-muted" aria-hidden="true" />
                   ) : (
                     <MessageSquare className="w-3 h-3 text-ink-muted" aria-hidden="true" />
                   )}

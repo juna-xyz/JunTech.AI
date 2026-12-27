@@ -66,7 +66,7 @@ export const QrisReportView: React.FC<QrisReportViewProps> = ({
   if (!report) {
     return (
       <Card variant="muted" className="text-center py-14 px-6 space-y-3">
-        <QrCode className="h-7 w-7 text-accent mx-auto" aria-hidden="true" />
+        <QrCode className="h-7 w-7 text-ink-muted mx-auto" aria-hidden="true" />
         <h2 className="text-lg font-semibold text-ink">{t('qrisEmptyTitle')}</h2>
         <p className="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
           {t('qrisEmptyDesc')}
@@ -130,7 +130,7 @@ export const QrisReportView: React.FC<QrisReportViewProps> = ({
       {report.payloadType === 'PLAIN_TEXT' && (
         <Card className="space-y-2.5">
           <div className="flex items-center gap-2 text-base font-semibold text-ink">
-            <FileText className="w-4 h-4 text-brand" aria-hidden="true" />
+            <FileText className="w-4 h-4 text-ink-muted" aria-hidden="true" />
             <span>{t('qrisPlainTextTitle')}</span>
           </div>
           <p className="text-sm text-ink-secondary bg-surface-muted border border-hairline rounded-badge p-3 break-words leading-relaxed">
@@ -153,7 +153,7 @@ export const QrisReportView: React.FC<QrisReportViewProps> = ({
                   ) : flag.severity === 'WARNING' ? (
                     <AlertTriangle className="w-3.5 h-3.5 text-risk-medium shrink-0" aria-hidden="true" />
                   ) : (
-                    <Info className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
+                    <Info className="w-3.5 h-3.5 text-ink-muted shrink-0" aria-hidden="true" />
                   )}
                   <span>{flag.label}</span>
                 </div>

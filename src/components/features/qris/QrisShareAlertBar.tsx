@@ -60,7 +60,7 @@ export const QrisShareAlertBar: React.FC<QrisShareAlertBarProps> = ({
       className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
     >
       <div className="flex items-start gap-2.5 min-w-0">
-        <div className="w-8 h-8 rounded-control bg-brand-soft border border-brand-border flex items-center justify-center text-brand shrink-0">
+        <div className="w-8 h-8 rounded-control bg-surface-elevated border border-hairline flex items-center justify-center text-ink-muted shrink-0">
           <Share2 className="w-4 h-4" aria-hidden="true" />
         </div>
         <div className="space-y-0.5 min-w-0">

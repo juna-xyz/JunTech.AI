@@ -18,7 +18,7 @@ export const TeaserPreviewCard: React.FC<TeaserPreviewCardProps> = ({ inputText,
   return (
     <section aria-labelledby="teaser-evidence-heading" className="animate-cg-fade-up rounded-card border border-hairline bg-surface">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline px-4 py-3.5 sm:px-5">
-        <Fingerprint className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+        <Fingerprint className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
         <h2 id="teaser-evidence-heading" className="mr-auto text-base font-semibold text-ink">{copy.evidenceTitle}</h2>
         <Badge riskLevel={report.riskLevel} />
       </header>
@@ -38,7 +38,7 @@ export const TeaserPreviewCard: React.FC<TeaserPreviewCardProps> = ({ inputText,
       </div>
 
       <div className="flex items-start gap-2.5 border-t border-hairline px-4 py-4 text-sm leading-relaxed sm:px-5">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
         <div>
           <h3 className="font-semibold text-ink">{copy.nextStep}</h3>
           <p className="mt-0.5 text-ink-secondary">{report.safeNextSteps[0]}</p>

@@ -59,7 +59,7 @@ export const QrisMerchantAnatomyCard: React.FC<QrisMerchantAnatomyCardProps> = (
     <Card className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-hairline">
         <div className="flex items-center gap-2">
-          <Store className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+          <Store className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
           <h3 className="text-base font-semibold text-ink">
             {t('qrisAnatomyTitle')}
           </h3>
@@ -95,7 +95,7 @@ export const QrisMerchantAnatomyCard: React.FC<QrisMerchantAnatomyCardProps> = (
         </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
           <span className="inline-flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
+            <MapPin className="w-3.5 h-3.5 text-ink-muted shrink-0" aria-hidden="true" />
             <span>
               {t('qrisMerchantCityLabel')}: <strong className="text-ink">{qris.merchantCity || '-'}</strong>
             </span>
@@ -109,7 +109,7 @@ export const QrisMerchantAnatomyCard: React.FC<QrisMerchantAnatomyCardProps> = (
           htmlFor="qris-store-match-input"
           className="flex items-center gap-1.5 text-sm font-semibold text-ink"
         >
-          <SearchCheck className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+          <SearchCheck className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
           <span>{t('qrisStoreCheckLabel')}</span>
         </label>
         <input

@@ -47,7 +47,7 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
    - Pencarian teknologi memakai Context7 (`/api/context7-search`, `CONTEXT7_API_KEY` opsional), dan isian otomatis memakai Gemini (`/api/blueprint-expand`, `GEMINI_API_KEY`). Pengguna juga bisa memakai key sendiri, yang hanya disimpan di peramban dan dikirim lewat header.
 6. **Dukungan PWA Offline & Dual-Theme (`Header Quick-Toggle` & `/settings`)**:
    - **PWA Installable (`manifest.webmanifest` + `sw.js` + Shortcut `/qris`):** Setelah pemasangan awal berhasil saat online, kerangka aplikasi, analisis heuristik, pengecekan tautan dan QRIS, serta kuis tersedia secara offline. Penjelasan Gemini dan ekstraksi teks dari screenshot memerlukan koneksi.
-   - Pergantian Bahasa **Indonesia ↔ English** dan tema **Deep Slate** (`#0B0F17` / `#131A26` / `#3B82F6` / `#93C5FD`) ↔ **Swiss Light** (`#F7F8FA` / `#FFFFFF` / `#1D4ED8`).
+   - Pergantian Bahasa **Indonesia ↔ English** dan tema **Slate & Glacier** (`#101820` / `#1B2732` / `#79C7E3`) ↔ **Ink & Glacier** (`#F5F5F2` / `#FFFFFF` / `#17627C`).
 
 ---
 
@@ -63,14 +63,15 @@ Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis 
 
 ### Sistem Token Warna Dual-Theme
 
-| Peran Token | Deep Slate (Dark Mode) | Swiss Light (Light Mode) | Penggunaan |
+| Peran Token | Slate & Glacier (Dark Mode) | Ink & Glacier (Light Mode) | Penggunaan |
 | :--- | :--- | :--- | :--- |
-| Canvas Utama | `#0B0F17` | `#F7F8FA` | Background utama halaman |
-| Permukaan Kartu | `#131A26` | `#FFFFFF` | Kartu, panel analisis, modal (dengan hairline `1px`) |
-| Primary Brand | `#3B82F6` | `#1D4ED8` | Tombol CTA utama, tab aktif, ikon merek |
-| Secondary Accent | `#93C5FD` | `#1D4ED8` | Highlight informasi & penekanan heading |
-| High-Risk / Trigger | `#FB7185` | `#BE123C` / `#D97706` | Peringatan kritis & kata pemicu teks |
-| Safe / Education Accent | `#34D399` | `#059669` | Status aman, checklist selesai, feedback aman |
+| Canvas Utama | `#101820` | `#F5F5F2` | Background utama halaman |
+| Permukaan Kartu | `#1B2732` | `#FFFFFF` | Kartu, panel analisis, modal (dengan hairline `1px`) |
+| Accent & CTA | `#79C7E3` | `#17627C` | Tombol utama, tab dan navigasi aktif, tautan, focus ring |
+| Teks di atas CTA | `#101820` | `#FFFFFF` | Label tombol utama dan tab aktif |
+| Risiko Tinggi (Brick) | `#E58074` | `#A93226` | Peringatan kritis |
+| Risiko Sedang (Ochre) | `#E0AE52` | `#A66310` | Peringatan sedang |
+| Risiko Rendah (Leaf) | `#78BD86` | `#2E6E40` | Status aman, checklist selesai, feedback aman |
 
 ---
 

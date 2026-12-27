@@ -4,61 +4,61 @@
 
 :root {
   color-scheme: light;
-  /* Swiss Editorial Light + Klein Blue */
-  --color-canvas: #F7F8FA;
+  /* Ink & Glacier (Editorial Paper + Industrial Ink) */
+  --color-canvas: #F5F5F2;
   --color-surface: #FFFFFF;
-  --color-surface-elevated: #F1F5F9;
-  --color-surface-muted: #F8FAFC;
+  --color-surface-elevated: #ECECE7;
+  --color-surface-muted: #F0F0EC;
 
   /* Structural Hairlines & Typography Ink */
-  --color-hairline: #E2E8F0;
-  --color-hairline-strong: #CBD5E1;
-  --color-ink: #0F172A;
-  --color-ink-secondary: #334155;
-  --color-ink-muted: #475569;
-  --color-ink-subtle: #5B6B80;
+  --color-hairline: #DDDFDA;
+  --color-hairline-strong: #C5C8C2;
+  --color-ink: #171A21;
+  --color-ink-secondary: #323741;
+  --color-ink-muted: #505662;
+  --color-ink-subtle: #5D6470;
 
-  /* Primary Brand (Klein Blue) & Secondary Accent */
-  --color-brand: #1D4ED8;
-  --color-brand-hover: #1E40AF;
-  --color-brand-soft: #EFF6FF;
-  --color-brand-border: #BFDBFE;
-  --color-brand-deep: #1E3A8A;
-  --color-brand-highlight: #1D4ED8;
+  /* Primary Brand & Accent (Deep Glacier · H195) */
+  --color-brand: #17627C;
+  --color-brand-hover: #124E63;
+  --color-brand-soft: #E6F2F6;
+  --color-brand-border: #B3D5E1;
+  --color-brand-deep: #0F4356;
+  --color-brand-highlight: #17627C;
 
-  --color-accent: #1D4ED8;
-  --color-accent-soft: #EFF6FF;
-  --color-accent-border: #BFDBFE;
-  --color-cta: #214CD2;
-  --color-cta-hover: #1E3FAF;
+  --color-accent: #17627C;
+  --color-accent-soft: #E6F2F6;
+  --color-accent-border: #B3D5E1;
+  --color-cta: #17627C;
+  --color-cta-hover: #124E63;
   --color-cta-ink: #FFFFFF;
-  --color-control-line: #8593A7;
-  --color-danger-fill: #BE123C;
+  --color-control-line: #7A8087;
+  --color-danger-fill: #A93226;
 
-  /* Semantic Qualitative Risk Colors */
-  --color-risk-high: #BE123C;
-  --color-risk-high-ink: #9F1239;
-  --color-risk-high-soft: #FFF1F2;
-  --color-risk-high-border: #FECDD3;
+  /* Semantic Qualitative Risk Colors (Brick · Ochre · Leaf) */
+  --color-risk-high: #A93226;
+  --color-risk-high-ink: #8F271D;
+  --color-risk-high-soft: #FAEDEB;
+  --color-risk-high-border: #E7BEB8;
 
-  --color-risk-medium: #D97706;
-  --color-risk-medium-ink: #9A4D05;
-  --color-risk-medium-soft: #FFFBEB;
-  --color-risk-medium-border: #FDE68A;
+  --color-risk-medium: #A66310;
+  --color-risk-medium-ink: #7E4A08;
+  --color-risk-medium-soft: #FAF2E4;
+  --color-risk-medium-border: #E4CA9E;
 
-  --color-risk-low: #059669;
-  --color-risk-low-ink: #047857;
-  --color-risk-low-soft: #ECFDF5;
-  --color-risk-low-border: #A7F3D0;
+  --color-risk-low: #2E6E40;
+  --color-risk-low-ink: #235631;
+  --color-risk-low-soft: #EBF4ED;
+  --color-risk-low-border: #B6D5BE;
 
   /* High-Contrast Trigger Word Highlight Tokens */
-  --color-trigger-crit-bg: #FFE4E6;
-  --color-trigger-crit-ink: #9F1239;
-  --color-trigger-crit-border: #FDA4AF;
+  --color-trigger-crit-bg: #F7DFDC;
+  --color-trigger-crit-ink: #822017;
+  --color-trigger-crit-border: #D99991;
 
-  --color-trigger-warn-bg: #FEF3C7;
-  --color-trigger-warn-ink: #92400E;
-  --color-trigger-warn-border: #F59E0B;
+  --color-trigger-warn-bg: #F5E6C8;
+  --color-trigger-warn-ink: #734206;
+  --color-trigger-warn-border: #D4A857;
 
   /* Corner Radii */
   --radius-badge: 6px;
@@ -67,68 +67,68 @@
   --radius-modal: 20px;
 
   /* Minimal Hairline Elevation */
-  --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-  --shadow-popover: 0 12px 28px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-subtle: 0 1px 2px rgba(23, 26, 33, 0.04);
+  --shadow-card: 0 1px 3px rgba(23, 26, 33, 0.05), 0 1px 2px rgba(23, 26, 33, 0.02);
+  --shadow-popover: 0 12px 28px rgba(23, 26, 33, 0.10), 0 2px 6px rgba(23, 26, 33, 0.04);
 }
 
 .dark {
   color-scheme: dark;
-  /* Deep Slate & Sapphire + Ice Periwinkle */
-  --color-canvas: #0B0F17;
-  --color-surface: #131A26;
-  --color-surface-elevated: #1A2333;
-  --color-surface-muted: #0F1520;
+  /* Slate & Glacier (Industrial Slate + Glacier) */
+  --color-canvas: #101820;
+  --color-surface: #1B2732;
+  --color-surface-elevated: #233240;
+  --color-surface-muted: #151F29;
 
   /* Structural Hairlines & Typography Ink */
-  --color-hairline: rgba(255, 255, 255, 0.08);
-  --color-hairline-strong: rgba(255, 255, 255, 0.14);
-  --color-ink: #F8FAFC;
-  --color-ink-secondary: #CBD5E1;
-  --color-ink-muted: #A8B3C3;
-  --color-ink-subtle: #98A5B7;
+  --color-hairline: rgba(234, 240, 244, 0.10);
+  --color-hairline-strong: rgba(234, 240, 244, 0.18);
+  --color-ink: #EAF0F4;
+  --color-ink-secondary: #C5D2DC;
+  --color-ink-muted: #9BAAB8;
+  --color-ink-subtle: #8FA0B0;
 
-  /* Sapphire Blue Primary & Ice Periwinkle Accent */
-  --color-brand: #3B82F6;
-  --color-brand-hover: #2563EB;
-  --color-brand-soft: rgba(59, 130, 246, 0.14);
-  --color-brand-border: rgba(59, 130, 246, 0.30);
-  --color-brand-deep: #1D4ED8;
-  --color-brand-highlight: #93C5FD;
+  /* Primary Brand & Accent (Glacier · H196) */
+  --color-brand: #79C7E3;
+  --color-brand-hover: #93D4EB;
+  --color-brand-soft: rgba(121, 199, 227, 0.14);
+  --color-brand-border: rgba(121, 199, 227, 0.30);
+  --color-brand-deep: #17627C;
+  --color-brand-highlight: #79C7E3;
 
-  --color-accent: #93C5FD;
-  --color-accent-soft: rgba(147, 197, 253, 0.10);
-  --color-accent-border: rgba(147, 197, 253, 0.22);
-  --color-cta: #2C62E0;
-  --color-cta-hover: #2D68E7;
-  --color-cta-ink: #FFFFFF;
-  --color-control-line: #687A94;
-  --color-danger-fill: #BE123C;
+  --color-accent: #79C7E3;
+  --color-accent-soft: rgba(121, 199, 227, 0.12);
+  --color-accent-border: rgba(121, 199, 227, 0.26);
+  --color-cta: #79C7E3;
+  --color-cta-hover: #93D4EB;
+  --color-cta-ink: #101820;
+  --color-control-line: #6B8094;
+  --color-danger-fill: #B5382C;
 
-  /* Semantic Qualitative Risk Colors */
-  --color-risk-high: #FB7185;
-  --color-risk-high-ink: #FB7185;
-  --color-risk-high-soft: rgba(251, 113, 133, 0.14);
-  --color-risk-high-border: rgba(251, 113, 133, 0.32);
+  /* Semantic Qualitative Risk Colors (Brick · Ochre · Leaf) */
+  --color-risk-high: #E58074;
+  --color-risk-high-ink: #EE988E;
+  --color-risk-high-soft: rgba(229, 128, 116, 0.14);
+  --color-risk-high-border: rgba(229, 128, 116, 0.34);
 
-  --color-risk-medium: #FBBF24;
-  --color-risk-medium-ink: #FBBF24;
-  --color-risk-medium-soft: rgba(251, 191, 36, 0.12);
-  --color-risk-medium-border: rgba(251, 191, 36, 0.28);
+  --color-risk-medium: #E0AE52;
+  --color-risk-medium-ink: #E6BA6A;
+  --color-risk-medium-soft: rgba(224, 174, 82, 0.14);
+  --color-risk-medium-border: rgba(224, 174, 82, 0.32);
 
-  --color-risk-low: #34D399;
-  --color-risk-low-ink: #34D399;
-  --color-risk-low-soft: rgba(52, 211, 153, 0.12);
-  --color-risk-low-border: rgba(52, 211, 153, 0.28);
+  --color-risk-low: #78BD86;
+  --color-risk-low-ink: #8BC998;
+  --color-risk-low-soft: rgba(120, 189, 134, 0.14);
+  --color-risk-low-border: rgba(120, 189, 134, 0.32);
 
   /* High-Contrast Trigger Word Highlight Tokens */
-  --color-trigger-crit-bg: rgba(251, 113, 133, 0.16);
-  --color-trigger-crit-ink: #FB7185;
-  --color-trigger-crit-border: rgba(251, 113, 133, 0.40);
+  --color-trigger-crit-bg: rgba(229, 128, 116, 0.18);
+  --color-trigger-crit-ink: #F2A79E;
+  --color-trigger-crit-border: rgba(229, 128, 116, 0.42);
 
-  --color-trigger-warn-bg: rgba(251, 191, 36, 0.14);
-  --color-trigger-warn-ink: #FBBF24;
-  --color-trigger-warn-border: rgba(251, 191, 36, 0.34);
+  --color-trigger-warn-bg: rgba(224, 174, 82, 0.16);
+  --color-trigger-warn-ink: #ECC47A;
+  --color-trigger-warn-border: rgba(224, 174, 82, 0.38);
 
   /* Flat Hairline Elevation */
   --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.24);
@@ -147,6 +147,9 @@
     color: var(--color-ink);
     caret-color: var(--color-accent);
     text-underline-offset: 0.2em;
+    transition:
+      background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 180ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   h1, h2 {
@@ -184,7 +187,7 @@
 }
 
 .settings-dialog::backdrop {
-  background: rgba(9, 15, 26, 0.68);
+  background: rgba(16, 24, 32, 0.72);
 }
 
 .qris-scan-line {
@@ -198,7 +201,7 @@
   position: absolute;
   inset: 50% 0 auto;
   height: 2px;
-  background-color: #93C5FD;
+  background-color: var(--color-accent);
   animation: qrisSweep 2.8s ease-in-out infinite alternate;
   content: '';
 }
@@ -256,7 +259,8 @@
   animation: cgModalIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Reduced motion support (OS preference + explicit Settings toggle) */
+/* Reduced motion support (OS preference + explicit Settings toggle).
+   Also covers the theme fade on body, so every surface switches together. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

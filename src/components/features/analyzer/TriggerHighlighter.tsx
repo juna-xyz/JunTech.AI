@@ -111,7 +111,7 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
           </div>
         ) : (
           <p className="text-[11px] text-ink-muted flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
+            <Info className="w-3.5 h-3.5 text-ink-muted shrink-0" aria-hidden="true" />
             <span>{t('noTriggerSelectedHint')}</span>
           </p>
         )

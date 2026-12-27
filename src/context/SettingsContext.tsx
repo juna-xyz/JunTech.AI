@@ -38,7 +38,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const saved = localStorage.getItem(STORAGE_KEY_THEME);
       if (saved === 'light' || saved === 'dark') return saved;
     } catch {
-      // Fallback to Deep Slate default
+      // Fallback to Slate & Glacier default
     }
     return 'dark';
   });
@@ -71,7 +71,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#0B0F17' : '#F7F8FA');
+      themeMeta.setAttribute('content', theme === 'dark' ? '#101820' : '#F5F5F2');
     }
 
     try {

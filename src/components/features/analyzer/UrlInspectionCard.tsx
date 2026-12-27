@@ -20,13 +20,13 @@ export const UrlInspectionCard: React.FC<UrlInspectionCardProps> = ({ inspection
     <Card className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-hairline">
         <div className="flex items-center gap-2">
-          <Link2 className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+          <Link2 className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
           <h3 className="text-base font-semibold text-ink">
             {t('urlInspectorTitle')} ({inspections.length})
           </h3>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-          <Lock className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
+          <Lock className="w-3.5 h-3.5 text-ink-muted shrink-0" aria-hidden="true" />
           <span>{t('urlInspectorNoFetchNote')}</span>
         </span>
       </div>
@@ -61,8 +61,8 @@ export const UrlInspectionCard: React.FC<UrlInspectionCardProps> = ({ inspection
             </div>
 
             {item.matchedOfficialBrand && !item.isOfficialVerifiedDomain && (
-              <div className="p-2.5 rounded-badge bg-accent-soft border border-accent-border text-xs text-ink-secondary">
-                <span className="font-semibold text-accent">{t('urlOfficialRefLabel')} </span>
+              <div className="p-2.5 rounded-badge bg-surface-muted border border-hairline text-xs text-ink-secondary">
+                <span className="font-semibold text-ink">{t('urlOfficialRefLabel')} </span>
                 <span className="font-mono font-semibold text-ink">{item.matchedOfficialBrand}</span>
               </div>
             )}

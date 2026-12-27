@@ -39,7 +39,7 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
 
       <div className="space-y-3">
         <h4 className="text-lg font-bold tracking-tight text-ink">{t('explainTrapTitle')}</h4>
-        <p className="text-sm font-semibold text-accent">{question.trapAnalysis.tacticName}</p>
+        <p className="text-sm font-semibold text-ink-muted">{question.trapAnalysis.tacticName}</p>
         <dl className="grid gap-4 leading-relaxed sm:grid-cols-2">
           <div>
             <dt className="text-sm font-semibold text-ink">{t('howItManipulatesLabel')}</dt>
@@ -53,7 +53,7 @@ export const QuizFeedbackDrawer: React.FC<QuizFeedbackDrawerProps> = ({
       </div>
 
       <div className="flex items-start gap-2.5 border-t border-hairline pt-4 text-[15px] leading-relaxed text-ink-secondary">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
+        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden="true" />
         <p><strong className="text-ink">{t('learningPoint')}</strong> {question.learningTakeaway}</p>
       </div>
 

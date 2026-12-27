@@ -129,7 +129,7 @@ export const RiskRadarGauge: React.FC<RiskRadarGaugeProps> = ({ riskLevel, class
             strokeWidth="3.5"
             strokeLinecap="round"
           />
-          <circle cx="120" cy="34" r="4.5" fill="var(--color-brand)" stroke="var(--color-surface)" strokeWidth="1.5" />
+          <circle cx="120" cy="34" r="4.5" fill="var(--color-ink)" stroke="var(--color-surface)" strokeWidth="1.5" />
         </g>
 
         {/* Pivot Hub */}

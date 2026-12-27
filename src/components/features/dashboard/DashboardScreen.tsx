@@ -39,7 +39,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate, on
         <ol className="divide-y divide-hairline border-y border-hairline lg:col-span-7">
           {steps.map((step, index) => (
             <li key={step.title} className="grid grid-cols-[2rem_1fr] gap-2 py-4 sm:grid-cols-[3rem_1fr] sm:gap-3 sm:py-5">
-              <span aria-hidden="true" className="pt-0.5 text-sm font-semibold tabular-nums text-accent">0{index + 1}</span>
+              <span aria-hidden="true" className="pt-0.5 text-sm font-semibold tabular-nums text-ink-muted">0{index + 1}</span>
               <div>
                 <h3 className="text-base font-semibold text-ink sm:text-lg">{step.title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-ink-secondary">{step.description}</p>
@@ -52,7 +52,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate, on
       <ThreatTacticsSection onTestSampleInAnalyzer={onOpenInAnalyzer} />
 
       <div className="space-y-5">
-        <section aria-labelledby="dashboard-quiz" className="flex flex-col items-start gap-5 rounded-card border border-brand-border bg-brand-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <section aria-labelledby="dashboard-quiz" className="flex flex-col items-start gap-5 rounded-card border border-hairline-strong bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <h2 id="dashboard-quiz" className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {copy.quizTitle}

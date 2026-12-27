@@ -113,7 +113,7 @@ export const QrisUploadDropzone: React.FC<QrisUploadDropzoneProps> = ({
           </>
         ) : (
           <>
-            <Upload className="h-6 w-6 mx-auto text-accent" aria-hidden="true" />
+            <Upload className="h-6 w-6 mx-auto text-ink-muted" aria-hidden="true" />
             <span className="block text-sm font-semibold text-ink">{t('qrisUploadTitle')}</span>
             <span className="block text-sm text-ink-muted leading-relaxed">{t('qrisUploadHint')}</span>
           </>

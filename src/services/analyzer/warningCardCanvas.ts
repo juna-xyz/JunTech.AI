@@ -10,42 +10,50 @@ interface CardPalette {
   brand: string;
   accent: string;
   riskColor: string;
+  riskInk: string;
   riskSoft: string;
   safeColor: string;
 }
 
+// Mirrors the `.dark` and `:root` tokens in src/index.css; canvas cannot read CSS variables.
 const DARK_PALETTE = {
-  canvas: '#0B0F17',
-  surface: '#131A26',
-  surfaceMuted: '#0F1520',
-  hairline: 'rgba(255, 255, 255, 0.12)',
-  ink: '#F8FAFC',
-  inkMuted: '#9CA3AF',
-  brand: '#3B82F6',
-  accent: '#93C5FD',
-  riskHigh: '#FB7185',
-  riskMedium: '#FBBF24',
-  riskLow: '#34D399',
-  riskHighSoft: 'rgba(251, 113, 133, 0.16)',
-  riskMediumSoft: 'rgba(251, 191, 36, 0.16)',
-  riskLowSoft: 'rgba(52, 211, 153, 0.16)',
+  canvas: '#101820',
+  surface: '#1B2732',
+  surfaceMuted: '#151F29',
+  hairline: 'rgba(234, 240, 244, 0.18)',
+  ink: '#EAF0F4',
+  inkMuted: '#9BAAB8',
+  brand: '#79C7E3',
+  accent: '#79C7E3',
+  riskHigh: '#E58074',
+  riskMedium: '#E0AE52',
+  riskLow: '#78BD86',
+  riskHighInk: '#EE988E',
+  riskMediumInk: '#E6BA6A',
+  riskLowInk: '#8BC998',
+  riskHighSoft: 'rgba(229, 128, 116, 0.14)',
+  riskMediumSoft: 'rgba(224, 174, 82, 0.14)',
+  riskLowSoft: 'rgba(120, 189, 134, 0.14)',
 };
 
 const LIGHT_PALETTE = {
-  canvas: '#F7F8FA',
+  canvas: '#F5F5F2',
   surface: '#FFFFFF',
-  surfaceMuted: '#F8FAFC',
-  hairline: '#CBD5E1',
-  ink: '#0F172A',
-  inkMuted: '#475569',
-  brand: '#1D4ED8',
-  accent: '#1D4ED8',
-  riskHigh: '#BE123C',
-  riskMedium: '#D97706',
-  riskLow: '#059669',
-  riskHighSoft: '#FFE4E6',
-  riskMediumSoft: '#FEF3C7',
-  riskLowSoft: '#ECFDF5',
+  surfaceMuted: '#F0F0EC',
+  hairline: '#C5C8C2',
+  ink: '#171A21',
+  inkMuted: '#505662',
+  brand: '#17627C',
+  accent: '#17627C',
+  riskHigh: '#A93226',
+  riskMedium: '#A66310',
+  riskLow: '#2E6E40',
+  riskHighInk: '#8F271D',
+  riskMediumInk: '#7E4A08',
+  riskLowInk: '#235631',
+  riskHighSoft: '#FAEDEB',
+  riskMediumSoft: '#FAF2E4',
+  riskLowSoft: '#EBF4ED',
 };
 
 function resolvePalette(report: AnalysisReport, theme: 'light' | 'dark'): CardPalette {
@@ -56,6 +64,12 @@ function resolvePalette(report: AnalysisReport, theme: 'light' | 'dark'): CardPa
       : report.riskLevel === 'MEDIUM'
         ? base.riskMedium
         : base.riskLow;
+  const riskInk =
+    report.riskLevel === 'HIGH'
+      ? base.riskHighInk
+      : report.riskLevel === 'MEDIUM'
+        ? base.riskMediumInk
+        : base.riskLowInk;
   const riskSoft =
     report.riskLevel === 'HIGH'
       ? base.riskHighSoft
@@ -73,8 +87,9 @@ function resolvePalette(report: AnalysisReport, theme: 'light' | 'dark'): CardPa
     brand: base.brand,
     accent: base.accent,
     riskColor,
+    riskInk,
     riskSoft,
-    safeColor: base.riskLow,
+    safeColor: base.riskLowInk,
   };
 }
 
@@ -197,7 +212,7 @@ export async function generateWarningCardPng(
   ctx.strokeStyle = p.riskColor;
   ctx.stroke();
 
-  ctx.fillStyle = p.riskColor;
+  ctx.fillStyle = p.riskInk;
   ctx.fillText(riskLabel, 976 - badgeW + 28, 137);
 
   // Divider

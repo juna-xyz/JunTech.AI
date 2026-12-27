@@ -28,7 +28,7 @@ export const QuizScorecard: React.FC<QuizScorecardProps> = ({
   const verdict = correctCount === totalQuestions
     ? { title: t('verdictHighlyVigilant'), color: 'text-risk-low-ink', description: t('quizResultPerfect') }
     : correctCount >= 3
-      ? { title: t('verdictAdequatelyVigilant'), color: 'text-accent', description: t('quizResultGood') }
+      ? { title: t('verdictAdequatelyVigilant'), color: 'text-ink', description: t('quizResultGood') }
       : { title: t('verdictNeedsVigilance'), color: 'text-risk-medium-ink', description: t('quizResultNeedsPractice') };
 
   return (
@@ -52,7 +52,7 @@ export const QuizScorecard: React.FC<QuizScorecardProps> = ({
             {t('quizSessionsLabel')} <strong className="font-semibold tabular-nums text-ink">{quizStats.sessionsCompleted}</strong>
           </p>
           {isNewBest && (
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-accent">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
               <Trophy className="size-4" aria-hidden="true" />
               {t('quizNewBestBadge')}
             </p>

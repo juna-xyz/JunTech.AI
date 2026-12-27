@@ -16,7 +16,7 @@ export const Footer: React.FC = () => {
         <div className="grid gap-7 sm:grid-cols-2 sm:gap-12">
           <div className="space-y-3">
             <div className="flex items-center gap-2 font-bold tracking-tight">
-              <ShieldCheck className="size-5 text-accent" aria-hidden="true" />
+              <ShieldCheck className="size-5 text-ink-muted" aria-hidden="true" />
               JunTech.AI
             </div>
             <p className="max-w-md text-sm leading-relaxed text-ink-muted">{t('footerDisclaimer')}</p>

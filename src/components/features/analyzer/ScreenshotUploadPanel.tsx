@@ -143,7 +143,7 @@ export const ScreenshotUploadPanel: React.FC<ScreenshotUploadPanelProps> = ({
           </>
         ) : (
           <>
-            <Upload className="mx-auto h-6 w-6 text-accent" aria-hidden="true" />
+            <Upload className="mx-auto h-6 w-6 text-ink-muted" aria-hidden="true" />
             <span className="block text-sm font-semibold text-ink">{t('screenshotDropTitle')}</span>
             <span className="block text-sm text-ink-muted leading-relaxed">{t('screenshotDropHint')}</span>
           </>

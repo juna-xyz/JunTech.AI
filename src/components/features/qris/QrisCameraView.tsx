@@ -45,7 +45,7 @@ export const QrisCameraView: React.FC<QrisCameraViewProps> = ({
         )}
         {camera.status !== 'scanning' && (
           <div className="p-6 text-center space-y-2.5 max-w-xs">
-            <ScanLine className="w-6 h-6 text-accent mx-auto" aria-hidden="true" />
+            <ScanLine className="w-6 h-6 text-ink-muted mx-auto" aria-hidden="true" />
             <p role="status" className="text-sm text-ink-muted leading-relaxed">
               {camera.status === 'starting'
                 ? language === 'en' ? 'Starting the camera…' : 'Menyalakan kamera…'

@@ -26,7 +26,7 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
       <section>
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="scenario-progress-heading" className="text-base font-bold tracking-tight text-ink">{t('scenarioProgressTitle')}</h2>
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-accent">
+          <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">
             {correctCount}/{questions.length} {t('safeLabel')}
           </span>
         </div>
@@ -66,7 +66,7 @@ export const QuizProgressSidebar: React.FC<QuizProgressSidebarProps> = ({
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-ink-muted">{t('quizBestScoreLabel')}</dt>
-            <dd className="font-semibold tabular-nums text-accent">
+            <dd className="font-semibold tabular-nums text-ink">
               {quizStats.sessionsCompleted > 0 ? `${quizStats.bestScore}/${quizStats.bestTotal}` : '—'}
             </dd>
           </div>

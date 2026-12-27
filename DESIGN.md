@@ -12,40 +12,54 @@ JunTech.AI delivers a calm, high-trust security & digital literacy interface mod
 
 ## 2. Visual Direction (Dual-Theme System)
 
-- **Dark Mode — Deep Slate & Sapphire + Ice Periwinkle (default):**
-  - Anchored in Deep Slate (`#0B0F17`), Card Surface (`#131A26`), subtle `rgba(255, 255, 255, 0.08)` hairlines, Sapphire Blue (`#3B82F6`) primary CTAs/active navigation, Ice Periwinkle (`#93C5FD`) secondary highlights, Muted Coral (`#FB7185`) high-risk & trigger highlights, limited Mint Green (`#34D399`) safe/mitigation accents, and high-contrast `#F8FAFC` / `#9CA3AF` inks.
-- **Light Mode — Swiss Editorial Light + Klein Blue:**
-  - Anchored in Swiss Canvas (`#F7F8FA`), Crisp White Cards (`#FFFFFF`), `#E2E8F0` hairlines, Klein Blue (`#1D4ED8`) primary CTAs/active navigation, `#0F172A` / `#475569` inks, Warm Ochre/Amber (`#D97706` / `#92400E`) & Rose (`#BE123C` / `#9F1239`) warning/trigger highlights, and Crisp Emerald (`#059669`) safe accents.
-- Users can switch instantaneously between **Deep Slate** and **Swiss Light** via the Header quick-toggle or System Settings modal, persisted to `localStorage` (`juntech_theme`).
+Modern industrial and editorial: warm architectural paper in light mode, industrial slate in dark mode, one Glacier accent hue shared by both, thin hairlines, and flat surfaces.
+
+- **Dark Mode — Slate & Glacier (default):**
+  - Slate canvas (`#101820`), card surface (`#1B2732`), `rgba(234, 240, 244, 0.10)` hairlines, `#EAF0F4` / `#9BAAB8` inks, and light Glacier (`#79C7E3`) for actions. Text on a Glacier button is always `#101820`; white on it reaches only 1.89:1.
+- **Light Mode — Ink & Glacier:**
+  - Paper canvas (`#F5F5F2`), white cards (`#FFFFFF`), `#DDDFDA` hairlines, `#171A21` / `#505662` inks, and deep Glacier (`#17627C`) for actions with white button text.
+- **Risk colors:** Brick for high, Ochre for medium, and Leaf for low or safe. Leaf sits about 60° away from Glacier so "safe" never reads as the brand color. Use the `-ink` token of each risk color for text; the base token is for icons, dots, and borders.
+- Users can switch between **Slate & Glacier** and **Ink & Glacier** via the Header quick-toggle or System Settings modal, persisted to `localStorage` (`juntech_theme`). The canvas and body text fade for 180ms, and reduced motion turns that off.
 - Strictly avoid hooded-hacker clichés, neon glow shadows, gradient-clipped headings, excessive backdrop blur, and decorative blinking/pulsing dots.
+
+### Selective Accent Discipline
+
+- **Glacier is for:** primary buttons (`cta`), active navigation and tabs, focus rings, interactive links, selected options, and live indicators such as the QRIS scan line, the loading spinner, and the quiz progress bar.
+- **Keep neutral (`ink`, `ink-muted`, `surface`):** passive icons, step and section numbers, labels, informational boxes, and card backgrounds.
+- The hero `<h1>` uses a single ink color. The header logo is an outline shield in `text-ink` with no filled box, and `.AI` in the wordmark uses `text-ink-muted`.
+- Text on `--color-cta` always uses `text-cta-ink`, never `text-white`.
 
 ## 3. Design Tokens
 
+The full set lives in `src/index.css`. The palettes in `src/services/analyzer/warningCardCanvas.ts` repeat these values because a canvas cannot read CSS variables, so change both together.
+
 ```css
 :root {
-  --color-canvas: #F7F8FA;
+  --color-canvas: #F5F5F2;
   --color-surface: #FFFFFF;
-  --color-hairline: #E2E8F0;
-  --color-ink: #0F172A;
-  --color-ink-muted: #475569;
-  --color-brand: #1D4ED8;
-  --color-accent: #1D4ED8;
-  --color-risk-high: #BE123C;
-  --color-risk-medium: #D97706;
-  --color-risk-low: #059669;
+  --color-hairline: #DDDFDA;
+  --color-ink: #171A21;
+  --color-ink-muted: #505662;
+  --color-accent: #17627C;
+  --color-cta: #17627C;
+  --color-cta-ink: #FFFFFF;
+  --color-risk-high: #A93226;
+  --color-risk-medium: #A66310;
+  --color-risk-low: #2E6E40;
 }
 
 .dark {
-  --color-canvas: #0B0F17;
-  --color-surface: #131A26;
-  --color-hairline: rgba(255, 255, 255, 0.08);
-  --color-ink: #F8FAFC;
-  --color-ink-muted: #9CA3AF;
-  --color-brand: #3B82F6;
-  --color-accent: #93C5FD;
-  --color-risk-high: #FB7185;
-  --color-risk-medium: #FBBF24;
-  --color-risk-low: #34D399;
+  --color-canvas: #101820;
+  --color-surface: #1B2732;
+  --color-hairline: rgba(234, 240, 244, 0.10);
+  --color-ink: #EAF0F4;
+  --color-ink-muted: #9BAAB8;
+  --color-accent: #79C7E3;
+  --color-cta: #79C7E3;
+  --color-cta-ink: #101820;
+  --color-risk-high: #E58074;
+  --color-risk-medium: #E0AE52;
+  --color-risk-low: #78BD86;
 }
 ```
 

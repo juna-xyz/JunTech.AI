@@ -33,7 +33,7 @@ export const QuizScenarioCard: React.FC<QuizScenarioCardProps> = ({
     <div className="quiz-advance space-y-7">
       <div className="overflow-hidden rounded-card border border-hairline bg-surface">
         <div className="flex items-start gap-3 border-b border-hairline bg-surface-elevated px-4 py-3.5 sm:px-6">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-accent">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-ink-muted">
             <MessageSquare className="size-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
