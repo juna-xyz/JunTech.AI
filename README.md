@@ -1,103 +1,78 @@
-# JunTech.AI — Think Before You Click.
+# JunTech.AI
 
-> **Kenali Ancamannya. Pahami Risikonya. Lindungi Dirimu.**
+**Think Before You Click.** Kenali pesan, tautan, dan QR mencurigakan sebelum bertindak.
 
-**JunTech.AI** adalah platform literasi keamanan siber dan analisis pesan mencurigakan berbantuan AI (*AI-assisted Cybersecurity Awareness and Suspicious Message Analysis Platform*) untuk pengguna umum, keluarga Indonesia, dan pelajar.
+**Coba langsung: [juntech-ai.vercel.app](https://juntech-ai.vercel.app)** · Bahasa Indonesia dan Inggris · Versi 4.1
 
-Aplikasi ini menggunakan alur **Analyze → Explain → Educate** dengan memadukan **Mesin Heuristik Deterministik Lokal** (transparan dan berbasis bukti teks/tautan) serta lapisan **Penjelasan Kontekstual Gemini AI** yang terisolasi di sisi server.
+JunTech.AI adalah aplikasi web edukasi keamanan digital untuk pelajar, keluarga, dan pengguna internet umum di Indonesia. Pemeriksaan utamanya berjalan di perangkat pengguna, sedangkan AI hanya dipakai kalau diminta.
 
 > [!IMPORTANT]
-> **Positioning & Batasan Deteksi:** JunTech.AI adalah alat edukasi estimasi risiko, **bukan** antivirus, SIEM/EDR, atau sistem deteksi dengan jaminan keamanan mutlak. Hasil evaluasi selalu menyajikan indikator teramati dan estimasi risiko kualitatif (`LOW` / `MEDIUM` / `HIGH`), serta tidak pernah mengunjungi/me-fetch tautan yang ditempel pengguna.
+> Hasilnya adalah perkiraan risiko (rendah, sedang, atau tinggi), bukan jaminan aman. JunTech.AI bukan antivirus.
 
----
+## Fitur
 
-## Riwayat Proyek & Rebranding
+| Halaman | Kegunaan |
+| :--- | :--- |
+| **Beranda** `/` | Cek cepat sebuah pesan dan kenali empat pola penipuan yang umum. |
+| **Analisis Pesan** `/analyzer` | Periksa teks, tautan, atau screenshot chat. Tanda bahaya disorot dan dijelaskan, lengkap dengan langkah aman. Hasilnya bisa dibagikan sebagai teks WhatsApp atau kartu PNG. |
+| **Cek QRIS** `/qris` | Periksa QR lewat kamera, foto, atau teks. Nama merchant bisa dicocokkan dengan nama toko untuk mengenali stiker QRIS palsu. |
+| **Kuis Keputusan** `/quiz` | Lima skenario acak dari 12 kasus, dengan penjelasan di setiap jawaban. |
+| **Blueprint** `/blueprint` | Ubah ide menjadi rencana proyek `.md` dan prompt siap tempel untuk Claude Code, Antigravity, Cursor, atau Codex. |
 
-Proyek ini pada awalnya dibangun secara khusus untuk memenuhi tugas **OsJur (Ospek Jurusan)** dengan tujuan membantu mahasiswa dan pengguna umum memahami ancaman pesan mencurigakan secara praktis.
+Aplikasi bisa dipasang di HP atau laptop. Setelah kunjungan pertama, semua fitur tanpa AI tetap bisa dipakai saat offline, kecuali pencarian teknologi di Blueprint.
 
-Seiring pengembangan lebih lanjut—meliputi penguatan mesin heuristik berbasis bukti, pemisahan integrasi Gemini AI di sisi server, serta perombakan desain profesional—proyek ini resmi di-rebranding menjadi **JunTech.AI**. Ke depannya, **JunTech.AI** dipersiapkan untuk terus dikembangkan secara berkelanjutan dan terintegrasi ke dalam ekosistem **JunSpace**.
+## Privasi
 
----
+- Tautan yang ditempel **tidak pernah dibuka**.
+- Teks pesan dan QR diperiksa **di perangkat pengguna**.
+- Penjelasan AI hanya menerima tingkat risiko dan jenis tanda bahaya, bukan isi pesannya.
+- Screenshot dikirim ke Google Gemini hanya setelah disetujui. Ide di Blueprint dikirim hanya saat tombol **Isi otomatis dengan AI** ditekan.
+- Riwayat pemeriksaan nonaktif sejak awal. Jika diaktifkan, isinya tersimpan di perangkat saja.
 
-## Fitur Utama
+## Menjalankan di Komputer
 
-1. **Beranda Edukasi & Sandbox Pemindaian Cepat (`/`)**:
-   - Pengenalan kerangka kerja **Analyze → Explain → Educate** 3 langkah.
-   - **Quick Inspection Sandbox**: Uji preset skenario ancaman nyata maupun teks kustom secara instan dengan sorotan kata pemicu langsung di peramban.
-   - **Pustaka Taktik Rekayasa Sosial**: Kartu interaktif untuk membedah pola manipulasi populer (*Urgensi Palsu*, *Permintaan OTP/Kredensial*, *Berkas .APK*, *Umpan Hadiah/Bansos*) yang terhubung langsung ke Analyzer.
-2. **Penganalisis Pesan, Tautan & Screenshot (`/analyzer`)**:
-   - **Tiga Mode Input (`Pesan / Chat`, `Cek Tautan / URL`, & `Screenshot`):** Mendukung pemeriksaan teks pesan, tautan/domain langsung, maupun unggah/tempel screenshot chat.
-   - **Screenshot Chat Scan (`/api/scan-image`):** Gambar dikompresi di peramban (`<= 1.8MB`). Setelah pengguna memberi persetujuan untuk tiap gambar, server memvalidasi format PNG, JPEG, atau WebP dan mengirim gambar ke Gemini Vision untuk ekstraksi teks. Mesin heuristik di peramban memeriksa teks hasil ekstraksi.
-   - **Trigger Word Highlighting:** Normalisasi teks dengan pemetaan indeks UTF-16 presisi tanpa menggeser posisi teks asli.
-   - **URL Deep Inspector (100% Offline, Tanpa Visit):** Deteksi *typosquatting* domain bank/kurir/instansi resmi RI, *Punycode/homograph*, kamuflase `@` (*userinfo spoofing*), TLD rawan (`.xyz`, `.top`, `.site`), *shortener*, IP mentah, subdomain berlapis, HTTP tidak terenkripsi, dan lampiran `.apk`.
-   - **Dual Share Tanpa Database:** Salin teks peringatan teranonimkan untuk grup WhatsApp maupun unduh **Kartu Peringatan PNG (`1080×1080`)** langsung dari Canvas browser.
-   - **Riwayat Cek Lokal (`localStorage`):** Nonaktif secara bawaan. Pengguna dapat mengaktifkannya di Pengaturan untuk menyimpan hingga 10 pemeriksaan terakhir di perangkat. Menonaktifkan riwayat menghentikan penyimpanan pemeriksaan baru. Entri yang sudah ada masih bisa dihapus.
-   - **Penjelasan Kontekstual Gemini AI:** Dengan persetujuan pengguna, aplikasi mengirim tingkat risiko, ID indikator yang sudah ditentukan, dan bahasa ke server. Server memvalidasi ID, meneruskan tingkat risiko dan label indikator baku berbahasa Inggris ke Gemini, lalu meminta jawaban dalam bahasa pilihan pengguna. Analisis heuristik dapat digunakan tanpa Gemini.
-3. **Inspektor QRIS & Kode QR Aman (`/qris` — 100% Offline & Ephemeral)**:
-   - **Tiga Mode Input Lokal:** Kamera belakang langsung (`facingMode: environment` dengan pemutusan track otomatis), unggah/seret/tempel foto (`Ctrl+V`), serta tempel payload mentah + 4 skenario demo fiktif.
-   - **Hybrid Offline Decoder (`BarcodeDetector` + `jsqr` Lazy Chunk):** Berjalan sepenuhnya di perangkat pengguna tanpa mengirim frame kamera atau foto ke server.
-   - **Bedah Anatomi EMVCo QRIS:** Verifikasi checksum **CRC-16/CCITT-FALSE**, ekstraksi Nama Merchant (Tag 59), Kota (Tag 60), Statis vs Dinamis, Nominal Terkunci (Tag 54), PJSP/Acquirer, Kategori MCC, Kriteria Usaha (`UMI`/`UKE`/`UME`/`UBE`/`URE`), serta **Cocokkan Nama Toko/Masjid** untuk mendeteksi modus *stiker QRIS timpa*.
-   - **Anti-Quishing & Skema Berbahaya:** Otomatis memeriksa QR berisi tautan web lewat URL Deep Inspector tanpa membuka link, serta mendeteksi skema aksi perangkat (`WIFI:`, `intent://`, `SMSTO:`, `tel:`, `javascript:`, `data:`, `upi:`).
-   - **Privasi Ketat & WA Alert Copy:** Hasil QRIS tidak disimpan ke `localStorage` dan menyediakan tombol salin peringatan WA yang mengecualikan NMID/PAN.
-4. **Kuis Keputusan Siber Interaktif (`/quiz`)**:
-   - **Bank 12 Skenario Indonesia & Inggris (5 Acak/Sesi):** Menarik 5 skenario acak per sesi dengan preferensi soal baru saat diulang, mencakup kurir `.APK`, undangan nikah `.APK`, stiker QRIS timpa, *task scam* like/subscribe, pinjol ilegal, pembajakan WA keluarga, investasi kilat, hingga *AI voice cloning*.
-   - Umpan balik langsung, bedah mekanisme jebakan (*Trap Anatomy Breakdown*), dukungan pintasan keyboard (`1–3` & `Enter`), dan rekap skor terbaik di `localStorage`.
-5. **Blueprint.AI (`/blueprint`)**:
-   - Mengubah ide menjadi satu file rencana `.md` dan satu prompt siap tempel untuk Claude Code, Antigravity, Cursor, atau Codex. Tersedia dalam bahasa Indonesia dan Inggris, dan tetap berjalan tanpa key apa pun.
-   - Pencarian teknologi memakai Context7 (`/api/context7-search`, `CONTEXT7_API_KEY` opsional), dan isian otomatis memakai Gemini (`/api/blueprint-expand`, `GEMINI_API_KEY`). Pengguna juga bisa memakai key sendiri, yang hanya disimpan di peramban dan dikirim lewat header.
-6. **Dukungan PWA Offline & Dual-Theme (`Header Quick-Toggle` & `/settings`)**:
-   - **PWA Installable (`manifest.webmanifest` + `sw.js` + Shortcut `/qris`):** Setelah pemasangan awal berhasil saat online, kerangka aplikasi, analisis heuristik, pengecekan tautan dan QRIS, serta kuis tersedia secara offline. Penjelasan Gemini dan ekstraksi teks dari screenshot memerlukan koneksi.
-   - Pergantian Bahasa **Indonesia ↔ English** dan tema **Slate & Glacier** (`#101820` / `#1B2732` / `#79C7E3`) ↔ **Ink & Glacier** (`#F5F5F2` / `#FFFFFF` / `#17627C`).
+Butuh Node.js 22.18 atau lebih baru dan [pnpm](https://pnpm.io).
 
----
+```bash
+pnpm install
+cp .env.example .env   # opsional, hanya untuk fitur AI
+pnpm dev
+```
 
-## Arsitektur & Tech Stack
+Semua isi `.env` opsional. Kosongkan yang tidak dipakai, dan jangan pernah commit file ini.
 
-- **Frontend & PWA:** React 18, TypeScript (Strict), Vite, Tailwind CSS, Lucide React, Web App Manifest + Service Worker [`public/sw.js`](public/sw.js)
-- **Heuristic Engine & URL Inspector:** [`src/services/analyzer/heuristicEngine.ts`](src/services/analyzer/heuristicEngine.ts), [`src/services/analyzer/urlInspector.ts`](src/services/analyzer/urlInspector.ts)
-- **Offline QRIS & Anti-Quishing Engine:** [`src/services/qris/qrisParser.ts`](src/services/qris/qrisParser.ts), [`src/services/qris/qrAnalyzer.ts`](src/services/qris/qrAnalyzer.ts), [`src/services/qris/qrDecoder.ts`](src/services/qris/qrDecoder.ts), [`src/services/qris/qrisSamples.ts`](src/services/qris/qrisSamples.ts), [`src/services/qris/qrisShareFormatter.ts`](src/services/qris/qrisShareFormatter.ts), [`src/hooks/useQrisCamera.ts`](src/hooks/useQrisCamera.ts)
-- **Client Vision Prep, Dual Share & Storage:** [`src/services/analyzer/imagePreprocessor.ts`](src/services/analyzer/imagePreprocessor.ts), [`src/services/analyzer/shareFormatter.ts`](src/services/analyzer/shareFormatter.ts), [`src/services/analyzer/warningCardCanvas.ts`](src/services/analyzer/warningCardCanvas.ts), [`src/services/analyzer/scanHistoryStorage.ts`](src/services/analyzer/scanHistoryStorage.ts)
-- **Quiz Bank & Stats:** [`src/services/quiz/quizBankId.ts`](src/services/quiz/quizBankId.ts), [`src/services/quiz/quizBankEn.ts`](src/services/quiz/quizBankEn.ts), [`src/services/quiz/quizStatsStorage.ts`](src/services/quiz/quizStatsStorage.ts)
-- **Server-Side Gemini Proxies & Rate Limiter:** [`server/geminiProxyHandler.ts`](server/geminiProxyHandler.ts), [`server/geminiVisionHandler.ts`](server/geminiVisionHandler.ts), [`server/rateLimiter.ts`](server/rateLimiter.ts), middleware lokal di [`vite.config.ts`](vite.config.ts), serta Vercel Serverless Functions [`api/analyze.ts`](api/analyze.ts) dan [`api/scan-image.ts`](api/scan-image.ts)
-- **Routing SPA & Header PWA:** [`vercel.json`](vercel.json)
+| Variabel | Kegunaan |
+| :--- | :--- |
+| `GEMINI_API_KEY` | Penjelasan AI, baca screenshot, dan isi otomatis Blueprint |
+| `GEMINI_MODEL` | Mengganti model Gemini bawaan |
+| `CONTEXT7_API_KEY` | Menambah kuota pencarian teknologi di Blueprint |
 
-### Sistem Token Warna Dual-Theme
+## Untuk Pengembang
 
-| Peran Token | Slate & Glacier (Dark Mode) | Ink & Glacier (Light Mode) | Penggunaan |
-| :--- | :--- | :--- | :--- |
-| Canvas Utama | `#101820` | `#F5F5F2` | Background utama halaman |
-| Permukaan Kartu | `#1B2732` | `#FFFFFF` | Kartu, panel analisis, modal (dengan hairline `1px`) |
-| Accent & CTA | `#79C7E3` | `#17627C` | Tombol utama, tab dan navigasi aktif, tautan, focus ring |
-| Teks di atas CTA | `#101820` | `#FFFFFF` | Label tombol utama dan tab aktif |
-| Risiko Tinggi (Brick) | `#E58074` | `#A93226` | Peringatan kritis |
-| Risiko Sedang (Ochre) | `#E0AE52` | `#A66310` | Peringatan sedang |
-| Risiko Rendah (Leaf) | `#78BD86` | `#2E6E40` | Status aman, checklist selesai, feedback aman |
+React 18, TypeScript, Vite, dan Tailwind CSS. Hosting di Vercel.
 
----
+| Folder | Isi |
+| :--- | :--- |
+| `src/components/` | Tampilan, dikelompokkan per fitur |
+| `src/services/` | Logika analisis, QRIS, kuis, dan Blueprint |
+| `server/` dan `api/` | Penghubung ke Gemini dan Context7, tempat API key dibaca |
+| `tests/` | Unit test |
 
-## Menjalankan Proyek Secara Lokal
+Aturan warna, font, dan tampilan ada di [`DESIGN.md`](DESIGN.md).
 
-1. **Instalasi dependensi:**
-   ```bash
-   pnpm install
-   ```
-2. **Konfigurasi environment (opsional untuk Gemini AI & Vision):**
-   ```bash
-   cp .env.example .env
-   ```
-   Isi `GEMINI_API_KEY` di `.env` jika ingin mengaktifkan endpoint server `/api/analyze` dan `/api/scan-image`. Jangan pernah meletakkan kunci API di variabel `VITE_*` atau melakukan commit `.env` ke Git.
-3. **Jalankan server pengembangan:**
-   ```bash
-   pnpm run dev
-   ```
-4. **Jalankan unit tests & build produksi:**
-   ```bash
-   pnpm test
-   pnpm run build
-   ```
+**Alur kerja:** kerjakan di `dev`, pastikan `pnpm test` dan `pnpm build` lulus, lalu gabungkan ke `main`. Setiap push ke `main` otomatis tayang di Vercel.
 
-## Alur Pengembangan dan Rilis
+## Log Perubahan
 
-1. Mulai perubahan di branch `dev`. GPT-6.3 Astra membuat rencana, GPT-6.2 Sol mengerjakan perubahan, lalu Astra meninjau hasilnya.
-2. Jalankan `pnpm test` dan `pnpm run build` di `dev`. Setelah tinjauan selesai dan keduanya lulus, gabungkan `dev` ke `main`.
-3. GPT-6.3 Astra meninjau kembali hasil penggabungan dan menjalankan kedua pemeriksaan di `main` sebelum push. Setelah push, periksa status deployment produksi proyek yang sudah ada di Vercel.
+| Versi | Tanggal | Yang berubah |
+| :--- | :--- | :--- |
+| **4.1** | 27 Des 2026 | Tema baru **Ink & Glacier** (terang) dan **Slate & Glacier** (gelap), warna risiko yang lebih mudah dibedakan, dan ikon aplikasi baru. |
+| **4.0** | 25 Des 2026 | Fitur **Blueprint**. API lebih aman dari penyalahgunaan situs lain, dan panggilan ke Gemini punya batas waktu. |
+| **3.1** | 17 Des 2026 | Pemeriksaan lokal didahulukan sebelum AI. Riwayat nonaktif sejak awal. Aksesibilitas dan mode offline QRIS diperbaiki. |
+| **3.0** | 17 Des 2026 | Fitur **Cek QRIS**: kamera, foto, atau teks, termasuk deteksi QR berisi tautan berbahaya. |
+| **2.0** | 16 Des 2026 | Cek tautan, baca screenshot, bagikan peringatan, riwayat lokal, 12 skenario kuis, dan aplikasi yang bisa dipasang. |
+| **1.2** | 7 Des 2026 | Berganti nama menjadi **JunTech.AI**. Mesin analisis dan tampilan dirombak, dan penjelasan Gemini aktif di Vercel. |
+| **1.1** | 23 Okt 2026 | Dua bahasa, penjelasan Gemini, dan pembahasan jebakan di kuis. |
+| **1.0** | 22 Okt 2026 | Versi pertama: Beranda, Analisis Pesan, dan Kuis. Dibuat untuk tugas OsJur (Ospek Jurusan). |
+
+JunTech.AI kini menjadi bagian dari ekosistem **JunSpace**.
