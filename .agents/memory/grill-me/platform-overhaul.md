@@ -55,3 +55,26 @@ Plan itu berisi spesifikasi, peta layar, dan arah desain yang ditulis user, jadi
 | Gemini | `server/geminiJson.ts` dipakai bersama oleh Blueprint dan Review Config | Batas waktu, retry, dan kerahasiaan key cukup diatur di satu tempat |
 | Tes | `tests/register.mjs` mengarahkan impor `.js` ke `.ts` | Impor `.js` dibutuhkan Vercel, sedangkan `package.json` tidak boleh berubah |
 | Tangkapan layar README | `docs/screenshots/`, di luar `public/` | Tidak ikut ke bundle dan cache offline |
+
+## Revisi 5.1 dan audit menyeluruh
+
+| Topik | Keputusan | Alasan |
+| :--- | :--- | :--- |
+| Tombol jeda ticker | Dihapus. Ticker tetap berhenti saat disentuh, disorot, atau difokus, dan diam total saat Kurangi Gerakan aktif | Permintaan user, dan WCAG 2.2.2 tetap terpenuhi |
+| Tombol pengaturan | Tiga fader yang menampilkan bahasa, tema, dan gerakan yang sedang aktif | Ikonnya menyampaikan keadaan, bukan hiasan |
+| Latar belakang | Garis guilloche di satu canvas, tiap area punya ukirannya sendiri | Terkait langsung dengan tema keaslian, tanpa gradasi atau blur |
+| Batas Gemini | Selain per menit, ada batas harian 200 per IP dan 1500 untuk semua, per rute dan per instance | Batas per menit saja masih mengizinkan sekitar 43.000 panggilan sehari dari satu IP |
+| Cek ketersediaan key | Tidak dihitung sebagai permintaan AI | Enam orang di satu Wi-Fi bisa menghabiskan jatah tanpa memakai AI |
+| API lokal | `vite.config.ts` menjalankan fungsi `api/*.ts` yang sama dengan produksi dan menolak host asing | Tiga salinan logika mudah berbeda, dan DNS rebinding bisa memakai key di `.env` |
+| Service worker | Hanya berkas dengan hash di namanya yang cache-first | Berkas bernama tetap jadi basi setelah rilis |
+| Rewrite Vercel | `assets/` dan `fonts/` tidak lagi dialihkan ke `index.html` | Berkas yang hilang kini 404, jadi tidak tersimpan sebagai HTML di cache |
+| Deteksi pesan | Aturan berdasarkan pola umum (minta rahasia, minta uang, ancaman akun, umpan berkas), diuji dengan pesan yang tidak dipakai saat menulis aturan | Aturan yang meniru soal kuis meleset pada pesan baru |
+| Cocok merek di tautan | Nama merek pendek atau umum butuh kata pendukung | `living-room.com` dan `cargopayments.com` bukan situs palsu |
+| QRIS | Biaya tambahan (tag 55 sampai 57) ditandai, nama merchant dicocokkan per kata utuh | Biaya bisa ditambahkan diam-diam, dan cocok sebagian bisa menipu |
+| Kuis | Urutan pilihan diacak per sesi | Jawaban benar tidak bisa ditebak dari posisinya |
+| Sensor konfigurasi | Rahasia dicari dari kata kunci, tempatnya, dan bentuknya. Kalau ragu, disembunyikan | Teks ini bisa dikirim ke Gemini. Pengguna tetap melihat hasil akhirnya dulu |
+| Vendor lain | Huawei dan H3C disebut "belum dikenali" | Menilainya dengan aturan Cisco memberi hasil yang salah |
+| Lab CLI | Dinilai dari keadaan perangkat, bukan dari teks perintah. Perintah asli yang belum ada di simulasi disebut apa adanya | Banyak cara benar untuk satu soal, dan simulasi tidak boleh terlihat seperti menyalahkan |
+| Key API di beberapa tab | Dibaca ulang saat tab lain mengubahnya, dan pesan gagal terikat ke key yang dipakai | Key yang sudah dihapus tidak boleh terus dipakai |
+| Markdown Blueprint | Teks pengguna tidak bisa membuka judul, garis, tabel, atau blok kode baru | Struktur berkas dibaca agent AI, jadi tidak boleh berubah karena isi teks |
+
