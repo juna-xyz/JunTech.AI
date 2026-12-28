@@ -22,6 +22,11 @@ Modern industrial and editorial: warm architectural paper in light mode, industr
 - Users can switch between **Slate & Glacier** and **Ink & Glacier** via the Header quick-toggle or System Settings modal, persisted to `localStorage` (`juntech_theme`). The canvas and body text fade for 180ms, and reduced motion turns that off.
 - Strictly avoid hooded-hacker clichés, neon glow shadows, gradient-clipped headings, excessive backdrop blur, and decorative blinking/pulsing dots.
 
+### Signature Elements
+
+- **Engraved background (`EngravedBackground`):** guilloche lines, the pattern that proves a banknote or certificate is genuine. Home, Blueprint, CySec, and Network each have their own engraving, and it morphs once when the area changes. It stands still otherwise. Text placed directly on the canvas uses `ink-muted` or stronger, which keeps at least 4.5:1 even on top of a line.
+- **Settings faders (`SettingsFaders`):** the three knobs in the header button show the real language, theme, and motion settings. The options in the settings panel sit on the same side as the knobs, so keep that order when adding one.
+
 ### Selective Accent Discipline
 
 - **Glacier is for:** primary buttons (`cta`), active navigation and tabs, focus rings, interactive links, selected options, and live indicators such as the QRIS scan line, the loading spinner, and the quiz progress bar.

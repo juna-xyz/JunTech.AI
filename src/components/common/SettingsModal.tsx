@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Trash2, X } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { useBackdropClose } from '../../hooks/useBackdropClose';
 import { clearExplanationCache } from '../../services/analyzer/geminiClient';
 import { Button } from '../ui/Button';
 
@@ -18,21 +19,22 @@ interface SettingOption {
 interface SettingChoiceProps {
   label: string;
   description?: string;
-  options: SettingOption[];
+  options: [SettingOption, SettingOption];
 }
 
 const SettingChoice = ({ label, description, options }: SettingChoiceProps) => (
   <fieldset>
     <legend className="mb-2 text-sm font-semibold text-ink">{label}</legend>
     {description && <p className="mb-2 text-sm leading-relaxed text-ink-muted">{description}</p>}
-    <div className="grid grid-cols-2 gap-1 rounded-control border border-hairline bg-surface-muted p-1">
+    <div className="relative grid grid-cols-2 gap-1 rounded-control border border-hairline bg-surface-muted p-1">
+      <span aria-hidden="true" data-right={options[1].active} className="setting-thumb rounded-[7px] border border-accent-border bg-accent-soft" />
       {options.map((option) => (
         <button
           key={option.label}
           type="button"
           onClick={option.select}
           aria-pressed={option.active}
-          className="min-h-11 rounded-[7px] px-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink aria-pressed:bg-brand-soft aria-pressed:text-accent"
+          className="relative min-h-11 rounded-[7px] px-2.5 text-sm font-medium text-ink-muted transition-colors duration-150 hover:text-ink aria-pressed:font-semibold aria-pressed:text-accent"
         >
           {option.label}
         </button>
@@ -54,6 +56,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     t,
   } = useSettings();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const backdropProps = useBackdropClose(onClose);
   const [cacheCleared, setCacheCleared] = useState(false);
 
   useEffect(() => {
@@ -74,11 +77,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         event.preventDefault();
         onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      {...backdropProps}
       aria-labelledby="settings-dialog-title"
-      className="settings-dialog w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-card bg-surface p-0 text-ink shadow-popover open:animate-cg-modal-in"
+      className="settings-dialog settings-dropdown w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-card border border-hairline-strong bg-surface p-0 text-ink shadow-popover"
     >
       <div className="space-y-5 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 border-b border-hairline pb-3">
@@ -106,16 +107,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         <SettingChoice
           label={t('themeLabel')}
           options={[
-            { label: t('themeDark'), active: theme === 'dark', select: () => setTheme('dark') },
             { label: t('themeLight'), active: theme === 'light', select: () => setTheme('light') },
+            { label: t('themeDark'), active: theme === 'dark', select: () => setTheme('dark') },
           ]}
         />
 
         <SettingChoice
           label={t('motionLabel')}
           options={[
-            { label: t('motionNormal'), active: !reducedMotion, select: () => setReducedMotion(false) },
             { label: t('motionReduced'), active: reducedMotion, select: () => setReducedMotion(true) },
+            { label: t('motionNormal'), active: !reducedMotion, select: () => setReducedMotion(false) },
           ]}
         />
 
@@ -123,8 +124,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           label={t('historyToggleLabel')}
           description={t('historyToggleDesc')}
           options={[
-            { label: t('historyOn'), active: historyEnabled, select: () => setHistoryEnabled(true) },
             { label: t('historyOff'), active: !historyEnabled, select: () => setHistoryEnabled(false) },
+            { label: t('historyOn'), active: historyEnabled, select: () => setHistoryEnabled(true) },
           ]}
         />
 

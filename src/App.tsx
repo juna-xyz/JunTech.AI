@@ -1,11 +1,13 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { AppPath, BlueprintState } from './types';
+import { EngravedBackground } from './components/common/EngravedBackground';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
 import { ScreenErrorBoundary } from './components/common/ScreenErrorBoundary';
 import { ScreenSkeleton } from './components/common/ScreenSkeleton';
 import { HomeHubScreen } from './components/features/home/HomeHubScreen';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
+import { saveDraft } from './services/blueprint/storage';
 import { ROUTES, resolvePath } from './services/routes';
 
 const BlueprintScreen = React.lazy(
@@ -55,7 +57,8 @@ export const AppContent: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+    <div className="relative isolate flex min-h-dvh flex-col bg-canvas text-ink">
+      <EngravedBackground tab={route.tab} />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-control focus:bg-cta focus:text-cta-ink focus:font-semibold"
@@ -82,6 +85,8 @@ export const AppContent: React.FC = () => {
               <HomeHubScreen
                 onNavigate={handleNavigate}
                 onStartBlueprint={(project) => {
+                  // Saved first, so the idea survives when the next page cannot load.
+                  saveDraft(project);
                   setNewProject(project);
                   handleNavigate('/blueprint');
                 }}

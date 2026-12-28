@@ -188,7 +188,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
       )}
 
       {aiStatus === 'error' && (
-        <Card className="border-risk-medium-border bg-risk-medium-soft/60 space-y-2.5">
+        <Card className="border-risk-medium-border bg-risk-medium-soft space-y-2.5">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-4 h-4 text-risk-medium shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">

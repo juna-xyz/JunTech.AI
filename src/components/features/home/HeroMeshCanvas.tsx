@@ -4,8 +4,8 @@ import { useSettings } from '../../../context/SettingsContext';
 const SPACING = 40;
 const RADIUS = 240;
 const BULGE = 22;
-// Faint enough that the text above the mesh stays easy to read.
-const LINE_OPACITY = 0.6;
+// Faint enough to read text over it, and to stay behind the engraving.
+const LINE_OPACITY = 0.4;
 const FRAME_MS = 1000 / 60;
 const MESH_MEDIA =
   '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)';

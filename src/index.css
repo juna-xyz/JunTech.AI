@@ -188,6 +188,61 @@
   background: rgba(16, 24, 32, 0.72);
 }
 
+/* The settings panel drops out of its button, which sits in the top right corner of the header. */
+.settings-dropdown {
+  max-height: calc(100dvh - 5.5rem);
+  margin: 4.75rem max(0.75rem, calc((100vw - 64rem) / 2)) auto auto;
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale(0.96);
+  transform-origin: calc(100% - 3.5rem) 0;
+  transition:
+    opacity 130ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 130ms cubic-bezier(0.23, 1, 0.32, 1),
+    overlay 130ms allow-discrete,
+    display 130ms allow-discrete;
+}
+
+.settings-dropdown[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 240ms;
+}
+
+@starting-style {
+  .settings-dropdown[open] {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.96);
+  }
+}
+
+.fader-knob {
+  fill: var(--color-accent);
+  transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.fader-knob[data-right='true'] {
+  transform: translateX(13px);
+}
+
+.setting-thumb {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: calc(50% - 0.375rem);
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.setting-thumb[data-right='true'] {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Every knob reaches for the middle, one after the other. */
+  .fader-button:hover .fader-knob { transform: translateX(4px); }
+  .fader-button:hover .fader-knob[data-right='true'] { transform: translateX(9px); }
+  .fader-button:hover g:nth-child(2) .fader-knob { transition-delay: 40ms; }
+  .fader-button:hover g:nth-child(3) .fader-knob { transition-delay: 80ms; }
+}
+
 .qris-scan-line {
   position: absolute;
   inset: 0;
@@ -274,8 +329,8 @@
   scroll-padding-inline: 1rem;
 }
 
-.ticker-viewport:focus-within .ticker-track,
-.ticker-paused .ticker-track {
+/* Tapping, focusing, or hovering the row pauses it, so nobody has to chase a moving link. */
+.ticker-viewport:focus-within .ticker-track {
   animation-play-state: paused;
 }
 
@@ -292,17 +347,17 @@
   .ticker-band { transform: none; }
   .ticker-track { animation: none; }
   .ticker-viewport { overflow-x: auto; }
-  .ticker-clone,
-  .ticker-toggle { display: none; }
+  .ticker-clone { display: none; }
 }
 
 .reduced-motion .ticker-band { transform: none; }
 .reduced-motion .ticker-track { animation: none; }
 .reduced-motion .ticker-viewport { overflow-x: auto; }
-.reduced-motion .ticker-clone,
-.reduced-motion .ticker-toggle { display: none; }
+.reduced-motion .ticker-clone { display: none; }
 
 @media (prefers-contrast: more) {
+  .engraving { display: none; }
+
   :root,
   .dark {
     --color-hairline: var(--color-control-line);
