@@ -2,6 +2,8 @@ export type ActiveTab = 'home' | 'blueprint' | 'cysec' | 'network';
 
 export type CySecTab = 'overview' | 'analyzer' | 'qris' | 'quiz';
 
+export type NetworkTab = 'learn' | 'lab' | 'calc' | 'review';
+
 export type AppPath =
   | '/'
   | '/blueprint'
@@ -9,11 +11,17 @@ export type AppPath =
   | '/cysec/analyzer'
   | '/cysec/qris'
   | '/cysec/quiz'
-  | '/network';
+  | '/network'
+  | '/network/lab'
+  | '/network/calc'
+  | '/network/review';
 
 export type AppRoute =
-  | { tab: Exclude<ActiveTab, 'cysec'> }
-  | { tab: 'cysec'; sub: CySecTab };
+  | { tab: 'home' | 'blueprint' }
+  | { tab: 'cysec'; sub: CySecTab }
+  | { tab: 'network'; sub: NetworkTab };
+
+export type LocalizedText = Record<'id' | 'en', string>;
 
 export type TechFeedSource = 'Hacker News' | 'DEV';
 
@@ -34,7 +42,7 @@ export interface TechFeedPayload {
 
 export interface TechTip {
   id: string;
-  text: Record<'id' | 'en', string>;
+  text: LocalizedText;
 }
 
 export type AnalyzerInputMode = 'text' | 'url' | 'screenshot';

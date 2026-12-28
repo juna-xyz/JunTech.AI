@@ -12,7 +12,6 @@ import {
 } from '../../../services/blueprint/expandClient';
 import { mergeSuggestion } from '../../../services/blueprint/presets';
 import { Button } from '../../ui/Button';
-import { buttonPressClass } from './BlueprintFields';
 
 const MIN_IDEA_LENGTH = 10;
 
@@ -95,7 +94,7 @@ export const BlueprintAutoFill: React.FC<BlueprintAutoFillProps> = ({ draft, use
         onClick={() => void fill()}
         disabled={isLoading || blockedBy !== null}
         aria-describedby="bp-ai-note"
-        className={`w-full gap-2 ${buttonPressClass}`}
+        className="w-full gap-2"
       >
         <Sparkles className="size-4 shrink-0" aria-hidden="true" />
         {t(isLoading ? 'bpAiLoading' : isFailure ? 'bpAiRetry' : 'bpAiButton')}

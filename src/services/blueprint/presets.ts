@@ -1,4 +1,5 @@
 import type { BlueprintLang, BlueprintStackEntry, BlueprintState } from '../../types/index.ts';
+import { findLibraryId } from './libraryIds.ts';
 
 interface PresetContent {
   features: string[];
@@ -243,7 +244,10 @@ export function createId(): string {
 }
 
 export function toStackEntries(items: Array<{ name: string; role: string }>): BlueprintStackEntry[] {
-  return items.map(({ name, role }) => ({ id: createId(), name, role }));
+  return items.map(({ name, role }) => {
+    const libraryId = findLibraryId(name);
+    return { id: createId(), name, role, ...(libraryId && { libraryId }) };
+  });
 }
 
 /** An unknown preset id, such as "blank", starts an empty project. */
@@ -303,7 +307,7 @@ export function mergeSuggestion(
   const describe = (stack: Array<{ name: string; role: string }>) =>
     stack.map((entry) => `${entry.name}\n${entry.role}`).join('\n');
   const stackUntouched =
-    state.stack.every((entry) => !entry.libraryId && !entry.version) &&
+    state.stack.every((entry) => (!entry.libraryId || entry.libraryId === findLibraryId(entry.name)) && !entry.version) &&
     (!state.stack.length || examples.some((item) => describe(item.stack) === describe(state.stack)));
   if (stackUntouched && suggestion.stack?.length) patch.stack = toStackEntries(suggestion.stack);
 

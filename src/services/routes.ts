@@ -7,7 +7,10 @@ export const ROUTES: Record<AppPath, AppRoute> = {
   '/cysec/analyzer': { tab: 'cysec', sub: 'analyzer' },
   '/cysec/qris': { tab: 'cysec', sub: 'qris' },
   '/cysec/quiz': { tab: 'cysec', sub: 'quiz' },
-  '/network': { tab: 'network' },
+  '/network': { tab: 'network', sub: 'learn' },
+  '/network/lab': { tab: 'network', sub: 'lab' },
+  '/network/calc': { tab: 'network', sub: 'calc' },
+  '/network/review': { tab: 'network', sub: 'review' },
 };
 
 const KNOWN_PATHS = new Map<string, AppPath>([
@@ -16,6 +19,7 @@ const KNOWN_PATHS = new Map<string, AppPath>([
   ['/analyzer', '/cysec/analyzer'],
   ['/qris', '/cysec/qris'],
   ['/quiz', '/cysec/quiz'],
+  ['/network/learn', '/network'],
 ]);
 
 const withoutTrailingSlash = (value: string) => value.replace(/(.)\/+$/, '$1');

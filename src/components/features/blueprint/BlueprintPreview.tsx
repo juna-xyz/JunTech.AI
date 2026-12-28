@@ -10,63 +10,29 @@ import {
   TOKEN_WARNING_LIMIT,
   toMarkdown,
 } from '../../../services/blueprint/compiler';
+import { copyText, downloadMarkdown } from '../../../services/blueprint/output';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { BlockView, Inline } from './BlueprintBlocks';
-import { buttonPressClass, Choice, GlossaryTerms, Tabs } from './BlueprintFields';
+import { Choice, GlossaryTerms, Tabs } from './BlueprintFields';
+import { BlueprintSummaryBento, type BlueprintPart } from './BlueprintSummaryBento';
 
 const FEEDBACK_MS = 1500;
+const TABS = ['summary', 'blueprint', 'prompt'] as const;
 
-/** Same approach as downloadWarningCardPng, which already works under the production CSP. */
-function downloadMarkdown(fileName: string, markdown: string): boolean {
-  try {
-    const url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Older browsers and pages without clipboard permission
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      return document.execCommand('copy');
-    } catch {
-      return false;
-    } finally {
-      document.body.removeChild(textarea);
-    }
-  }
-}
-
+type ResultTab = (typeof TABS)[number];
 type Feedback = 'copied' | 'copyFailed' | 'downloaded' | 'downloadFailed';
 
 interface BlueprintPreviewProps {
   draft: BlueprintState;
   onLangChange: (lang: BlueprintState['outputLang']) => void;
+  onOpenPart: (part: BlueprintPart) => void;
 }
 
-export const BlueprintPreview: React.FC<BlueprintPreviewProps> = ({ draft, onLangChange }) => {
+export const BlueprintPreview: React.FC<BlueprintPreviewProps> = ({ draft, onLangChange, onOpenPart }) => {
   const { t, language } = useSettings();
-  const [tab, setTab] = useState<'blueprint' | 'prompt'>('blueprint');
+  const [tab, setTab] = useState<ResultTab>('summary');
   const [view, setView] = useState<'clean' | 'raw'>('clean');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
@@ -74,13 +40,10 @@ export const BlueprintPreview: React.FC<BlueprintPreviewProps> = ({ draft, onLan
   const markdown = useMemo(() => toMarkdown(blocks), [blocks]);
   const prompt = useMemo(() => buildPrompt(draft), [draft]);
   const fileName = getFileName(draft.projectName);
-  const text = tab === 'blueprint' ? markdown : prompt;
-  const tokens = estimateTokens(text);
+  const tokens = estimateTokens(markdown);
   const isLarge = tokens > TOKEN_WARNING_LIMIT;
-  const tokenLabel = t(isLarge ? 'bpTokensHigh' : 'bpTokens').replace(
-    '{count}',
-    tokens.toLocaleString(language === 'id' ? 'id-ID' : 'en-US')
-  );
+  const formatTokens = (key: 'bpTokens' | 'bpTokensHigh') =>
+    t(key).replace('{count}', tokens.toLocaleString(language === 'id' ? 'id-ID' : 'en-US'));
 
   // Errors stay until the next action. They tell the user what to do instead.
   useEffect(() => {
@@ -97,101 +60,117 @@ export const BlueprintPreview: React.FC<BlueprintPreviewProps> = ({ draft, onLan
   };
   const isError = feedback === 'copyFailed' || feedback === 'downloadFailed';
 
+  const downloadButton = (
+    <Button
+      key="download"
+      variant={tab === 'prompt' ? 'outline' : 'primary'}
+      onClick={() => setFeedback(downloadMarkdown(fileName, markdown) ? 'downloaded' : 'downloadFailed')}
+      className="gap-2"
+    >
+      <Download className="size-4 shrink-0" aria-hidden="true" />
+      {t('bpDownload')}
+    </Button>
+  );
+  const CopyIcon = feedback === 'copied' ? Check : Copy;
+  const copyButton = (
+    <Button
+      key="copy"
+      variant={tab === 'prompt' ? 'primary' : 'outline'}
+      onClick={() => void copyText(tab === 'blueprint' ? markdown : prompt).then((ok) => setFeedback(ok ? 'copied' : 'copyFailed'))}
+      className="gap-2"
+    >
+      <CopyIcon className="size-4 shrink-0" aria-hidden="true" />
+      {t(feedback === 'copied' ? 'bpCopied' : tab === 'blueprint' ? 'bpCopyBlueprint' : 'bpCopyPrompt')}
+    </Button>
+  );
+
   return (
     <Card padding="none" className="min-w-0">
-      <div className="space-y-3 border-b border-hairline p-5 sm:p-6">
+      <h2 className="sr-only">{t('bpResult')}</h2>
+      <div className="space-y-3 border-b border-hairline p-4 sm:p-5">
+        <Tabs
+          label={t('bpResultKind')}
+          idPrefix="bp-result"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { id: 'summary', label: t('bpTabSummary') },
+            { id: 'blueprint', label: t('bpTabBlueprint') },
+            { id: 'prompt', label: t('bpTabPrompt') },
+          ]}
+        />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-            <h2 className="text-xl font-bold tracking-tight text-ink">{t('bpResult')}</h2>
-            {!isLarge && <p className="text-sm tabular-nums text-ink-muted">{tokenLabel}</p>}
+          <p className="text-sm tabular-nums text-ink-muted">{formatTokens('bpTokens')}</p>
+          <div className="flex flex-wrap gap-3">
+            {tab !== 'summary' && (
+              <Choice
+                label={t('bpViewLabel')}
+                value={view}
+                onChange={setView}
+                className="whitespace-nowrap"
+                options={[
+                  { id: 'clean', label: t('bpViewClean') },
+                  { id: 'raw', label: t('bpViewRaw') },
+                ]}
+              />
+            )}
+            <Choice
+              label={t('bpOutputLang')}
+              value={draft.outputLang}
+              onChange={onLangChange}
+              options={[{ id: 'id', label: 'ID' }, { id: 'en', label: 'EN' }]}
+            />
           </div>
-          <Choice
-            label={t('bpOutputLang')}
-            value={draft.outputLang}
-            onChange={onLangChange}
-            options={[{ id: 'id', label: 'ID' }, { id: 'en', label: 'EN' }]}
-          />
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Tabs
-            label={t('bpResultKind')}
-            idPrefix="bp-result"
-            value={tab}
-            onChange={setTab}
-            options={[
-              { id: 'blueprint', label: t('bpTabBlueprint') },
-              { id: 'prompt', label: t('bpTabPrompt') },
-            ]}
-          />
-          <Choice
-            label={t('bpViewLabel')}
-            value={view}
-            onChange={setView}
-            options={[
-              { id: 'clean', label: t('bpViewClean') },
-              { id: 'raw', label: t('bpViewRaw') },
-            ]}
-          />
         </div>
         {isLarge && (
           <Badge variant="medium" className="tabular-nums">
-            {tokenLabel}
+            {formatTokens('bpTokensHigh')}
           </Badge>
         )}
       </div>
 
-      {(['blueprint', 'prompt'] as const).map((id) => (
+      {TABS.map((id) => (
         <div
           key={id}
           id={`bp-result-panel-${id}`}
           role="tabpanel"
           aria-labelledby={`bp-result-tab-${id}`}
-          tabIndex={0}
+          tabIndex={id === 'summary' ? undefined : 0}
           hidden={tab !== id}
-          className="max-h-[32rem] overflow-y-auto p-5 text-sm leading-relaxed text-ink-secondary -outline-offset-2 sm:p-6 lg:max-h-[max(18rem,calc(100dvh-30rem))]"
+          className={
+            id === 'summary'
+              ? 'p-4 sm:p-5'
+              : 'max-h-[32rem] overflow-y-auto p-5 text-sm leading-relaxed text-ink-secondary -outline-offset-2 sm:p-6 lg:max-h-[max(18rem,calc(100dvh-27rem))]'
+          }
         >
-          {tab === id &&
-            (view === 'raw' ? (
-              <pre className="whitespace-pre-wrap font-mono text-[13px] [overflow-wrap:anywhere]">{text}</pre>
-            ) : id === 'blueprint' ? (
-              <div className="space-y-2.5">
-                {blocks.map((block, index) => (
-                  <BlockView key={index} block={block} />
-                ))}
-              </div>
-            ) : (
-              <p className="whitespace-pre-line break-words">
-                <Inline text={prompt} />
-              </p>
-            ))}
+          {tab === id && id === 'summary' && (
+            <BlueprintSummaryBento draft={draft} tokenLabel={formatTokens('bpTokens')} onOpen={onOpenPart} />
+          )}
+          {tab === id && id !== 'summary' && view === 'raw' && (
+            <pre className="whitespace-pre-wrap font-mono text-[13px] [overflow-wrap:anywhere]">
+              {id === 'blueprint' ? markdown : prompt}
+            </pre>
+          )}
+          {tab === id && id === 'blueprint' && view === 'clean' && (
+            <div className="space-y-2.5">
+              {blocks.map((block, index) => (
+                <BlockView key={index} block={block} />
+              ))}
+            </div>
+          )}
+          {tab === id && id === 'prompt' && view === 'clean' && (
+            <p className="whitespace-pre-line break-words">
+              <Inline text={prompt} />
+            </p>
+          )}
         </div>
       ))}
 
-      <div className="space-y-4 border-t border-hairline p-5 sm:p-6">
+      <div className="space-y-4 border-t border-hairline p-4 sm:p-5">
         {(!draft.projectName.trim() || !draft.idea.trim()) && (
           <p className="text-sm leading-relaxed text-ink-muted">{t('bpMissing')}</p>
         )}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Button
-            onClick={() => setFeedback(downloadMarkdown(fileName, markdown) ? 'downloaded' : 'downloadFailed')}
-            className={`gap-2 ${buttonPressClass}`}
-          >
-            <Download className="size-4 shrink-0" aria-hidden="true" />
-            {t('bpDownload')}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => void copyText(text).then((ok) => setFeedback(ok ? 'copied' : 'copyFailed'))}
-            className={`gap-2 ${buttonPressClass}`}
-          >
-            {feedback === 'copied' ? (
-              <Check className="size-4 shrink-0 text-risk-low-ink" aria-hidden="true" />
-            ) : (
-              <Copy className="size-4 shrink-0" aria-hidden="true" />
-            )}
-            {t(feedback === 'copied' ? 'bpCopied' : tab === 'blueprint' ? 'bpCopyBlueprint' : 'bpCopyPrompt')}
-          </Button>
-        </div>
+        <div className="grid gap-3 sm:grid-cols-2">{tab === 'prompt' ? [copyButton, downloadButton] : [downloadButton, copyButton]}</div>
         <div role="status" className={isError ? '' : 'sr-only'}>
           {feedback && (
             <p className="flex gap-2 text-sm leading-relaxed text-risk-high-ink">
@@ -200,15 +179,22 @@ export const BlueprintPreview: React.FC<BlueprintPreviewProps> = ({ draft, onLan
             </p>
           )}
         </div>
-        <div className="border-t border-hairline pt-4">
-          <h3 className="text-sm font-semibold text-ink">{t('bpHowTitle')}</h3>
-          <ol className="mt-1.5 list-inside list-decimal gap-x-6 space-y-1 text-sm text-ink-muted sm:flex sm:flex-wrap sm:space-y-0">
-            <li>{t('bpHow1')}</li>
-            <li>{t('bpHow2')}</li>
-            <li>{t('bpHow3')}</li>
-          </ol>
-          <GlossaryTerms terms={[{ term: 'PRD', definition: t('bpGlossaryPrd') }]} />
-        </div>
+        {tab !== 'blueprint' && (
+          <div className="border-t border-hairline pt-4">
+            <h3 className="text-sm font-semibold text-ink">{t('bpHowTitle')}</h3>
+            <ol className="mt-2 grid gap-2 text-sm text-ink-secondary sm:grid-cols-3 sm:gap-4">
+              {(['bpHow1', 'bpHow2', 'bpHow3'] as const).map((key, index) => (
+                <li key={key} className="flex gap-2">
+                  <span className="font-display font-extrabold tabular-nums text-accent" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  {t(key)}
+                </li>
+              ))}
+            </ol>
+            <GlossaryTerms terms={[{ term: 'PRD', definition: t('bpGlossaryPrd') }]} />
+          </div>
+        )}
       </div>
     </Card>
   );

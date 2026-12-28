@@ -2,7 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUTES, resolvePath } from '../src/services/routes.ts';
 
-const PATHS = ['/', '/blueprint', '/cysec', '/cysec/analyzer', '/cysec/qris', '/cysec/quiz', '/network'];
+const PATHS = [
+  '/',
+  '/blueprint',
+  '/cysec',
+  '/cysec/analyzer',
+  '/cysec/qris',
+  '/cysec/quiz',
+  '/network',
+  '/network/lab',
+  '/network/calc',
+  '/network/review',
+];
 
 test('every canonical path resolves to itself', () => {
   assert.deepEqual(Object.keys(ROUTES).sort(), [...PATHS].sort());
@@ -45,4 +56,12 @@ test('CySec paths open the right sub tab', () => {
   assert.deepEqual(ROUTES['/cysec/analyzer'], { tab: 'cysec', sub: 'analyzer' });
   assert.deepEqual(ROUTES['/cysec/qris'], { tab: 'cysec', sub: 'qris' });
   assert.deepEqual(ROUTES['/cysec/quiz'], { tab: 'cysec', sub: 'quiz' });
+});
+
+test('Network paths open the right sub tab', () => {
+  assert.deepEqual(ROUTES['/network'], { tab: 'network', sub: 'learn' });
+  assert.deepEqual(ROUTES['/network/lab'], { tab: 'network', sub: 'lab' });
+  assert.deepEqual(ROUTES['/network/calc'], { tab: 'network', sub: 'calc' });
+  assert.deepEqual(ROUTES['/network/review'], { tab: 'network', sub: 'review' });
+  assert.equal(resolvePath('/network/learn', ''), '/network');
 });

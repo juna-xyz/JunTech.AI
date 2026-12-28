@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { HelpCircle } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
+import { LIMITS } from '../../../services/blueprint/storage';
 
 export const inputClass =
   'w-full min-w-0 min-h-11 rounded-control border border-control-line bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-subtle';
@@ -8,10 +9,6 @@ export const inputClass =
 /** Press feedback and hover for controls owned by this module. */
 export const pressClass =
   'transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-elevated';
-
-/** Added to the shared Button. `!` is needed to replace its own transition-colors. */
-export const buttonPressClass =
-  '!transition-[background-color,color,border-color,transform] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]';
 
 interface TextFieldProps {
   id?: string;
@@ -81,6 +78,37 @@ export const TextField: React.FC<TextFieldProps> = ({
         </div>
       )}
     </div>
+  );
+};
+
+interface ListFieldProps {
+  label: string;
+  items: string[];
+  onChange: (items: string[]) => void;
+  rows: number;
+  placeholder?: string;
+}
+
+/** A textarea where every line is one item. */
+export const ListField: React.FC<ListFieldProps> = ({ label, items, onChange, rows, placeholder }) => {
+  const { t } = useSettings();
+  return (
+    <TextField
+      label={label}
+      help={t('bpOnePerLine')}
+      value={items.join('\n')}
+      onChange={(value) =>
+        onChange(
+          value
+            .split('\n')
+            .slice(0, LIMITS.listItems)
+            .map((item) => item.slice(0, LIMITS.listItem))
+        )
+      }
+      maxLength={LIMITS.listItem * LIMITS.listItems}
+      rows={rows}
+      placeholder={placeholder}
+    />
   );
 };
 
