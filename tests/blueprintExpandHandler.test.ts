@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handleBlueprintExpand, sanitizeExpandResult } from '../server/blueprintExpandHandler.ts';
+import './register.mjs';
+
+const { handleBlueprintExpand, sanitizeExpandResult } = await import('../server/blueprintExpandHandler.ts');
 
 const KEY = 'AIza-secret-value';
 const validBody = { idea: 'Aplikasi untuk mencatat utang pelanggan warung.', outputLang: 'id' };

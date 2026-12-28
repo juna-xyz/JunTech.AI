@@ -4,7 +4,7 @@ import type { BlueprintState } from '../../../types';
 import { useSettings } from '../../../context/SettingsContext';
 import { deleteFromHistory, loadHistory } from '../../../services/blueprint/storage';
 import { Button } from '../../ui/Button';
-import { buttonPressClass, pressClass } from './BlueprintFields';
+import { pressClass } from './BlueprintFields';
 
 interface BlueprintRecentProps {
   /** The open project is left out: it is already on screen, and saving would bring it back after a delete. */
@@ -38,7 +38,8 @@ export const BlueprintRecent: React.FC<BlueprintRecentProps> = ({ currentId, onO
   return (
     <div
       ref={triggerRef}
-      className="relative"
+      // On phones the list spans the toolbar instead of hanging off this button.
+      className="sm:relative"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && items) close();
       }}
@@ -52,7 +53,7 @@ export const BlueprintRecent: React.FC<BlueprintRecentProps> = ({ currentId, onO
         aria-expanded={items !== null}
         aria-controls={panelId}
         onClick={() => (items ? setItems(null) : showOthers(loadHistory()))}
-        className={`gap-2 max-sm:gap-1.5 max-sm:px-3 ${buttonPressClass}`}
+        className="gap-2 max-sm:gap-1.5 max-sm:px-3"
       >
         <History className="size-4 shrink-0" aria-hidden="true" />
         {t('bpRecent')}
@@ -60,7 +61,7 @@ export const BlueprintRecent: React.FC<BlueprintRecentProps> = ({ currentId, onO
       {items && (
         <div
           id={panelId}
-          className="absolute left-0 top-full z-30 mt-2 max-h-96 w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-control border border-hairline-strong bg-surface p-1.5 shadow-popover lg:left-auto lg:right-0"
+          className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-control border border-hairline-strong bg-surface p-1.5 shadow-popover sm:left-auto sm:w-[22rem]"
         >
           {items.length === 0 ? (
             <p className="p-3 text-sm leading-relaxed text-ink-muted">{t('bpRecentEmpty')}</p>

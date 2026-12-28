@@ -1,37 +1,72 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, KeyRound, Plus } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, KeyRound } from 'lucide-react';
+import type { BlueprintState } from '../../../types';
 import { useSettings } from '../../../context/SettingsContext';
 import { useBlueprintDraft } from '../../../hooks/useBlueprintDraft';
-import { loadKeys } from '../../../services/blueprint/storage';
+import { LIMITS, loadKeys } from '../../../services/blueprint/storage';
 import { Button } from '../../ui/Button';
 import { BlueprintEditor } from './BlueprintEditor';
-import { buttonPressClass, Tabs } from './BlueprintFields';
+import { Tabs } from './BlueprintFields';
 import { BlueprintKeysDialog } from './BlueprintKeysDialog';
 import { BlueprintPreview } from './BlueprintPreview';
 import { BlueprintRecent } from './BlueprintRecent';
 import { BlueprintStart } from './BlueprintStart';
+import type { BlueprintPart } from './BlueprintSummaryBento';
 
 type Pane = 'edit' | 'result';
 
-const headerButtonClass = `gap-2 max-sm:gap-1.5 max-sm:px-3 ${buttonPressClass}`;
+/** Opens the part when it is collapsed, then moves focus to its first control. */
+function focusPart(part: BlueprintPart) {
+  const element = document.getElementById(`bp-part-${part}`);
+  if (!element) return;
+  if (element instanceof HTMLDetailsElement) element.open = true;
+  element.scrollIntoView({ block: 'start' });
+  element.querySelector<HTMLElement>('summary, textarea')?.focus({ preventScroll: true });
+}
 
-const BlueprintScreen: React.FC = () => {
-  const { t, language } = useSettings();
-  const { draft, saveFailed, update, start, open, close } = useBlueprintDraft();
+interface BlueprintScreenProps {
+  initialProject: BlueprintState | null;
+  onConsumeInitialProject: () => void;
+}
+
+const BlueprintScreen: React.FC<BlueprintScreenProps> = ({ initialProject, onConsumeInitialProject }) => {
+  const { t } = useSettings();
+  const { draft, saveFailed, update, open, close } = useBlueprintDraft(initialProject);
+  const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(draft !== null);
   const [keys, setKeys] = useState(loadKeys);
   const [isKeysOpen, setIsKeysOpen] = useState(false);
   const [pane, setPane] = useState<Pane>('edit');
+  const [requestedPart, setRequestedPart] = useState<BlueprintPart | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const shownProject = useRef(draft?.id);
 
-  // Switching projects replaces the page content, so focus and scroll restart from the heading
+  const project = isWorkspaceOpen ? draft : null;
+  const screenKey = project?.id ?? 'start';
+  const shownScreen = useRef(screenKey);
+
   useEffect(() => {
-    if (shownProject.current === draft?.id) return;
-    shownProject.current = draft?.id;
+    if (initialProject) onConsumeInitialProject();
+  }, [initialProject, onConsumeInitialProject]);
+
+  // Switching screens replaces the page content, so focus and scroll restart from the heading
+  useEffect(() => {
+    if (shownScreen.current === screenKey) return;
+    shownScreen.current = screenKey;
     setPane('edit');
     headingRef.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
-  }, [draft?.id]);
+  }, [screenKey]);
+
+  // On phones the part only exists on screen after the edit pane is shown, so this waits for that render
+  useEffect(() => {
+    if (!requestedPart) return;
+    focusPart(requestedPart);
+    setRequestedPart(null);
+  }, [requestedPart]);
+
+  const openProject = (next: BlueprintState) => {
+    open(next);
+    setIsWorkspaceOpen(true);
+  };
 
   const showResult = () => {
     setPane('result');
@@ -39,42 +74,47 @@ const BlueprintScreen: React.FC = () => {
     document.getElementById('bp-pane-tab-result')?.focus({ preventScroll: true });
   };
 
-  return (
-    <div className="space-y-7">
-      <header className="flex flex-col gap-5 border-b border-hairline pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0 space-y-3">
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-balance text-3xl font-extrabold tracking-tight text-ink outline-none sm:text-4xl"
-          >
-            {t('bpHeading')}
-          </h1>
-          <p className="max-w-[70ch] text-base leading-relaxed text-ink-muted">{t('bpDesc')}</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <BlueprintRecent currentId={draft?.id} onOpen={open} />
-          <Button
-            id="bp-keys-button"
-            variant="outline"
-            onClick={() => setIsKeysOpen(true)}
-            aria-haspopup="dialog"
-            className={headerButtonClass}
-          >
-            <KeyRound className="size-4 shrink-0" aria-hidden="true" />
-            {t('bpKeysButton')}
-          </Button>
-          {draft && (
-            <Button variant="outline" onClick={close} className={headerButtonClass}>
-              <Plus className="size-4 shrink-0" aria-hidden="true" />
-              {t('bpNewProject')}
-            </Button>
-          )}
-        </div>
-      </header>
+  const tools = (
+    <>
+      <BlueprintRecent currentId={project?.id} onOpen={openProject} />
+      <Button
+        id="bp-keys-button"
+        variant="outline"
+        onClick={() => setIsKeysOpen(true)}
+        aria-haspopup="dialog"
+        className="gap-2 max-sm:gap-1.5 max-sm:px-3"
+      >
+        <KeyRound className="size-4 shrink-0" aria-hidden="true" />
+        {t('bpKeysButton')}
+      </Button>
+    </>
+  );
 
-      {draft ? (
+  return (
+    <>
+      {project ? (
         <div className="space-y-5">
+          <h1 ref={headingRef} tabIndex={-1} className="sr-only">
+            {t('bpWorkspace')}
+          </h1>
+          <div className="relative flex flex-wrap items-center gap-2">
+            <Button variant="outline" onClick={() => setIsWorkspaceOpen(false)} className="gap-2 max-sm:gap-1.5 max-sm:px-3">
+              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+              {t('bpBackToCatalog')}
+            </Button>
+            <input
+              type="text"
+              aria-label={t('bpName')}
+              value={project.projectName}
+              maxLength={LIMITS.shortText}
+              autoComplete="off"
+              placeholder={t('bpNamePlaceholder')}
+              onChange={(event) => update({ projectName: event.target.value })}
+              className="min-h-11 min-w-0 flex-1 basis-60 rounded-control border border-control-line bg-surface px-3.5 font-display text-xl font-bold tracking-tight text-ink placeholder:font-medium placeholder:text-ink-subtle max-sm:order-last max-sm:basis-full"
+            />
+            {tools}
+          </div>
+
           <Tabs<Pane>
             label={t('bpPaneLabel')}
             idPrefix="bp-pane"
@@ -94,8 +134,8 @@ const BlueprintScreen: React.FC = () => {
               className={`min-w-0 space-y-3 lg:col-span-5 ${pane === 'edit' ? '' : 'max-lg:hidden'}`}
             >
               <BlueprintEditor
-                key={draft.id}
-                draft={draft}
+                key={project.id}
+                draft={project}
                 keys={keys}
                 onUpdate={update}
                 onOpenKeys={() => setIsKeysOpen(true)}
@@ -116,23 +156,35 @@ const BlueprintScreen: React.FC = () => {
               id="bp-pane-panel-result"
               role="tabpanel"
               aria-labelledby="bp-pane-tab-result"
-              className={`min-w-0 lg:sticky lg:top-20 lg:col-span-7 ${pane === 'result' ? '' : 'max-lg:hidden'}`}
+              className={`min-w-0 lg:sticky lg:top-24 lg:col-span-7 ${pane === 'result' ? '' : 'max-lg:hidden'}`}
             >
-              <BlueprintPreview draft={draft} onLangChange={(outputLang) => update({ outputLang })} />
+              <BlueprintPreview
+                draft={project}
+                onLangChange={(outputLang) => update({ outputLang })}
+                onOpenPart={(part) => {
+                  setPane('edit');
+                  setRequestedPart(part);
+                }}
+              />
             </div>
           </div>
         </div>
       ) : (
-        <BlueprintStart onStart={(presetId) => start(presetId, language)} />
+        <>
+          <div className="relative flex flex-wrap justify-end gap-2">{tools}</div>
+          <BlueprintStart
+            headingRef={headingRef}
+            draft={draft}
+            onStart={openProject}
+            onInstall={(base, patch) => (draft ? update(patch) : open({ ...base, ...patch }))}
+            onContinue={() => setIsWorkspaceOpen(true)}
+            onClose={close}
+          />
+        </>
       )}
 
-      <BlueprintKeysDialog
-        isOpen={isKeysOpen}
-        keys={keys}
-        onChange={setKeys}
-        onClose={() => setIsKeysOpen(false)}
-      />
-    </div>
+      <BlueprintKeysDialog isOpen={isKeysOpen} keys={keys} onChange={setKeys} onClose={() => setIsKeysOpen(false)} />
+    </>
   );
 };
 

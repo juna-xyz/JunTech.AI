@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
-import type { ActiveTab } from '../../../types';
+import type { CySecTab } from '../../../types';
 import { Button } from '../../ui/Button';
 import { DashboardQrisCallout } from './DashboardQrisCallout';
 import { QuickScannerTeaser } from './QuickScannerTeaser';
@@ -9,7 +9,7 @@ import { ThreatTacticsSection } from './ThreatTacticsSection';
 import { DASHBOARD_COPY } from './dashboardData';
 
 interface DashboardScreenProps {
-  onNavigate: (tab: ActiveTab) => void;
+  onNavigate: (tab: CySecTab) => void;
   onOpenInAnalyzer: (text: string) => void;
 }
 

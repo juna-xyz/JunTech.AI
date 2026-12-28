@@ -1,4 +1,49 @@
-export type ActiveTab = 'dashboard' | 'analyzer' | 'qris' | 'quiz' | 'blueprint';
+export type ActiveTab = 'home' | 'blueprint' | 'cysec' | 'network';
+
+export type CySecTab = 'overview' | 'analyzer' | 'qris' | 'quiz';
+
+export type NetworkTab = 'learn' | 'lab' | 'calc' | 'review';
+
+export type AppPath =
+  | '/'
+  | '/blueprint'
+  | '/cysec'
+  | '/cysec/analyzer'
+  | '/cysec/qris'
+  | '/cysec/quiz'
+  | '/network'
+  | '/network/lab'
+  | '/network/calc'
+  | '/network/review';
+
+export type AppRoute =
+  | { tab: 'home' | 'blueprint' }
+  | { tab: 'cysec'; sub: CySecTab }
+  | { tab: 'network'; sub: NetworkTab };
+
+export type LocalizedText = Record<'id' | 'en', string>;
+
+export type TechFeedSource = 'Hacker News' | 'DEV';
+
+export interface TechFeedItem {
+  id: string;
+  title: string;
+  /** Always https. The server drops every other scheme. */
+  url: string;
+  source: TechFeedSource;
+}
+
+export interface TechFeedPayload {
+  available: boolean;
+  items: TechFeedItem[];
+  /** When the server last reached an upstream, as an ISO date. */
+  updatedAt: string | null;
+}
+
+export interface TechTip {
+  id: string;
+  text: LocalizedText;
+}
 
 export type AnalyzerInputMode = 'text' | 'url' | 'screenshot';
 

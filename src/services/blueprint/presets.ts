@@ -1,4 +1,5 @@
 import type { BlueprintLang, BlueprintStackEntry, BlueprintState } from '../../types/index.ts';
+import { findLibraryId } from './libraryIds.ts';
 
 interface PresetContent {
   features: string[];
@@ -9,7 +10,7 @@ interface PresetContent {
 }
 
 export interface BlueprintPreset {
-  id: 'web-app' | 'landing' | 'api' | 'agent-cli';
+  id: 'web-app' | 'landing' | 'api' | 'agent-cli' | 'store-dashboard' | 'portfolio';
   hasInterface: boolean;
   skillIds: string[];
   content: Record<BlueprintLang, PresetContent>;
@@ -164,6 +165,78 @@ export const BLUEPRINT_PRESETS: BlueprintPreset[] = [
       },
     },
   },
+  {
+    id: 'store-dashboard',
+    hasInterface: true,
+    skillIds: ['ponytail', 'ui-ux-pro-max', 'impeccable', 'break-ui'],
+    content: {
+      id: {
+        features: [
+          'Ringkasan penjualan hari ini dan minggu ini',
+          'Daftar pesanan yang bisa dicari dan disaring',
+          'Peringatan saat stok barang hampir habis',
+        ],
+        outOfScope: ['Kasir di tempat', 'Laporan pajak'],
+        constraints: ['Angka tetap terbaca di HP', 'Hanya pegawai toko yang bisa masuk'],
+        lookAndFeel: 'Padat tapi tertata, angka penting paling mudah ditemukan.',
+        stack: [
+          { name: 'Next.js', role: 'Kerangka aplikasi web' },
+          { name: 'Supabase', role: 'Database dan login' },
+          { name: 'Tailwind CSS', role: 'Tampilan' },
+        ],
+      },
+      en: {
+        features: [
+          "A summary of today's and this week's sales",
+          'An order list that can be searched and filtered',
+          'A warning when an item is almost out of stock',
+        ],
+        outOfScope: ['In-store checkout', 'Tax reports'],
+        constraints: ['Numbers stay readable on a phone', 'Only store staff can sign in'],
+        lookAndFeel: 'Dense but organized, with the key numbers easiest to find.',
+        stack: [
+          { name: 'Next.js', role: 'Web application framework' },
+          { name: 'Supabase', role: 'Database and sign-in' },
+          { name: 'Tailwind CSS', role: 'Styling' },
+        ],
+      },
+    },
+  },
+  {
+    id: 'portfolio',
+    hasInterface: true,
+    skillIds: ['ponytail', 'frontend-design', 'design-taste-frontend', 'emil-design-eng'],
+    content: {
+      id: {
+        features: [
+          'Pembuka singkat tentang siapa kamu dan apa yang kamu kerjakan',
+          'Tiga karya pilihan dengan cerita prosesnya',
+          'Cara menghubungi yang jelas',
+        ],
+        outOfScope: ['Blog', 'Panel admin'],
+        constraints: ['Terbuka cepat di koneksi HP yang lambat', 'Gambar punya teks pengganti'],
+        lookAndFeel: 'Karya jadi pusat perhatian, elemen lain mendukung dengan tenang.',
+        stack: [
+          { name: 'Astro', role: 'Kerangka situs' },
+          { name: 'Tailwind CSS', role: 'Tampilan' },
+        ],
+      },
+      en: {
+        features: [
+          'A short intro about who you are and what you do',
+          'Three selected projects with the story behind them',
+          'A clear way to get in touch',
+        ],
+        outOfScope: ['Blog', 'Admin panel'],
+        constraints: ['Loads fast on slow mobile connections', 'Images have alternative text'],
+        lookAndFeel: 'The work is the center of attention and everything else stays quiet.',
+        stack: [
+          { name: 'Astro', role: 'Site framework' },
+          { name: 'Tailwind CSS', role: 'Styling' },
+        ],
+      },
+    },
+  },
 ];
 
 export function createId(): string {
@@ -171,7 +244,10 @@ export function createId(): string {
 }
 
 export function toStackEntries(items: Array<{ name: string; role: string }>): BlueprintStackEntry[] {
-  return items.map(({ name, role }) => ({ id: createId(), name, role }));
+  return items.map(({ name, role }) => {
+    const libraryId = findLibraryId(name);
+    return { id: createId(), name, role, ...(libraryId && { libraryId }) };
+  });
 }
 
 /** An unknown preset id, such as "blank", starts an empty project. */
@@ -231,7 +307,7 @@ export function mergeSuggestion(
   const describe = (stack: Array<{ name: string; role: string }>) =>
     stack.map((entry) => `${entry.name}\n${entry.role}`).join('\n');
   const stackUntouched =
-    state.stack.every((entry) => !entry.libraryId && !entry.version) &&
+    state.stack.every((entry) => (!entry.libraryId || entry.libraryId === findLibraryId(entry.name)) && !entry.version) &&
     (!state.stack.length || examples.some((item) => describe(item.stack) === describe(state.stack)));
   if (stackUntouched && suggestion.stack?.length) patch.stack = toStackEntries(suggestion.stack);
 

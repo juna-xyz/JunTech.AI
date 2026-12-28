@@ -5,7 +5,7 @@ import type { TranslationKey } from '../../../i18n/translations';
 import { useSettings } from '../../../context/SettingsContext';
 import { cleanKey, clearKeys, LIMITS, saveKeys } from '../../../services/blueprint/storage';
 import { Button } from '../../ui/Button';
-import { buttonPressClass, inputClass, pressClass } from './BlueprintFields';
+import { inputClass, pressClass } from './BlueprintFields';
 
 const FIELDS: Array<{ id: keyof BlueprintKeys; label: TranslationKey; help: TranslationKey }> = [
   { id: 'gemini', label: 'bpKeysGemini', help: 'bpKeysGeminiHelp' },
@@ -131,10 +131,10 @@ export const BlueprintKeysDialog: React.FC<BlueprintKeysDialogProps> = ({ isOpen
         </p>
 
         <div className="flex flex-wrap gap-3 border-t border-hairline pt-5">
-          <Button type="submit" className={`flex-auto whitespace-nowrap ${buttonPressClass}`}>
+          <Button type="submit" className="flex-auto whitespace-nowrap">
             {t('bpKeysSave')}
           </Button>
-          <Button variant="outline" onClick={handleClear} className={`flex-auto gap-2 whitespace-nowrap ${buttonPressClass}`}>
+          <Button variant="outline" onClick={handleClear} className="flex-auto gap-2 whitespace-nowrap">
             <Trash2 className="size-4 shrink-0" aria-hidden="true" />
             {t('bpKeysClear')}
           </Button>

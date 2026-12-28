@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import type { ActiveTab, QuizState, QuizStats } from '../../../types';
+import type { CySecTab, QuizState, QuizStats } from '../../../types';
 import {
   QUIZ_SESSION_SIZE,
   getQuizQuestions,
@@ -13,7 +13,7 @@ import { QuizProgressSidebar } from './QuizProgressSidebar';
 import { QuizScorecard } from './QuizScorecard';
 
 interface QuizScreenProps {
-  onNavigate: (tab: ActiveTab) => void;
+  onNavigate: (tab: CySecTab) => void;
 }
 
 export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {

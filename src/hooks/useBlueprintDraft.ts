@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { BlueprintLang, BlueprintState } from '../types';
-import { createBlueprint } from '../services/blueprint/presets';
+import type { BlueprintState } from '../types';
 import { clearDraft, DRAFT_KEY, loadDraft, saveDraft } from '../services/blueprint/storage';
 
 export type BlueprintPatch =
   | Partial<BlueprintState>
   | ((current: BlueprintState) => Partial<BlueprintState>);
 
-export function useBlueprintDraft() {
-  const [draft, setDraft] = useState<BlueprintState | null>(loadDraft);
+/** `initial` is a project started on another page. It replaces the stored draft, which stays in the history. */
+export function useBlueprintDraft(initial: BlueprintState | null) {
+  const [draft, setDraft] = useState<BlueprintState | null>(() => initial ?? loadDraft());
   const [saveFailed, setSaveFailed] = useState(false);
 
   // Saved on every change, so leaving the tab never loses the last keystrokes.
@@ -40,16 +40,12 @@ export function useBlueprintDraft() {
     });
   }, []);
 
-  const start = useCallback((presetId: string, lang: BlueprintLang) => {
-    setDraft(createBlueprint(presetId, lang));
-  }, []);
-
-  /** Returns to the Start screen. Projects with content stay in the history. */
+  /** Clears the open project. Projects with content stay in the history. */
   const close = useCallback(() => {
     clearDraft();
     setDraft(null);
     setSaveFailed(false);
   }, []);
 
-  return { draft, saveFailed, update, start, open: setDraft, close };
+  return { draft, saveFailed, update, open: setDraft, close };
 }

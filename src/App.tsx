@@ -1,73 +1,57 @@
-import React, { Suspense, useState, useEffect, useCallback, useRef } from 'react';
-import { ActiveTab } from './types';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import type { AppPath, BlueprintState } from './types';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
 import { ScreenErrorBoundary } from './components/common/ScreenErrorBoundary';
-import { DashboardScreen } from './components/features/dashboard/DashboardScreen';
-import { AnalyzerScreen } from './components/features/analyzer/AnalyzerScreen';
-import { QuizScreen } from './components/features/quiz/QuizScreen';
+import { ScreenSkeleton } from './components/common/ScreenSkeleton';
+import { HomeHubScreen } from './components/features/home/HomeHubScreen';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
+import { ROUTES, resolvePath } from './services/routes';
 
-const QrisInspectorScreen = React.lazy(
-  () => import('./components/features/qris/QrisInspectorScreen')
-);
 const BlueprintScreen = React.lazy(
   () => import('./components/features/blueprint/BlueprintScreen')
 );
+const CySecScreen = React.lazy(() => import('./components/features/cysec/CySecScreen'));
+const NetworkScreen = React.lazy(() => import('./components/features/network/NetworkScreen'));
 
-const getInitialTab = (): ActiveTab => {
-  const path = window.location.pathname;
-  const hash = window.location.hash;
-  if (path === '/analyzer' || hash === '#/analyzer') return 'analyzer';
-  if (path === '/qris' || hash === '#/qris') return 'qris';
-  if (path === '/quiz' || hash === '#/quiz') return 'quiz';
-  if (path === '/blueprint' || hash === '#/blueprint') return 'blueprint';
-  return 'dashboard';
-};
+const getCurrentPath = () => resolvePath(window.location.pathname, window.location.hash);
 
 export const AppContent: React.FC = () => {
   const { t } = useSettings();
-  const [activeTab, setActiveTab] = useState<ActiveTab>(getInitialTab);
-  const [pendingAnalyzerText, setPendingAnalyzerText] = useState<string | null>(null);
+  const [path, setPath] = useState<AppPath>(getCurrentPath);
+  const [newProject, setNewProject] = useState<BlueprintState | null>(null);
+  const route = ROUTES[path];
   const mainRef = useRef<HTMLElement>(null);
   const focusMainOnNavigation = useRef(false);
 
   useEffect(() => {
     const handlePopState = () => {
       focusMainOnNavigation.current = true;
-      setActiveTab(getInitialTab());
+      setPath(getCurrentPath());
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
+    // An old link such as /qris or #/qris opens the right screen, then shows its current address.
+    const { pathname, hash, search } = window.location;
+    if (pathname !== path || hash.startsWith('#/')) {
+      window.history.replaceState(null, '', path + search);
+    }
     if (focusMainOnNavigation.current) {
       mainRef.current?.focus({ preventScroll: true });
       focusMainOnNavigation.current = false;
     }
-  }, [activeTab]);
+  }, [path]);
 
-  const handleNavigate = useCallback((tab: ActiveTab) => {
-    focusMainOnNavigation.current = tab !== getInitialTab();
-    setActiveTab(tab);
-    const targetPath = tab === 'dashboard' ? '/' : `/${tab}`;
-    if (window.location.pathname !== targetPath) {
-      window.history.pushState(null, '', targetPath);
+  const handleNavigate = useCallback((next: AppPath) => {
+    focusMainOnNavigation.current = true;
+    if (window.location.pathname !== next) {
+      window.history.pushState(null, '', next);
     }
+    setPath(next);
     window.scrollTo({ top: 0 });
-  }, []);
-
-  const handleOpenInAnalyzer = useCallback(
-    (text: string) => {
-      setPendingAnalyzerText(text);
-      handleNavigate('analyzer');
-    },
-    [handleNavigate]
-  );
-
-  const handleConsumeInitialText = useCallback(() => {
-    setPendingAnalyzerText(null);
   }, []);
 
   return (
@@ -79,61 +63,40 @@ export const AppContent: React.FC = () => {
         {t('skipToContent')}
       </a>
 
-      <Header activeTab={activeTab} onNavigate={handleNavigate} />
+      <Header activeTab={route.tab} onNavigate={handleNavigate} />
 
       <main
         id="main-content"
         ref={mainRef}
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-8 focus:outline-none sm:px-6 sm:pb-20 sm:pt-12 lg:px-8"
+        className={
+          route.tab === 'home'
+            ? 'w-full flex-1 focus:outline-none'
+            : 'mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-6 focus:outline-none sm:px-6 sm:pb-20 sm:pt-8 lg:px-8'
+        }
       >
-        {activeTab === 'dashboard' && (
-          <DashboardScreen
-            onNavigate={handleNavigate}
-            onOpenInAnalyzer={handleOpenInAnalyzer}
-          />
-        )}
-        {activeTab === 'analyzer' && (
-          <AnalyzerScreen
-            initialText={pendingAnalyzerText}
-            onConsumeInitialText={handleConsumeInitialText}
-          />
-        )}
-        {activeTab === 'qris' && (
-          <Suspense
-            fallback={
-              <div className="space-y-4 py-6" aria-busy="true">
-                <div className="h-7 w-64 rounded-badge bg-surface-muted animate-pulse" />
-                <div className="h-4 w-96 max-w-full rounded-badge bg-surface-muted animate-pulse" />
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
-                  <div className="lg:col-span-5 h-72 rounded-card bg-surface-muted animate-pulse" />
-                  <div className="lg:col-span-7 h-72 rounded-card bg-surface-muted animate-pulse" />
-                </div>
-                <p className="text-xs text-ink-muted">{t('qrisLoadingFallback')}</p>
-              </div>
-            }
-          >
-            <ScreenErrorBoundary>
-              <QrisInspectorScreen />
-            </ScreenErrorBoundary>
+        {/* The key clears a crashed screen's error once the visitor opens another one. */}
+        <ScreenErrorBoundary key={route.tab}>
+          <Suspense fallback={<ScreenSkeleton label={t('screenLoading')} />}>
+            {route.tab === 'home' && (
+              <HomeHubScreen
+                onNavigate={handleNavigate}
+                onStartBlueprint={(project) => {
+                  setNewProject(project);
+                  handleNavigate('/blueprint');
+                }}
+              />
+            )}
+            {route.tab === 'blueprint' && (
+              <BlueprintScreen
+                initialProject={newProject}
+                onConsumeInitialProject={() => setNewProject(null)}
+              />
+            )}
+            {route.tab === 'cysec' && <CySecScreen sub={route.sub} onNavigate={handleNavigate} />}
+            {route.tab === 'network' && <NetworkScreen sub={route.sub} onNavigate={handleNavigate} />}
           </Suspense>
-        )}
-        {activeTab === 'quiz' && <QuizScreen onNavigate={handleNavigate} />}
-        {activeTab === 'blueprint' && (
-          <Suspense
-            fallback={
-              <div className="space-y-4 py-6" aria-busy="true">
-                <div className="h-7 w-64 rounded-badge bg-surface-elevated animate-pulse" />
-                <div className="h-72 rounded-card bg-surface-elevated animate-pulse" />
-                <p className="text-sm text-ink-muted">{t('bpLoadingFallback')}</p>
-              </div>
-            }
-          >
-            <ScreenErrorBoundary>
-              <BlueprintScreen />
-            </ScreenErrorBoundary>
-          </Suspense>
-        )}
+        </ScreenErrorBoundary>
       </main>
 
       <Footer />

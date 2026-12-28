@@ -4,29 +4,19 @@ import type { BlueprintSkill, BlueprintState, SkillCategory } from '../../../typ
 import type { TranslationKey } from '../../../i18n/translations';
 import type { BlueprintPatch } from '../../../hooks/useBlueprintDraft';
 import { useSettings } from '../../../context/SettingsContext';
+import { toggleSkill } from '../../../services/blueprint/catalog';
 import { createId } from '../../../services/blueprint/presets';
 import { BUILTIN_SKILLS, SKILL_CATEGORIES } from '../../../services/blueprint/skills';
 import { LIMITS } from '../../../services/blueprint/storage';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
-import { buttonPressClass, Choice, pressClass, TextField, ToggleRow } from './BlueprintFields';
+import { SKILL_DESCRIPTIONS } from './catalogCopy';
+import { Choice, pressClass, TextField, ToggleRow } from './BlueprintFields';
 
 const CATEGORY_META: Record<SkillCategory, { icon: LucideIcon; label: TranslationKey }> = {
   engineering: { icon: Code2, label: 'bpCategoryEngineering' },
   design: { icon: Palette, label: 'bpCategoryDesign' },
   qa: { icon: ListChecks, label: 'bpCategoryQa' },
-};
-
-const DESCRIPTIONS: Record<string, TranslationKey> = {
-  ponytail: 'bpSkillPonytail',
-  'code-deslop': 'bpSkillDeslop',
-  'ui-ux-pro-max': 'bpSkillUiux',
-  impeccable: 'bpSkillImpeccable',
-  'frontend-design': 'bpSkillFrontend',
-  'emil-design-eng': 'bpSkillEmil',
-  'design-taste-frontend': 'bpSkillTaste',
-  'break-ui': 'bpSkillBreak',
-  'a11y-debugging': 'bpSkillA11y',
 };
 
 const summaryClass = `flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-control py-2 [&::-webkit-details-marker]:hidden`;
@@ -87,7 +77,7 @@ const CustomSkillForm: React.FC<CustomSkillFormProps> = ({ onAdd }) => {
       <p id={errorId} role="alert" className="text-sm text-risk-high-ink empty:hidden">
         {isInvalid ? t('bpCustomInvalid') : ''}
       </p>
-      <Button variant="outline" onClick={save} aria-describedby={errorId} className={buttonPressClass}>
+      <Button variant="outline" onClick={save} aria-describedby={errorId}>
         {t('bpCustomSave')}
       </Button>
     </div>
@@ -102,13 +92,6 @@ interface BlueprintSkillPickerProps {
 export const BlueprintSkillPicker: React.FC<BlueprintSkillPickerProps> = ({ draft, onUpdate }) => {
   const { t } = useSettings();
   const skills = [...BUILTIN_SKILLS, ...draft.customSkills];
-
-  const toggle = (id: string, enabled: boolean) =>
-    onUpdate((current) => ({
-      enabledSkillIds: enabled
-        ? [...current.enabledSkillIds, id]
-        : current.enabledSkillIds.filter((item) => item !== id),
-    }));
 
   const addCustom = (skill: BlueprintSkill) =>
     onUpdate((current) => ({
@@ -151,9 +134,9 @@ export const BlueprintSkillPicker: React.FC<BlueprintSkillPickerProps> = ({ draf
                   <div key={skill.id} className="flex items-start gap-1">
                     <ToggleRow
                       label={skill.name}
-                      description={skill.isCustom ? skill.rules.join(' ') : t(DESCRIPTIONS[skill.id])}
+                      description={skill.isCustom ? skill.rules.join(' ') : t(SKILL_DESCRIPTIONS[skill.id])}
                       checked={draft.enabledSkillIds.includes(skill.id)}
-                      onChange={(enabled) => toggle(skill.id, enabled)}
+                      onChange={() => onUpdate((current) => toggleSkill(current, skill.id))}
                     />
                     {skill.isCustom && (
                       <button
