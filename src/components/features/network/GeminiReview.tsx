@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, KeyRound, Sparkles } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
+import { useBlueprintKeys } from '../../../hooks/useBlueprintKeys';
 import { useServerKey } from '../../../hooks/useServerKey';
 import { fillCopy } from '../../../i18n/network/calc';
 import { FAILURE_COPY, REVIEW_COPY } from '../../../i18n/network/review';
-import { loadKeys } from '../../../services/blueprint/storage';
 import type { GeminiFailure } from '../../../services/geminiClient';
+import { MAX_CONFIG_LENGTH } from '../../../services/network/configParser';
 import { redactConfig } from '../../../services/network/configRedaction';
 import { requestAiReview, type AiReview } from '../../../services/network/reviewClient';
 import { Button } from '../../ui/Button';
@@ -14,12 +15,12 @@ import { ReviewFindingRow } from './ReviewFindingRow';
 
 const MIN_LENGTH = 20;
 
-type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'failed'; reason: GeminiFailure };
+type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'failed'; reason: GeminiFailure; key: string };
 
 export const GeminiReview: React.FC<{ config: string }> = ({ config }) => {
   const { language } = useSettings();
   const copy = REVIEW_COPY[language];
-  const [keys, setKeys] = useState(loadKeys);
+  const [keys, setKeys] = useBlueprintKeys();
   const [isKeysOpen, setIsKeysOpen] = useState(false);
   const [server, setServer] = useServerKey('/api/network-review', keys.gemini);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
@@ -36,9 +37,14 @@ export const GeminiReview: React.FC<{ config: string }> = ({ config }) => {
           ? copy.aiChecking
           : redacted.text.trim().length < MIN_LENGTH
             ? copy.aiTooShort
-            : null;
+            : redacted.text.length > MAX_CONFIG_LENGTH
+              ? copy.aiTooLong
+              : null;
+
   const isLoading = status.kind === 'loading';
-  const needsKey = (needsServer && server === 'no') || (status.kind === 'failed' && status.reason === 'keyRejected');
+  // A failure says nothing about a key that was entered afterwards.
+  const failure = status.kind === 'failed' && status.key === keys.gemini ? status.reason : null;
+  const needsKey = (needsServer && server === 'no') || failure === 'keyRejected';
 
   const send = async () => {
     setStatus({ kind: 'loading' });
@@ -49,7 +55,7 @@ export const GeminiReview: React.FC<{ config: string }> = ({ config }) => {
       return;
     }
     if (outcome.reason === 'notConfigured') setServer('no');
-    setStatus({ kind: 'failed', reason: outcome.reason });
+    setStatus({ kind: 'failed', reason: outcome.reason, key: keys.gemini });
   };
 
   return (
@@ -80,7 +86,7 @@ export const GeminiReview: React.FC<{ config: string }> = ({ config }) => {
           className="gap-2"
         >
           <Sparkles className="size-4 shrink-0" aria-hidden="true" />
-          {isLoading ? copy.aiLoading : status.kind === 'failed' ? copy.aiRetry : copy.aiSend}
+          {isLoading ? copy.aiLoading : failure ? copy.aiRetry : copy.aiSend}
         </Button>
         {needsKey && (
           <Button id="bp-keys-button" variant="outline" onClick={() => setIsKeysOpen(true)} aria-haspopup="dialog" className="gap-2">
@@ -98,10 +104,10 @@ export const GeminiReview: React.FC<{ config: string }> = ({ config }) => {
             <div className="h-4 w-1/2 animate-pulse rounded-badge bg-surface-elevated" />
           </div>
         )}
-        {status.kind === 'failed' && (
+        {failure && (
           <p className="flex gap-2 rounded-control border border-risk-high-border bg-risk-high-soft px-3.5 py-2.5 text-sm leading-relaxed text-risk-high-ink">
             <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            {FAILURE_COPY[language][status.reason]}
+            {FAILURE_COPY[language][failure]}
           </p>
         )}
         {answer && !isLoading && (

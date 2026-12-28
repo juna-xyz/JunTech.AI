@@ -34,7 +34,7 @@ export const UrlInspectionCard: React.FC<UrlInspectionCardProps> = ({ inspection
       <div className="divide-y divide-hairline">
         {inspections.map((item) => (
           <div
-            key={`${item.hostname}-${item.displayUrl}`}
+            key={item.rawUrl}
             className="space-y-3 py-4 first:pt-0 last:pb-0"
           >
             <div className="flex items-start justify-between gap-3 flex-wrap">

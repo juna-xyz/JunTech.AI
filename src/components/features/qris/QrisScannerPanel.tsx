@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { QrInputMode } from '../../../types';
 import { useSettings } from '../../../context/SettingsContext';
+import type { TranslationKey } from '../../../i18n/translations';
 import { Card } from '../../ui/Card';
 import { Button } from '../../ui/Button';
 import { QrisCameraView } from './QrisCameraView';
@@ -13,7 +14,7 @@ interface QrisScannerPanelProps {
   rawInput: string;
   onRawInputChange: (value: string) => void;
   onDecodedPayload: (payload: string, expectedStoreHint?: string) => void;
-  onDecodingStateChange: (loading: boolean, error: string | null) => void;
+  onDecodingStateChange: (loading: boolean, error: TranslationKey | null) => void;
 }
 
 export const QrisScannerPanel: React.FC<QrisScannerPanelProps> = ({
@@ -99,6 +100,7 @@ export const QrisScannerPanel: React.FC<QrisScannerPanelProps> = ({
           <textarea
             id="qris-raw-payload"
             rows={4}
+            maxLength={4096}
             value={rawInput}
             onChange={(e) => {
               onRawInputChange(e.target.value);

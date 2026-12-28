@@ -30,8 +30,9 @@ function parseResults(data: unknown): Context7Library[] | null {
   return results
     .flatMap((item: unknown): Context7Library[] => {
       const { id, title } = (item ?? {}) as { id?: unknown; title?: unknown };
-      if (typeof id !== 'string' || !/^\/[^\s|`]{1,200}$/.test(id)) return [];
-      const name = typeof title === 'string' ? title.replace(/\s+/g, ' ').trim().slice(0, 100) : '';
+      if (typeof id !== 'string' || !/^\/[\w./@+~%:-]{1,200}$/.test(id)) return [];
+      // The title ends up in a prompt for a coding agent, so characters nobody can see are dropped.
+      const name = typeof title === 'string' ? title.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 100) : '';
       return [{ id, title: name || id }];
     })
     .slice(0, MAX_RESULTS);

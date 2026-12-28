@@ -14,7 +14,8 @@ export interface CiscoInterface {
 export interface CiscoDevice {
   kind: 'cisco';
   hostname: string;
-  mode: 'exec' | 'config' | 'interface';
+  mode: 'exec' | 'config' | 'interface' | 'vlan';
+  /** The interface or VLAN number that the next commands change. */
   selected: string | null;
   interfaces: CiscoInterface[];
   vlans: Array<{ id: number; name: string }>;
@@ -52,6 +53,11 @@ function toPrefix(mask: string): number {
   return value.toString(2).replace(/0+$/, '').length;
 }
 
+export const toCidr = (address: string, mask: string) => `${address}/${toPrefix(mask)}`;
+
+/** A mask is a row of ones followed by zeros. */
+const isMask = (mask: string) => /^1*0*$/.test(parseIpv4(mask)?.toString(2).padStart(32, '0') ?? '-');
+
 function toNetwork(address: string, mask: string): string {
   return formatIpv4(((parseIpv4(address) ?? 0) & (parseIpv4(mask) ?? 0)) >>> 0);
 }
@@ -61,6 +67,40 @@ function selectInterface(device: CiscoDevice, args: string[]): string[] | void {
   if (!target) return [INVALID];
   device.mode = 'interface';
   device.selected = target.name;
+}
+
+function showVlans({ vlans, interfaces }: CiscoDevice): string[] {
+  if (vlans.length === 0) return [INVALID];
+  const widths = [4, 16, 9];
+  return [
+    row(['VLAN', 'Name', 'Status', 'Ports'], widths),
+    ...vlans.map(({ id, name }) => {
+      const ports = interfaces.filter((item) => item.vlan === id).map((item) => item.name.replace('FastEthernet', 'Fa'));
+      return row([String(id), name, 'active', ports.join(', ')], widths);
+    }),
+  ];
+}
+
+const parseVlan = (text: string) => (/^\d+$/.test(text) && Number(text) >= 1 && Number(text) <= 4094 ? Number(text) : null);
+
+/** Returns whether the VLAN is new. */
+function addVlan(device: CiscoDevice, id: number): boolean {
+  if (device.vlans.some((item) => item.id === id)) return false;
+  device.vlans.push({ id, name: `VLAN${String(id).padStart(4, '0')}` });
+  device.vlans.sort((a, b) => a.id - b.id);
+  return true;
+}
+
+/** The next hop may come after the outgoing port, and before a distance from 1 to 255. */
+function addRoute(device: CiscoDevice, [network, mask, ...rest]: string[]): string[] | void {
+  const nextHop = rest.find((value) => parseIpv4(value) !== null);
+  const others = rest.filter((value) => value !== nextHop);
+  const isKnown = (value: string) =>
+    findInterface(device, value) !== undefined || value === 'permanent' || (/^[1-9]\d{0,2}$/.test(value) && Number(value) <= 255);
+  if (!nextHop || parseIpv4(network) === null || !others.every(isKnown)) return [INVALID];
+  if (!isMask(mask) || toNetwork(network, mask) !== network) return ['%Inconsistent address and mask'];
+  device.routes = device.routes.filter((item) => item.network !== network || item.mask !== mask || item.nextHop !== nextHop);
+  device.routes.push({ network, mask, nextHop });
 }
 
 const EXEC_COMMANDS: Command[] = [
@@ -86,28 +126,8 @@ const EXEC_COMMANDS: Command[] = [
       ];
     },
   },
-  {
-    modes: ['exec'],
-    pattern: 'show vlan brief',
-    run: ({ vlans, interfaces }) => {
-      if (vlans.length === 0) return [INVALID];
-      const widths = [4, 16, 9];
-      return [
-        row(['VLAN', 'Name', 'Status', 'Ports'], widths),
-        ...vlans.map(({ id, name }) =>
-          row(
-            [
-              String(id),
-              name,
-              'active',
-              interfaces.filter((item) => item.vlan === id).map((item) => item.name.replace('FastEthernet', 'Fa')).join(', '),
-            ],
-            widths
-          )
-        ),
-      ];
-    },
-  },
+  { modes: ['exec'], pattern: 'show vlan', run: showVlans },
+  { modes: ['exec'], pattern: 'show vlan brief', run: showVlans },
   {
     modes: ['exec'],
     pattern: 'show ip route',
@@ -126,10 +146,12 @@ const EXEC_COMMANDS: Command[] = [
   { modes: ['exec'], pattern: 'copy running-config startup-config', run: () => ['Building configuration...', '[OK]'] },
 ];
 
+const CONFIG: Command['modes'] = ['config', 'interface', 'vlan'];
+
 const COMMANDS: Command[] = [
   ...EXEC_COMMANDS,
   {
-    modes: ['interface'],
+    modes: ['interface', 'vlan'],
     pattern: 'exit',
     run: (device) => {
       device.mode = 'config';
@@ -138,27 +160,24 @@ const COMMANDS: Command[] = [
   },
   { modes: ['config'], pattern: 'exit', run: (device) => void (device.mode = 'exec') },
   {
-    modes: ['config', 'interface'],
+    modes: CONFIG,
     pattern: 'end',
     run: (device) => {
       device.mode = 'exec';
       device.selected = null;
     },
   },
-  { modes: ['config', 'interface'], pattern: 'interface <type> <number>', run: selectInterface },
-  { modes: ['config', 'interface'], pattern: 'interface <name>', run: selectInterface },
+  { modes: CONFIG, pattern: 'interface <type> <number>', run: selectInterface },
+  { modes: CONFIG, pattern: 'interface <name>', run: selectInterface },
+  { modes: CONFIG, pattern: 'ip route <network> <mask> <next-hop>', run: addRoute },
+  { modes: CONFIG, pattern: 'ip route <network> <mask> <port-or-next-hop> <next-hop-or-distance>', run: addRoute },
   {
-    modes: ['config', 'interface'],
-    pattern: 'ip route <network> <mask> <next-hop>',
-    run: (device, [network, mask, nextHop]) => {
-      if ([network, mask, nextHop].some((value) => parseIpv4(value) === null)) return [INVALID];
-      if (toNetwork(network, mask) !== network) return ['%Inconsistent address and mask'];
-      device.routes = device.routes.filter((item) => item.network !== network || item.mask !== mask || item.nextHop !== nextHop);
-      device.routes.push({ network, mask, nextHop });
-    },
+    modes: CONFIG,
+    pattern: 'ip route <network> <mask> <next-hop> name <text>',
+    run: (device, args) => addRoute(device, args.slice(0, 3)),
   },
   {
-    modes: ['config', 'interface'],
+    modes: CONFIG,
     pattern: 'no ip route <network> <mask> <next-hop>',
     run: (device, [network, mask, nextHop]) => {
       const kept = device.routes.filter((item) => item.network !== network || item.mask !== mask || item.nextHop !== nextHop);
@@ -192,15 +211,30 @@ const COMMANDS: Command[] = [
     pattern: 'switchport access vlan <id>',
     run: (device, [id]) => {
       const target = selected(device);
-      if (target?.vlan === undefined || !/^\d+$/.test(id) || Number(id) < 1 || Number(id) > 4094) return [INVALID];
-      const vlan = Number(id);
-      const isNew = !device.vlans.some((item) => item.id === vlan);
-      if (isNew) {
-        device.vlans.push({ id: vlan, name: `VLAN${id.padStart(4, '0')}` });
-        device.vlans.sort((a, b) => a.id - b.id);
-      }
+      const vlan = parseVlan(id);
+      if (target?.vlan === undefined || vlan === null) return [INVALID];
+      const isNew = addVlan(device, vlan);
       target.vlan = vlan;
       return isNew ? [`% Access VLAN does not exist. Creating vlan ${vlan}`] : [];
+    },
+  },
+  {
+    modes: CONFIG,
+    pattern: 'vlan <id>',
+    run: (device, [id]) => {
+      const vlan = parseVlan(id);
+      if (vlan === null || device.vlans.length === 0) return [INVALID];
+      addVlan(device, vlan);
+      device.mode = 'vlan';
+      device.selected = String(vlan);
+    },
+  },
+  {
+    modes: ['vlan'],
+    pattern: 'name <text>',
+    run: (device, [name]) => {
+      const target = device.vlans.find((item) => String(item.id) === device.selected);
+      if (target) target.name = name;
     },
   },
   {
@@ -208,7 +242,7 @@ const COMMANDS: Command[] = [
     pattern: 'ip address <address> <mask>',
     run: (device, [address, mask]) => {
       const target = selected(device);
-      if (!target || target.vlan !== undefined || parseIpv4(address) === null || parseIpv4(mask) === null) return [INVALID];
+      if (!target || target.vlan !== undefined || parseIpv4(address) === null || !isMask(mask)) return [INVALID];
       Object.assign(target, { address, mask });
     },
   },
@@ -228,17 +262,17 @@ function matchPattern(tokens: string[], pattern: string): Match {
 }
 
 export function getCiscoPrompt({ hostname, mode }: CiscoDevice): string {
-  return `${hostname}${{ exec: '#', config: '(config)#', interface: '(config-if)#' }[mode]}`;
+  return `${hostname}${{ exec: '#', config: '(config)#', interface: '(config-if)#', vlan: '(config-vlan)#' }[mode]}`;
 }
 
 export function runCisco(current: CiscoDevice, input: string): CliResult<CiscoDevice> {
   const device = structuredClone(current);
   let tokens = input.split(/\s+/).filter(Boolean);
   let commands = COMMANDS.filter((command) => command.modes.includes(device.mode));
-  // "do" runs a show command without leaving configuration mode.
+  // "do" runs a show or save command without leaving configuration mode.
   if (tokens[0]?.toLowerCase() === 'do' && device.mode !== 'exec') {
     tokens = tokens.slice(1);
-    commands = EXEC_COMMANDS.filter((command) => command.pattern.startsWith('show'));
+    commands = EXEC_COMMANDS.filter((command) => /^(show|write|copy)/.test(command.pattern));
   }
 
   const first = tokens[0]?.toLowerCase() ?? '';

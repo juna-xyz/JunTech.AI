@@ -3,6 +3,7 @@ import { AlertTriangle, Trash2, X } from 'lucide-react';
 import type { BlueprintKeys } from '../../../types';
 import type { TranslationKey } from '../../../i18n/translations';
 import { useSettings } from '../../../context/SettingsContext';
+import { useBackdropClose } from '../../../hooks/useBackdropClose';
 import { cleanKey, clearKeys, LIMITS, saveKeys } from '../../../services/blueprint/storage';
 import { Button } from '../../ui/Button';
 import { inputClass, pressClass } from './BlueprintFields';
@@ -22,6 +23,7 @@ interface BlueprintKeysDialogProps {
 export const BlueprintKeysDialog: React.FC<BlueprintKeysDialogProps> = ({ isOpen, keys, onChange, onClose }) => {
   const { t } = useSettings();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const backdropProps = useBackdropClose(onClose);
   const [values, setValues] = useState(keys);
   const [message, setMessage] = useState<TranslationKey | null>(null);
 
@@ -70,11 +72,9 @@ export const BlueprintKeysDialog: React.FC<BlueprintKeysDialogProps> = ({ isOpen
         event.preventDefault();
         onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      {...backdropProps}
       aria-labelledby="bp-keys-title"
-      className="settings-dialog w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-card bg-surface p-0 text-ink shadow-popover open:animate-cg-modal-in"
+      className="settings-dialog w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-card bg-surface p-0 text-ink shadow-popover animate-cg-modal-in"
     >
       <form onSubmit={handleSave} autoComplete="off" className="space-y-5 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 border-b border-hairline pb-3">

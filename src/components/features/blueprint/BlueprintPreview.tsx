@@ -10,7 +10,8 @@ import {
   TOKEN_WARNING_LIMIT,
   toMarkdown,
 } from '../../../services/blueprint/compiler';
-import { copyText, downloadMarkdown } from '../../../services/blueprint/output';
+import { downloadMarkdown } from '../../../services/blueprint/output';
+import { copyText } from '../../../services/clipboard';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';

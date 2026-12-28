@@ -90,9 +90,8 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
               id="url-input"
               type="url"
               value={inputText}
-              onChange={(e) => onInputChange(e.target.value.slice(0, maxChar))}
+              onChange={(e) => onInputChange(e.target.value)}
               onKeyDown={onKeyDown}
-              maxLength={maxChar}
               placeholder={t('urlPlaceholder')}
               className="w-full p-3.5 rounded-control border border-hairline-strong bg-surface-muted text-ink placeholder:text-ink-muted text-base focus-ring transition-colors"
             />
@@ -100,9 +99,8 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
             <textarea
               id="message-input"
               value={inputText}
-              onChange={(e) => onInputChange(e.target.value.slice(0, maxChar))}
+              onChange={(e) => onInputChange(e.target.value)}
               onKeyDown={onKeyDown}
-              maxLength={maxChar}
               placeholder={t('analyzerPlaceholder')}
               rows={6}
               className="w-full p-3.5 rounded-control border border-hairline-strong bg-surface-muted text-ink placeholder:text-ink-muted text-base leading-relaxed focus-ring transition-colors resize-y"

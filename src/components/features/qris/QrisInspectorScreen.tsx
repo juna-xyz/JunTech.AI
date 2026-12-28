@@ -3,6 +3,7 @@ import type { QrInputMode, QrisSamplePreset } from '../../../types';
 import { analyzeQrPayload } from '../../../services/qris/qrAnalyzer';
 import { compareMerchantName } from '../../../services/qris/qrisParser';
 import { useSettings } from '../../../context/SettingsContext';
+import type { TranslationKey } from '../../../i18n/translations';
 import { QrisScannerPanel } from './QrisScannerPanel';
 import { QrisReportView } from './QrisReportView';
 import { QrisDemoPresets } from './QrisDemoPresets';
@@ -15,7 +16,7 @@ export const QrisInspectorScreen: React.FC = () => {
   const [activePayload, setActivePayload] = useState<string | null>(null);
   const [expectedStoreName, setExpectedStoreName] = useState('');
   const [isDecoding, setIsDecoding] = useState(false);
-  const [decodeError, setDecodeError] = useState<string | null>(null);
+  const [decodeError, setDecodeError] = useState<TranslationKey | null>(null);
 
   const report = useMemo(() => {
     if (!activePayload) return null;
@@ -55,7 +56,7 @@ export const QrisInspectorScreen: React.FC = () => {
     setExpectedStoreName(expectedStoreHint ?? '');
   };
 
-  const handleDecodingStateChange = (loading: boolean, error: string | null) => {
+  const handleDecodingStateChange = (loading: boolean, error: TranslationKey | null) => {
     setRawInput('');
     clearReport();
     setIsDecoding(loading);

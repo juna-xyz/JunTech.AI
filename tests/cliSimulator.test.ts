@@ -43,14 +43,22 @@ const ALTERNATIVES: Record<LabId, string[][]> = {
     ['/interface', 'enable 1'],
     ['/interface set [find name=ether2] disabled=no'],
     ['/int ena ether2'],
+    ['/interface enable [find comment=LAN]'],
+    ['/interface ethernet set [ find default-name=ether2 ] disabled=no'],
+    ['/interface set 1 disabled=no'],
+    ['/interface enable ether2;'],
   ],
   'mikrotik-route': [
     ['/ip/route/add gateway=198.51.100.1'],
     ['/ip', 'route', 'add dst-address=0.0.0.0/0 gateway=198.51.100.1'],
+    ['/ip route add gat=198.51.100.1 distance=1 check-gateway=ping'],
+    ['/ip route add gateway=198.51.100.9', '/ip route set 0 gateway=198.51.100.1'],
   ],
   'mikrotik-nat': [
     ['/ip/firewall/nat/add chain=srcnat action=masquerade out-interface=ether1'],
     ['/ip firewall nat add chain=srcnat action=masquerade src-address=192.168.10.0/24'],
+    ['/ip firewall nat add chain=srcnat action=src-nat to-addresses=198.51.100.2 out-interface=ether1'],
+    ['/ip firewall nat add chain=srcnat action=masquerade', '/ip firewall nat set 0 out-interface=ether1'],
     ['/ip', 'firewall', 'nat', 'add action=masquerade chain=srcnat out-interface=ether1 src-address=192.168.10.0/24'],
   ],
   'cisco-interface': [
@@ -59,10 +67,13 @@ const ALTERNATIVES: Record<LabId, string[][]> = {
   ],
   'cisco-vlan': [
     ['conf t', 'int fa0/5', 'sw acc vl 20'],
+    ['conf t', 'vlan 20', 'name KASIR', 'exit', 'int f0/5', 'switchport access vlan 20'],
     ['conf t', 'interface FastEthernet 0/5', 'switchport mode access', 'switchport access vlan 20', 'end'],
   ],
   'cisco-route': [
     ['conf t', 'ip ro 192.168.30.0 255.255.255.0 10.0.0.2'],
+    ['conf t', 'ip route 192.168.30.0 255.255.255.0 g0/0 10.0.0.2'],
+    ['conf t', 'ip route 192.168.30.0 255.255.255.0 10.0.0.2 name CABANG'],
     ['conf t', 'int g0/0', 'ip route 192.168.30.0 255.255.255.0 10.0.0.2', 'end'],
   ],
 };
@@ -73,6 +84,8 @@ const WRONG_FIXES: Record<LabId, string[][]> = {
     ['/ip route add gateway=198.51.100.9'],
     ['/ip route add dst-address=203.0.113.0/24 gateway=198.51.100.1'],
     ['/ip route add gateway=198.51.100.1', '/ip route add gateway=198.51.100.9'],
+    ['/ip route add gateway=198.51.100.1', '/interface disable ether1'],
+    ['/ip route add gateway=198.51.100.1', '/ip route add dst-address=203.0.113.0/24 gateway=192.168.10.77'],
   ],
   'mikrotik-nat': [
     ['/ip firewall nat add chain=srcnat action=masquerade'],
@@ -82,6 +95,8 @@ const WRONG_FIXES: Record<LabId, string[][]> = {
       '/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade',
       '/ip firewall nat add chain=srcnat action=masquerade',
     ],
+    ['/ip firewall nat add chain=srcnat action=accept', '/ip firewall nat add chain=srcnat action=masquerade out-interface=ether1'],
+    ['/ip firewall nat add chain=srcnat action=masquerade out-interface=ether1', '/ip address remove 0'],
   ],
   'cisco-interface': [
     ['conf t', 'int g0/0', 'shutdown'],
@@ -91,11 +106,13 @@ const WRONG_FIXES: Record<LabId, string[][]> = {
     ['conf t', 'int f0/5', 'switchport access vlan 30'],
     ['conf t', 'int f0/1', 'switchport access vlan 20'],
     ['conf t', 'int f0/5', 'switchport access vlan 20', 'shutdown'],
+    ['conf t', 'int f0/5', 'switchport access vlan 20', 'int f0/1', 'shutdown'],
   ],
   'cisco-route': [
     ['conf t', 'ip route 192.168.30.0 255.255.255.0 10.0.0.1'],
     ['conf t', 'ip route 192.168.40.0 255.255.255.0 10.0.0.2'],
     ['conf t', 'ip route 192.168.30.0 255.255.255.0 10.0.0.2', 'int g0/0', 'shutdown'],
+    ['conf t', 'ip route 192.168.30.0 255.255.255.0 10.0.0.2', 'ip route 192.168.30.0 255.255.255.128 10.0.0.1'],
   ],
 };
 
@@ -383,4 +400,16 @@ test('Cisco knows wr and do ping, and refuses an ambiguous word', () => {
   assert.match(lastReply('cisco-route', ['conf t', 'do ping 10.0.0.2']), /100 percent/);
   assert.match(lastReply('cisco-route', ['conf t', 'int g0/0', 's']), /Ambiguous command/);
   assert.match(lastReply('cisco-route', ['conf t', 'ping 10.0.0.2']), /Invalid input/);
+});
+
+test('a ping follows the most specific route', () => {
+  const routes = ['ip route 192.168.30.0 255.255.255.0 10.0.0.2', 'end'];
+  const withRoute = (route: string) => lastReply('cisco-route', ['conf t', route, 'end', 'conf t', ...routes, 'ping 192.168.30.10']);
+  assert.match(withRoute('ip route 192.168.30.128 255.255.255.128 10.0.0.1'), /100 percent/);
+  assert.match(withRoute('ip route 192.168.30.8 255.255.255.248 10.0.0.1'), / 0 percent/);
+});
+
+test('a real command the simulation does not know says so, instead of only calling it wrong', () => {
+  assert.match(lastReply('mikrotik-route', ['/export']), /simula/i);
+  assert.match(lastReply('cisco-route', ['conf t', 'router ospf 1']), /simula/i);
 });

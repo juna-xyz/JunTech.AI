@@ -51,7 +51,7 @@ export const RULE_COMMANDS: Partial<Record<RuleId, Partial<Record<ConfigVendor, 
   'plain-secret': { cisco: 'no enable password\nenable secret <password>\nusername <user> secret <password>' },
   'weak-hash': { cisco: 'username <user> secret <password>\nline vty 0 4\n no password\n login local' },
   'snmp-default': {
-    cisco: 'no snmp-server community public',
+    cisco: 'no snmp-server community <name>',
     mikrotik: '/snmp community set [find default=yes] name=<name> addresses=<monitor-ip>',
   },
   telnet: {

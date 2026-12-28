@@ -75,7 +75,7 @@ test('rejects unsafe links, missing titles, and junk entries', async (t) => {
 test('cleans titles and shortens long ones', async (t) => {
   const titles = [
     '  Two \n\t spaced\u00a0\u2028 words  ',
-    '\u0000Safe\u001b \u009f\u200b \u202eevil\u2066 \ufefftitle\u200f',
+    '\u0000Safe\u001b \u009f\u200b \u202eevil\u2066 \u{e0041}\u061c\ufefftitle\u200f',
     'a'.repeat(120),
     'a'.repeat(121),
     'word '.repeat(40),

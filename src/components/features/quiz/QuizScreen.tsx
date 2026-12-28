@@ -3,7 +3,7 @@ import type { CySecTab, QuizState, QuizStats } from '../../../types';
 import {
   QUIZ_SESSION_SIZE,
   getQuizQuestions,
-  getQuizQuestionsByIds,
+  localizeQuizSession,
   drawRandomQuizSession,
 } from '../../../services/quiz/quizData';
 import { loadQuizStats, recordQuizResult } from '../../../services/quiz/quizStatsStorage';
@@ -20,9 +20,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
   const { t, language, isSettingsOpen, reducedMotion } = useSettings();
   const quizRef = useRef<HTMLDivElement>(null);
   const focusHeading = useRef<string | null>(null);
-  const [sessionIds, setSessionIds] = useState<number[]>(() =>
-    drawRandomQuizSession('id', QUIZ_SESSION_SIZE).map((q) => q.id)
-  );
+  const [session, setSession] = useState(() => drawRandomQuizSession('id', QUIZ_SESSION_SIZE));
   const [quizStats, setQuizStats] = useState<QuizStats>(() => loadQuizStats());
   const [isNewBest, setIsNewBest] = useState(false);
 
@@ -36,8 +34,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
 
   const totalBankCount = useMemo(() => getQuizQuestions(language).length, [language]);
   const questions = useMemo(
-    () => getQuizQuestionsByIds(language, sessionIds),
-    [language, sessionIds]
+    () => localizeQuizSession(language, session),
+    [language, session]
   );
 
   const totalQuestions = questions.length;
@@ -103,8 +101,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
   ]);
 
   const handleRestartQuiz = useCallback(() => {
-    const nextBatch = drawRandomQuizSession(language, QUIZ_SESSION_SIZE, sessionIds);
-    setSessionIds(nextBatch.map((q) => q.id));
+    setSession(drawRandomQuizSession(language, QUIZ_SESSION_SIZE, session.map((q) => q.id)));
     setIsNewBest(false);
     focusHeading.current = 'quiz-scenario-heading';
     setQuizState({
@@ -114,7 +111,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
       userAnswers: [],
       isQuizCompleted: false,
     });
-  }, [language, sessionIds]);
+  }, [language, session]);
 
   useEffect(() => {
     if (!focusHeading.current) return;

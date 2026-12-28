@@ -24,9 +24,9 @@ const UPSTREAM_TIMEOUT_MS = 8_000;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_TITLE_LENGTH = 120;
 const MAX_URL_LENGTH = 500;
-// Zero-width marks and direction overrides can hide or reorder the text around a title.
-const INVISIBLE_CHARACTERS = /[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
-const SPACES_AND_CONTROLS = /[\s\u0000-\u001f\u007f-\u009f]+/g;
+// Zero-width marks, tag characters, and direction overrides can hide or reorder the text around a title.
+const INVISIBLE_CHARACTERS = /\p{Cf}+/gu;
+const SPACES_AND_CONTROLS = /[\s\p{C}]+/gu;
 
 // shortcut: cache per instance, cukup untuk trafik awal
 let cached: { expiresAt: number; payload: TechFeedPayload } | null = null;

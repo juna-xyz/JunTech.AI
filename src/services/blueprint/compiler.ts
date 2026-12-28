@@ -249,20 +249,33 @@ export function compile(state: BlueprintState): Block[] {
   return blocks;
 }
 
-/** Stops user text from opening a heading, rule, code fence, or HTML block that would swallow later sections. */
+const BLOCK_START = [
+  /#{1,6}(?:\s|$)/,
+  /`{3}|~{3}|</,
+  // A line of only = or - turns the line above it into a heading, and three or more of - * _ draw a rule.
+  /=+[ \t]*$|-+[ \t]*$|(?:[-*_][ \t]*){3,}$/,
+  // A line such as :-|-: turns the line above it into a table.
+  /(?=.*\|)[|: -]*-[|: -]*$/,
+]
+  .map((pattern) => pattern.source)
+  .join('|');
+// The same can happen after a list or quote mark, as in "- # Title".
+const UNSAFE_LINE = new RegExp(`^(\\s*(?:(?:[-*+]|\\d+[.)])[ \\t]+|>[ \\t]?)*)(${BLOCK_START})`, 'gm');
+
+/** Stops user text from opening a heading, rule, table, code fence, or HTML block that would swallow later sections. */
 function escapeLineStart(text: string): string {
-  return text.replace(/^(\s*)(#{1,6}\s|`{3}|~{3}|-{3}|={3}|<)/gm, '$1\\$2');
+  return text.replace(UNSAFE_LINE, '$1\\$2');
 }
 
 function toTableRow(cells: string[]): string {
-  return `| ${cells.map((cell) => cell.replace(/[\\|]/g, '\\$&')).join(' | ')} |`;
+  return `| ${cells.map((cell) => oneLine(cell).replace(/[\\|]/g, '\\$&')).join(' | ')} |`;
 }
 
 export function toMarkdown(blocks: Block[]): string {
   const parts = blocks.map((block) => {
     switch (block.kind) {
       case 'heading':
-        return `${'#'.repeat(block.level)} ${block.text}`;
+        return `${'#'.repeat(block.level)} ${oneLine(block.text)}`;
       case 'paragraph':
         return escapeLineStart(block.text);
       case 'list':

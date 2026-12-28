@@ -164,3 +164,76 @@ test('keeps web addresses and plain text out of WhatsApp alerts', () => {
   const plainReport = analyzeQrPayload('Your private reference is P83QXZ.', 'en');
   assert.doesNotMatch(formatQrisWhatsAppWarning(plainReport), /P83QXZ/);
 });
+
+test('only calls a merchant name a match when the words are the same', () => {
+  const statusOf = (expected: string, qr: string) => compareMerchantName(expected, qr, 'id').status;
+  for (const [expected, qr] of [
+    ['Masjid Al-Ikhlas', 'MASJID AL IKHLAS BDG'],
+    ['Kopi Kenangan', 'KOPI KENANGAN SUDIRMAN'],
+    ['Indomaret', 'INDO MARET'],
+    ['Bakso Pak Kumis', 'BAKSO KUMIS'],
+    ['Café Sentosa', 'CAFE SENTOSA'],
+    ['Masjid Al-Ikhlas Kebayoran Baru', 'MASJID AL IKHLAS KEBAYORA'],
+  ]) {
+    assert.equal(statusOf(expected, qr), 'MATCH', `${expected} / ${qr}`);
+  }
+  for (const [expected, qr] of [
+    ['Warung Sederhana', 'AN PULSA'],
+    ['Masjid Baiturrahman', 'RAHMAN CELL'],
+    ['Masjid Al Falah', 'AL AMIN PULSA'],
+    ['Warung Budi', 'RUDI CELL'],
+    ['Toko Rina', 'RINI PULSA'],
+    ['Masjid Al-Ikhlas', 'AL MART'],
+    ['Toko Ikhlas', 'TOKO IKHSAN'],
+  ]) {
+    assert.equal(statusOf(expected, qr), 'MISMATCH', `${expected} / ${qr}`);
+  }
+  assert.equal(statusOf('Toko Rahman', 'TOKO RAHMAT'), 'PARTIAL');
+  assert.equal(statusOf('Masjid', 'MASJID BERKAH PRIBADI'), 'PARTIAL');
+  assert.equal(statusOf('مسجد', '***'), 'NONE');
+});
+
+test('warns about a fee, an unmarked fixed amount, and a single-use code without an amount', () => {
+  const inspect = (head: string, tail: string) =>
+    analyzeQrPayload(
+      buildQrisPayloadWithCrc(
+        `000201${head}26370011ID.CO.BCA.W011893600014000001234502041234520458125303360${tail}5802ID5912RESTO PADANG6007JAKARTA`
+      ),
+      'id'
+    );
+  const flagIds = (report: ReturnType<typeof inspect>) => report.flags.map((flag) => flag.id);
+
+  const fee = inspect('010212', '54055000055020256045000');
+  assert.equal(fee.qris?.extraFee, 'Rp 5.000');
+  assert.equal(fee.riskLevel, 'MEDIUM');
+  assert.ok(flagIds(fee).includes('qris-extra-fee'));
+  assert.equal(inspect('010212', '540550000550203570210').qris?.extraFee, '10%');
+  assert.equal(inspect('010212', '540550000550202').riskLevel, 'HIGH');
+  assert.equal(inspect('010212', '540550000550201').riskLevel, 'LOW');
+
+  assert.ok(flagIds(inspect('', '540550000')).includes('qris-static-fixed-amount'));
+
+  const noAmount = inspect('010212', '');
+  assert.equal(noAmount.riskLevel, 'MEDIUM');
+  assert.ok(flagIds(noAmount).includes('qris-dynamic-no-amount'));
+});
+
+test('catches app links without slashes and keeps ordinary notes as text', () => {
+  for (const [payload, risk] of [
+    ['intent:#Intent;package=com.fake.app;end', 'HIGH'],
+    ['ms-appinstaller:?source=https://example.org/a.msix', 'HIGH'],
+    ['java\nscript:alert(1)', 'HIGH'],
+    ['vbscript:msgbox(1)', 'HIGH'],
+    ['data:text/html;base64,PGgxPg==', 'HIGH'],
+    ['otpauth://totp/Bank?secret=JBSWY3DP', 'MEDIUM'],
+    ['whatsapp://send?phone=62812&text=halo', 'MEDIUM'],
+    ['telprompt:14045', 'MEDIUM'],
+  ]) {
+    const report = analyzeQrPayload(payload, 'id');
+    assert.equal(report.payloadType, 'DANGEROUS_SCHEME', payload);
+    assert.equal(report.riskLevel, risk, payload);
+  }
+  for (const note of ['Catatan: rapat jam 9', 'File: laporan.pdf', 'Data: Rina, kelas 9B', 'Content: menu makan siang']) {
+    assert.equal(analyzeQrPayload(note, 'id').payloadType, 'PLAIN_TEXT', note);
+  }
+});

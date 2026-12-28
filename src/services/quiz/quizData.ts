@@ -21,10 +21,16 @@ export function getQuizQuestions(lang: 'id' | 'en'): QuizQuestion[] {
   return lang === 'en' ? QUIZ_QUESTIONS_EN : QUIZ_QUESTIONS_ID;
 }
 
-export function getQuizQuestionsByIds(lang: 'id' | 'en', ids: number[]): QuizQuestion[] {
+/** The same session in the other language, with the questions and answers in the same order. */
+export function localizeQuizSession(lang: 'id' | 'en', session: QuizQuestion[]): QuizQuestion[] {
   const bank = getQuizQuestions(lang);
-  const byId = new Map<number, QuizQuestion>(bank.map((q) => [q.id, q]));
-  return ids.map((id) => byId.get(id)).filter((q): q is QuizQuestion => Boolean(q));
+  return session.flatMap((drawn) => {
+    const question = bank.find((q) => q.id === drawn.id);
+    if (!question) return [];
+    const position = new Map(drawn.options.map((option, index) => [option.id, index]));
+    const options = [...question.options].sort((x, y) => (position.get(x.id) ?? 0) - (position.get(y.id) ?? 0));
+    return [{ ...question, options }];
+  });
 }
 
 export function drawRandomQuizSession(
@@ -46,5 +52,7 @@ export function drawRandomQuizSession(
     rng
   );
 
-  return [...freshPool, ...previousPool].slice(0, targetCount);
+  return [...freshPool, ...previousPool]
+    .slice(0, targetCount)
+    .map((question) => ({ ...question, options: shuffleArray(question.options, rng) }));
 }

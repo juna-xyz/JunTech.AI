@@ -103,7 +103,8 @@ export type UrlFlagType =
   | 'EXCESSIVE_SUBDOMAINS'
   | 'INSECURE_HTTP'
   | 'EXECUTABLE_DOWNLOAD'
-  | 'USERINFO_SPOOF';
+  | 'USERINFO_SPOOF'
+  | 'BACKSLASH_SPOOF';
 
 export interface UrlInspectionFlag {
   type: UrlFlagType;
@@ -265,6 +266,8 @@ export interface ParsedQrisData {
   currencyLabel: string;
   transactionAmount?: number;
   transactionAmountFormatted?: string;
+  /** A fee the QR adds to the amount, such as "Rp 5.000" or "10%". */
+  extraFee?: string;
   mcc: string;
   mccLabelId: string;
   mccLabelEn: string;

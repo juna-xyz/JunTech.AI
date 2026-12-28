@@ -1,4 +1,5 @@
-import type { CiscoDevice } from './ciscoCli.ts';
+import { toCidr, type CiscoDevice } from './ciscoCli.ts';
+import { contains, findGateway } from './labRouting.ts';
 import type { LabScenario } from './labTypes.ts';
 
 const cisco = (changes: Partial<CiscoDevice>): CiscoDevice => ({
@@ -16,14 +17,23 @@ const cisco = (changes: Partial<CiscoDevice>): CiscoDevice => ({
 });
 
 const isPortUp = (device: CiscoDevice, name: string) => device.interfaces.some((item) => item.name === name && !item.shutdown);
+/** A port only helps when it is on and still has the address that the other side expects. */
+const keepsPort = (device: CiscoDevice, name: string, address: string, mask: string) =>
+  device.interfaces.some((item) => item.name === name && !item.shutdown && item.address === address && item.mask === mask);
+const keepsUplink = (device: CiscoDevice) => keepsPort(device, 'GigabitEthernet0/0', '10.0.0.1', '255.255.255.252');
+const keepsLan = (device: CiscoDevice) => keepsPort(device, 'GigabitEthernet0/1', '192.168.10.1', '255.255.255.0');
+const BRANCH = '192.168.30.0/24';
 const hasBranchRoute = (device: CiscoDevice) =>
-  device.routes.some((item) => item.network === '192.168.30.0' && item.mask === '255.255.255.0' && item.nextHop === '10.0.0.2');
+  device.routes.some((item) => toCidr(item.network, item.mask) === BRANCH && item.nextHop === '10.0.0.2');
 const getVlan = (device: CiscoDevice, name: string) => device.interfaces.find((item) => item.name === name)?.vlan;
 
-const ciscoReaches = (device: CiscoDevice, address: string) =>
-  (address === '10.0.0.2' && isPortUp(device, 'GigabitEthernet0/0')) ||
-  (address === '192.168.10.10' && isPortUp(device, 'GigabitEthernet0/1')) ||
-  (address === '192.168.30.10' && isPortUp(device, 'GigabitEthernet0/0') && hasBranchRoute(device));
+const ciscoReaches = (device: CiscoDevice, address: string): boolean => {
+  const isNextTo = (host: string) =>
+    device.interfaces.some((item) => !item.shutdown && item.address && item.mask && contains(toCidr(item.address, item.mask), host));
+  if (address === '10.0.0.2' || address === '192.168.10.10') return isNextTo(address);
+  const routes = device.routes.map(({ network, mask, nextHop }) => ({ dst: toCidr(network, mask), gateway: nextHop }));
+  return address === '192.168.30.10' && isNextTo('10.0.0.2') && findGateway(routes, address) === '10.0.0.2';
+};
 
 export const CISCO_LABS: LabScenario<CiscoDevice>[] = [
   {
@@ -55,7 +65,11 @@ export const CISCO_LABS: LabScenario<CiscoDevice>[] = [
         label: { id: 'Alamatnya tetap 192.168.10.1', en: 'Its address is still 192.168.10.1' },
         isMet: (device) => device.interfaces.some((item) => item.name === 'GigabitEthernet0/1' && item.address === '192.168.10.1' && item.mask === '255.255.255.0'),
       },
-      { id: 'uplink-kept', label: { id: 'GigabitEthernet0/0 tetap aktif', en: 'GigabitEthernet0/0 stays up' }, isMet: (device) => isPortUp(device, 'GigabitEthernet0/0') },
+      {
+        id: 'uplink-kept',
+        label: { id: 'GigabitEthernet0/0 tetap aktif dan alamatnya sama', en: 'GigabitEthernet0/0 stays up with the same address' },
+        isMet: keepsUplink,
+      },
     ],
     createDevice: () =>
       cisco({
@@ -94,7 +108,10 @@ export const CISCO_LABS: LabScenario<CiscoDevice>[] = [
       {
         id: 'others-kept',
         label: { id: 'Port lain tidak berubah', en: 'The other ports are unchanged' },
-        isMet: (device) => getVlan(device, 'FastEthernet0/1') === 10 && getVlan(device, 'FastEthernet0/2') === 10 && getVlan(device, 'FastEthernet0/6') === 20,
+        isMet: (device) =>
+          Object.entries({ 'FastEthernet0/1': 10, 'FastEthernet0/2': 10, 'FastEthernet0/6': 20 }).every(
+            ([name, vlan]) => isPortUp(device, name) && getVlan(device, name) === vlan
+          ),
       },
     ],
     createDevice: () =>
@@ -141,9 +158,13 @@ export const CISCO_LABS: LabScenario<CiscoDevice>[] = [
       {
         id: 'no-wrong-route',
         label: { id: 'Tidak ada rute lain yang salah arah', en: 'No other route points the wrong way' },
-        isMet: (device) => device.routes.every((item) => item.network !== '192.168.30.0' || item.nextHop === '10.0.0.2'),
+        isMet: (device) => device.routes.every((item) => !contains(BRANCH, item.network) || item.nextHop === '10.0.0.2'),
       },
-      { id: 'uplink-kept', label: { id: 'GigabitEthernet0/0 tetap aktif', en: 'GigabitEthernet0/0 stays up' }, isMet: (device) => isPortUp(device, 'GigabitEthernet0/0') },
+      {
+        id: 'uplink-kept',
+        label: { id: 'Kedua port tetap aktif dan alamatnya sama', en: 'Both ports stay up with the same address' },
+        isMet: (device) => keepsUplink(device) && keepsLan(device),
+      },
     ],
     createDevice: () => cisco({}),
     canReach: ciscoReaches,
