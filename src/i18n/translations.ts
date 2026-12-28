@@ -68,8 +68,6 @@ export const TRANSLATIONS = {
     tickerFallback: 'Berita belum bisa dimuat, jadi yang tampil adalah saran bawaan.',
     cysecNavLabel: 'Menu CySec',
     cysecTabOverview: 'Ringkasan',
-    networkSoonTitle: 'Network sedang disiapkan',
-    networkSoonBody: 'Materi, lab simulasi, kalkulator subnet, dan pemeriksa konfigurasi akan hadir di halaman ini.',
 
     // Dashboard Hero
     heroBadge: 'Platform Edukasi & Analisis Keamanan Siber',
@@ -683,11 +681,11 @@ export const TRANSLATIONS = {
     bpGlossaryPrd: 'Dokumen yang menjelaskan apa yang dibangun, untuk siapa, dan batasannya, seperti Blueprint ini.',
 
     bpKeysTitle: 'Kunci API',
-    bpKeysDesc: 'Opsional. Blueprint tetap bisa dipakai tanpa key apa pun.',
+    bpKeysDesc: 'Opsional. Semua fitur selain AI tetap jalan tanpa key apa pun.',
     bpKeysWarning:
       'Key disimpan di browser ini saja, tanpa enkripsi. Jangan simpan key di komputer yang dipakai bersama.',
     bpKeysGemini: 'Key Gemini',
-    bpKeysGeminiHelp: 'Dipakai untuk "Isi otomatis dengan AI".',
+    bpKeysGeminiHelp: 'Dipakai untuk mengisi Blueprint dengan AI dan memeriksa konfigurasi di Network.',
     bpKeysContext7: 'Key Context7',
     bpKeysContext7Help: 'Dipakai untuk mencari teknologi tanpa cepat terkena batas.',
     bpKeysRoute: 'Key dikirim lewat server JunTech.AI hanya saat fiturnya dipakai. Server tidak menyimpannya.',
@@ -763,8 +761,6 @@ export const TRANSLATIONS = {
     tickerFallback: 'News could not load yet, so the built-in tips are shown instead.',
     cysecNavLabel: 'CySec menu',
     cysecTabOverview: 'Overview',
-    networkSoonTitle: 'Network is being prepared',
-    networkSoonBody: 'Lessons, simulation labs, a subnet calculator, and a config reviewer will appear on this page.',
 
     // Dashboard Hero
     heroBadge: 'Cybersecurity Awareness & Analysis Platform',
@@ -1378,11 +1374,11 @@ export const TRANSLATIONS = {
     bpGlossaryPrd: 'A document that explains what to build, for whom, and within which limits, like this Blueprint.',
 
     bpKeysTitle: 'API keys',
-    bpKeysDesc: 'Optional. Blueprint works without any key.',
+    bpKeysDesc: 'Optional. Everything except the AI features works without a key.',
     bpKeysWarning:
       'Keys are stored only in this browser, without encryption. Do not save keys on a shared computer.',
     bpKeysGemini: 'Gemini key',
-    bpKeysGeminiHelp: 'Used for "Fill in with AI".',
+    bpKeysGeminiHelp: 'Used to fill in a Blueprint with AI and to review a configuration in Network.',
     bpKeysContext7: 'Context7 key',
     bpKeysContext7Help: 'Used to search technology without quickly reaching the limit.',
     bpKeysRoute: 'A key passes through the JunTech.AI server only when you use its feature. The server does not store it.',

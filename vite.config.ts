@@ -8,6 +8,7 @@ import { handleBlueprintExpand } from './server/blueprintExpandHandler';
 import { handleContext7Search } from './server/context7SearchHandler';
 import { handleGeminiAnalyze } from './server/geminiProxyHandler';
 import { handleGeminiVisionScan } from './server/geminiVisionHandler';
+import { handleNetworkReview } from './server/networkReviewHandler';
 import { createRateLimiter, extractClientIp } from './server/rateLimiter';
 import { isJsonContentType } from './server/requestGuard';
 import { handleTechFeed } from './server/techFeedHandler';
@@ -31,6 +32,11 @@ const localContext7Limiter = createRateLimiter({
 });
 
 const localExpandLimiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 6,
+});
+
+const localNetworkReviewLimiter = createRateLimiter({
   windowMs: 60_000,
   maxRequests: 6,
 });
@@ -205,6 +211,18 @@ function attachApiMiddlewares(middlewares: Connect.Server, mode: string) {
       localExpandLimiter,
       'Terlalu banyak permintaan ke Gemini AI. Silakan tunggu sejenak sebelum mencoba lagi.',
       handleBlueprintExpand,
+      { envName: 'GEMINI_API_KEY', headerName: 'x-ai-key', defaultModel: 'gemini-3.5-flash-lite' }
+    )
+  );
+  middlewares.use(
+    '/api/network-review',
+    createJsonPostMiddleware(
+      '/api/network-review',
+      mode,
+      MAX_ANALYZE_BODY_BYTES,
+      localNetworkReviewLimiter,
+      'Terlalu banyak permintaan ke Gemini AI. Silakan tunggu sejenak sebelum mencoba lagi.',
+      handleNetworkReview,
       { envName: 'GEMINI_API_KEY', headerName: 'x-ai-key', defaultModel: 'gemini-3.5-flash-lite' }
     )
   );

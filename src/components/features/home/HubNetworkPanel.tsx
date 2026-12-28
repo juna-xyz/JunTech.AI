@@ -1,16 +1,16 @@
 import React, { useRef, useState } from 'react';
-import { Check, Globe, Laptop, Network, Router, X } from 'lucide-react';
 import type { AppPath } from '../../../types';
 import { useSettings } from '../../../context/SettingsContext';
 import { GATEWAY_OPTIONS, PING_TARGET, type GatewayOption } from '../../../services/home/hubDemos';
 import { Button } from '../../ui/Button';
+import { TopologyRow, type TopologyNode } from '../../ui/TopologyRow';
 import { PanelHeader } from './HubPanel';
 
-const NODES = [
-  { name: 'Laptop', address: '192.168.10.5', Icon: Laptop },
-  { name: 'Switch', address: '', Icon: Network },
-  { name: 'Router', address: '192.168.10.1', Icon: Router },
-  { name: 'Internet', address: PING_TARGET, Icon: Globe },
+const NODES: TopologyNode[] = [
+  { name: 'Laptop', detail: '192.168.10.5', icon: 'laptop' },
+  { name: 'Switch', icon: 'switch' },
+  { name: 'Router', detail: '192.168.10.1', icon: 'router' },
+  { name: 'Internet', detail: PING_TARGET, icon: 'internet' },
 ];
 const LAST_NODE = NODES.length - 1;
 const HOP_MS = 420;
@@ -90,49 +90,12 @@ export const HubNetworkPanel: React.FC<HubNetworkPanelProps> = ({ onNavigate }) 
       </div>
 
       <div className="flex min-w-0 flex-col justify-between gap-8">
-        <div className="relative pt-1" aria-hidden="true">
-          <div className="absolute inset-x-7 top-8 flex">
-            {NODES.slice(1).map((node, index) => {
-              const isCrossed = isDone && index < gateway.hops;
-              return (
-                <span
-                  key={node.name}
-                  className={`h-0 flex-1 border-t-2 ${isCrossed ? 'border-accent' : 'border-dashed border-control-line'}`}
-                />
-              );
-            })}
-          </div>
-          <span ref={packetRef} className="absolute inset-x-7 top-8 block opacity-0">
-            <span className="absolute -left-2 -top-[7px] size-4 rounded-full bg-accent ring-4 ring-accent-soft" />
-          </span>
-          <div className="relative flex justify-between">
-            {NODES.map(({ name, address, Icon }, index) => {
-              const isStop = isDone && index === gateway.hops;
-              const Mark = isReachable ? Check : X;
-              return (
-                <span key={name} className="flex w-14 flex-col items-center gap-2 text-center text-xs">
-                  <span
-                    className={`relative grid size-14 place-items-center rounded-card border bg-surface ${
-                      isStop ? (isReachable ? 'border-risk-low' : 'border-risk-high') : 'border-hairline-strong'
-                    }`}
-                  >
-                    <Icon className="size-6 text-ink" />
-                    {isStop && (
-                      <Mark
-                        strokeWidth={3}
-                        className={`absolute -right-2 -top-2 size-5 rounded-full p-1 text-canvas ${isReachable ? 'bg-risk-low' : 'bg-risk-high'}`}
-                      />
-                    )}
-                  </span>
-                  <span className="space-y-0.5">
-                    <span className="block font-semibold text-ink">{name}</span>
-                    <span className="block whitespace-nowrap text-[11px] tabular-nums text-ink-muted sm:text-xs">{address}</span>
-                  </span>
-                </span>
-              );
-            })}
-          </div>
-        </div>
+        <TopologyRow
+          nodes={NODES}
+          crossed={isDone ? gateway.hops : 0}
+          stop={isDone ? { index: gateway.hops, ok: isReachable } : undefined}
+          packetRef={packetRef}
+        />
 
         <div className="rounded-control border border-hairline bg-canvas p-4" role="status">
           <p className="break-words font-mono text-[13px] leading-relaxed text-ink-muted">$ ping {PING_TARGET}</p>

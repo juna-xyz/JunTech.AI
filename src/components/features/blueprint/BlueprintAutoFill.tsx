@@ -4,18 +4,15 @@ import type { BlueprintState } from '../../../types';
 import type { TranslationKey } from '../../../i18n/translations';
 import type { BlueprintPatch } from '../../../hooks/useBlueprintDraft';
 import { useSettings } from '../../../context/SettingsContext';
-import {
-  checkServerKey,
-  expandIdea,
-  type ExpandFailure,
-  type ServerKeyState,
-} from '../../../services/blueprint/expandClient';
+import { useServerKey } from '../../../hooks/useServerKey';
+import { expandIdea } from '../../../services/blueprint/expandClient';
 import { mergeSuggestion } from '../../../services/blueprint/presets';
+import type { GeminiFailure } from '../../../services/geminiClient';
 import { Button } from '../../ui/Button';
 
 const MIN_IDEA_LENGTH = 10;
 
-const FAILURE_KEYS: Record<ExpandFailure, TranslationKey> = {
+const FAILURE_KEYS: Record<GeminiFailure, TranslationKey> = {
   limited: 'bpAiLimited',
   keyRejected: 'bpAiKeyRejected',
   notConfigured: 'bpAiNoKey',
@@ -25,7 +22,7 @@ const FAILURE_KEYS: Record<ExpandFailure, TranslationKey> = {
   failed: 'bpAiFailed',
 };
 
-type Status = 'idle' | 'loading' | 'done' | 'nothing' | ExpandFailure;
+type Status = 'idle' | 'loading' | 'done' | 'nothing' | GeminiFailure;
 
 interface BlueprintAutoFillProps {
   draft: BlueprintState;
@@ -36,26 +33,10 @@ interface BlueprintAutoFillProps {
 
 export const BlueprintAutoFill: React.FC<BlueprintAutoFillProps> = ({ draft, userKey, onUpdate, onOpenKeys }) => {
   const { t } = useSettings();
-  const [server, setServer] = useState<ServerKeyState | 'checking'>('checking');
+  const [server, setServer] = useServerKey('/api/blueprint-expand', userKey);
   const [status, setStatus] = useState<Status>('idle');
   const latestDraft = useRef(draft);
   latestDraft.current = draft;
-
-  useEffect(() => {
-    if (userKey) return;
-    let active = true;
-    const check = () => {
-      void checkServerKey().then((state) => {
-        if (active) setServer(state);
-      });
-    };
-    check();
-    window.addEventListener('online', check);
-    return () => {
-      active = false;
-      window.removeEventListener('online', check);
-    };
-  }, [userKey]);
 
   useEffect(() => setStatus('idle'), [userKey]);
 
@@ -127,7 +108,7 @@ export const BlueprintAutoFill: React.FC<BlueprintAutoFillProps> = ({ draft, use
         {isFailure && (
           <p className="flex gap-2 rounded-control border border-risk-high-border bg-risk-high-soft px-3.5 py-2.5 text-sm leading-relaxed text-risk-high-ink">
             <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            {t(FAILURE_KEYS[status as ExpandFailure])}
+            {t(FAILURE_KEYS[status as GeminiFailure])}
           </p>
         )}
       </div>

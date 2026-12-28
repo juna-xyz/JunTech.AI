@@ -94,7 +94,7 @@ export const AppContent: React.FC = () => {
               />
             )}
             {route.tab === 'cysec' && <CySecScreen sub={route.sub} onNavigate={handleNavigate} />}
-            {route.tab === 'network' && <NetworkScreen />}
+            {route.tab === 'network' && <NetworkScreen sub={route.sub} onNavigate={handleNavigate} />}
           </Suspense>
         </ScreenErrorBoundary>
       </main>

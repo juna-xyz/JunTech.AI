@@ -1,10 +1,10 @@
-type Localized = Record<'id' | 'en', string>;
+import type { LocalizedText } from '../../types/index.ts';
 
 export interface MessagePart {
   id: string;
-  text: Localized;
+  text: LocalizedText;
   /** Why the part is suspicious. Harmless parts have none. */
-  reason?: Localized;
+  reason?: LocalizedText;
 }
 
 export const SCAM_MESSAGE: MessagePart[] = [
@@ -46,7 +46,7 @@ export interface GatewayOption {
   /** Links the packet crosses before it stops: laptop to switch, router, then internet. */
   hops: 0 | 1 | 3;
   output: string;
-  explanation: Localized;
+  explanation: LocalizedText;
 }
 
 /** Addresses come from the ranges reserved for private networks and documentation. */
