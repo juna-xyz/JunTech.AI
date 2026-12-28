@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircle2, RotateCcw, Search, Trophy, XCircle } from 'lucide-react';
-import type { ActiveTab, QuizQuestion, QuizStats, QuizUserAnswer } from '../../../types';
+import type { CySecTab, QuizQuestion, QuizStats, QuizUserAnswer } from '../../../types';
 import { Button } from '../../ui/Button';
 import { useSettings } from '../../../context/SettingsContext';
 
@@ -10,7 +10,7 @@ interface QuizScorecardProps {
   quizStats: QuizStats;
   isNewBest: boolean;
   onRestart: () => void;
-  onNavigate: (tab: ActiveTab) => void;
+  onNavigate: (tab: CySecTab) => void;
 }
 
 export const QuizScorecard: React.FC<QuizScorecardProps> = ({

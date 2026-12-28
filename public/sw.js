@@ -50,9 +50,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (PRECACHE_ASSETS.includes(url.pathname)) {
-    // Match the precache request even when the browser adds an Origin header.
+    // Match by path: the browser may add an Origin header, and icon URLs carry ?v=2.
     event.respondWith(
-      matchShell(request.url).then((cached) => cached || fetch(request))
+      matchShell(url.pathname).then((cached) => cached || fetch(request))
     );
   }
 });

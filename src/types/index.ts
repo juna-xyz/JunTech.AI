@@ -1,4 +1,41 @@
-export type ActiveTab = 'dashboard' | 'analyzer' | 'qris' | 'quiz' | 'blueprint';
+export type ActiveTab = 'home' | 'blueprint' | 'cysec' | 'network';
+
+export type CySecTab = 'overview' | 'analyzer' | 'qris' | 'quiz';
+
+export type AppPath =
+  | '/'
+  | '/blueprint'
+  | '/cysec'
+  | '/cysec/analyzer'
+  | '/cysec/qris'
+  | '/cysec/quiz'
+  | '/network';
+
+export type AppRoute =
+  | { tab: Exclude<ActiveTab, 'cysec'> }
+  | { tab: 'cysec'; sub: CySecTab };
+
+export type TechFeedSource = 'Hacker News' | 'DEV';
+
+export interface TechFeedItem {
+  id: string;
+  title: string;
+  /** Always https. The server drops every other scheme. */
+  url: string;
+  source: TechFeedSource;
+}
+
+export interface TechFeedPayload {
+  available: boolean;
+  items: TechFeedItem[];
+  /** When the server last reached an upstream, as an ISO date. */
+  updatedAt: string | null;
+}
+
+export interface TechTip {
+  id: string;
+  text: Record<'id' | 'en', string>;
+}
 
 export type AnalyzerInputMode = 'text' | 'url' | 'screenshot';
 

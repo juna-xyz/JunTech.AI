@@ -15,6 +15,8 @@ const PRESET_META: Record<
   landing: { icon: Megaphone, title: 'bpPresetLanding', description: 'bpPresetLandingDesc' },
   api: { icon: Server, title: 'bpPresetApi', description: 'bpPresetApiDesc' },
   'agent-cli': { icon: SquareTerminal, title: 'bpPresetCli', description: 'bpPresetCliDesc' },
+  'store-dashboard': { icon: Globe, title: 'bpPresetWeb', description: 'bpPresetWebDesc' },
+  portfolio: { icon: Globe, title: 'bpPresetWeb', description: 'bpPresetWebDesc' },
 };
 
 interface BlueprintStartProps {

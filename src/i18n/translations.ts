@@ -8,6 +8,7 @@ export const TRANSLATIONS = {
     screenErrorTitle: 'Halaman ini gagal dimuat',
     screenErrorBody: 'Cek koneksi internetmu, lalu muat ulang. Data yang tersimpan di browser ini tidak hilang.',
     screenErrorReload: 'Muat ulang halaman',
+    screenLoading: 'Memuat halaman...',
 
     // Header & Navigation
     navHome: 'Beranda',
@@ -31,6 +32,44 @@ export const TRANSLATIONS = {
     cacheClearedMsg: 'Cache penjelasan sesi berhasil dibersihkan.',
     settingsSavedNote: 'Preferensi tersimpan otomatis di peramban Anda.',
     close: 'Tutup',
+
+    // Home hub
+    hubHeading: 'Belajar teknologi, pakai AI, tetap aman.',
+    hubLead: 'Susun rencana aplikasi, periksa pesan mencurigakan, dan berlatih jaringan komputer. Gratis di browser, tanpa membuat akun.',
+    hubBlueprintDesc: 'Tulis idemu, dapatkan rencana yang bisa langsung dikerjakan agent AI.',
+    hubBlueprintCta: 'Buka Blueprint',
+    hubCysecDesc: 'Cek pesan, tautan, dan kode QR sebelum mengeklik atau membayar.',
+    hubCysecCta: 'Buka CySec',
+    hubNetworkDesc: 'Belajar jaringan komputer dengan mencoba, bukan menghafal.',
+    hubNetworkCta: 'Buka Network',
+    hubIdeaLabel: 'Mau bikin aplikasi apa?',
+    hubIdeaPlaceholder: 'Contoh: aplikasi untuk mencatat utang warung',
+    hubIdeaSubmit: 'Susun rencananya',
+    hubIdeaExamples: 'Contoh ide',
+    hubCysecTask: 'Ketuk 3 bagian yang mencurigakan.',
+    hubCysecSender: 'Pesan dari nomor tidak dikenal',
+    hubCysecFound: '{found} dari {total} ditemukan',
+    hubCysecHarmless: 'Bagian ini wajar. Cari yang mendesak, meminta data, atau mengarahkan ke tautan.',
+    hubCysecDone: 'Ketemu semua.',
+    hubCysecCheck: 'Periksa pesan yang kuterima',
+    hubNetworkTask: 'Coba perbaiki: laptop ini tidak bisa membuka internet. Pilih gateway yang benar, lalu kirim ping.',
+    hubNetworkGateway: 'Gateway laptop',
+    hubNetworkGatewayEmpty: 'Kosong',
+    hubNetworkPing: 'Kirim ping',
+    hubNetworkPinging: 'Paket sedang berjalan.',
+    hubNetworkIdle: 'Hasil simulasi muncul di sini.',
+    tickerLabel: 'Berita teknologi dan saran',
+    tickerNews: 'Berita',
+    tickerTip: 'Saran',
+    tickerPause: 'Jeda',
+    tickerPlay: 'Jalankan',
+    tickerSources: 'Sumber berita: Hacker News dan DEV',
+    tickerUpdated: 'Diperbarui pukul {time}',
+    tickerFallback: 'Berita belum bisa dimuat, jadi yang tampil adalah saran bawaan.',
+    cysecNavLabel: 'Menu CySec',
+    cysecTabOverview: 'Ringkasan',
+    networkSoonTitle: 'Network sedang disiapkan',
+    networkSoonBody: 'Materi, lab simulasi, kalkulator subnet, dan pemeriksa konfigurasi akan hadir di halaman ini.',
 
     // Dashboard Hero
     heroBadge: 'Platform Edukasi & Analisis Keamanan Siber',
@@ -107,7 +146,7 @@ export const TRANSLATIONS = {
       'Hadapi 5 skenario acak dari bank 12 kasus nyata Indonesia (.APK kurir/nikah, QRIS palsu, task scam, pinjol ilegal, pembajakan WA, hingga deepfake suara) lengkap dengan bedah taktik.',
     trustTitle: 'Komitmen Transparansi & Batasan Sistem',
     trustBody:
-      'JunTech.AI diposisikan sebagai platform edukasi keamanan siber berbantuan AI, bukan antivirus maupun sistem verifikasi mutlak. Selalu konfirmasi informasi penting melalui saluran resmi.',
+      'CySec adalah alat bantu belajar keamanan digital, bukan antivirus maupun sistem verifikasi mutlak. Selalu konfirmasi informasi penting melalui saluran resmi.',
 
     // Analyzer Screen
     analyzerBadge: 'Meja Kerja Forensik Teks',
@@ -291,8 +330,8 @@ export const TRANSLATIONS = {
     footerEmergency:
       'Keadaan darurat perbankan: Segera hubungi call center resmi yang tercetak di kartu ATM atau aplikasi m-banking Anda.',
     footerDisclaimer:
-      'Disclaimer: Hasil analisis bersifat edukatif berbasis indikator teks umum dan estimasi risiko, bukan jaminan keamanan mutlak.',
-    footerCopyright: 'JunTech.AI — Edukasi & Riset Keamanan Digital.',
+      'Hasil analisis, rencana, dan simulasi di sini adalah alat bantu belajar. Periksa lagi sebelum dipakai untuk keputusan penting.',
+    footerCopyright: 'JunTech.AI — Teknologi, AI & Keamanan Digital.',
     footerJunSpaceBadge: 'Bagian dari ekosistem JunSpace',
 
     // Wave 1: Input Modes, URL Inspector, Dual Share & History
@@ -437,7 +476,8 @@ export const TRANSLATIONS = {
 
     // Blueprint.AI
     navBlueprint: 'Blueprint',
-    bpLoadingFallback: 'Memuat Blueprint...',
+    navCysec: 'CySec',
+    navNetwork: 'Network',
     bpHeading: 'Ubah ide menjadi rencana proyek',
     bpDesc:
       'Ceritakan idemu, lalu bawa hasilnya ke Claude Code, Antigravity, Cursor, atau Codex: satu file rencana dan satu prompt siap tempel.',
@@ -619,6 +659,7 @@ export const TRANSLATIONS = {
     screenErrorTitle: 'This page could not load',
     screenErrorBody: 'Check your internet connection, then reload. Data saved in this browser is not lost.',
     screenErrorReload: 'Reload page',
+    screenLoading: 'Loading page...',
 
     // Header & Navigation
     navHome: 'Home',
@@ -642,6 +683,44 @@ export const TRANSLATIONS = {
     cacheClearedMsg: 'Session AI explanation cache cleared.',
     settingsSavedNote: 'Preferences are saved automatically in your browser.',
     close: 'Close',
+
+    // Home hub
+    hubHeading: 'Learn tech, use AI, stay safe.',
+    hubLead: 'Plan an app, check suspicious messages, and practice computer networking. Free in your browser, no account needed.',
+    hubBlueprintDesc: 'Write down your idea and get a plan an AI agent can start building.',
+    hubBlueprintCta: 'Open Blueprint',
+    hubCysecDesc: 'Check messages, links, and QR codes before you click or pay.',
+    hubCysecCta: 'Open CySec',
+    hubNetworkDesc: 'Learn computer networking by trying it, not by memorizing it.',
+    hubNetworkCta: 'Open Network',
+    hubIdeaLabel: 'What do you want to build?',
+    hubIdeaPlaceholder: 'Example: an app to track shop debts',
+    hubIdeaSubmit: 'Write the plan',
+    hubIdeaExamples: 'Example ideas',
+    hubCysecTask: 'Tap the 3 suspicious parts.',
+    hubCysecSender: 'Message from an unknown number',
+    hubCysecFound: '{found} of {total} found',
+    hubCysecHarmless: 'This part is harmless. Look for pressure, requests for data, or links.',
+    hubCysecDone: 'You found them all.',
+    hubCysecCheck: 'Check a message I received',
+    hubNetworkTask: 'Try a repair: this laptop cannot reach the internet. Choose the right gateway, then send a ping.',
+    hubNetworkGateway: 'Laptop gateway',
+    hubNetworkGatewayEmpty: 'Empty',
+    hubNetworkPing: 'Send ping',
+    hubNetworkPinging: 'The packet is on its way.',
+    hubNetworkIdle: 'The simulated result appears here.',
+    tickerLabel: 'Tech news and tips',
+    tickerNews: 'News',
+    tickerTip: 'Tip',
+    tickerPause: 'Pause',
+    tickerPlay: 'Play',
+    tickerSources: 'News sources: Hacker News and DEV',
+    tickerUpdated: 'Updated at {time}',
+    tickerFallback: 'News could not load yet, so the built-in tips are shown instead.',
+    cysecNavLabel: 'CySec menu',
+    cysecTabOverview: 'Overview',
+    networkSoonTitle: 'Network is being prepared',
+    networkSoonBody: 'Lessons, simulation labs, a subnet calculator, and a config reviewer will appear on this page.',
 
     // Dashboard Hero
     heroBadge: 'Cybersecurity Awareness & Analysis Platform',
@@ -718,7 +797,7 @@ export const TRANSLATIONS = {
       'Practice with 5 random draws from a 12-scenario Indonesian bank (.APK delivery/wedding invites, tampered QRIS, task scams, illegal loans, WA hijack, and voice cloning) with full tactic breakdowns.',
     trustTitle: 'Transparency Commitment & Detection Boundaries',
     trustBody:
-      'JunTech.AI is an AI-assisted cybersecurity education platform, not an antivirus or absolute verification system. Always verify sensitive requests through independent official channels.',
+      'CySec is a learning aid for digital safety, not an antivirus or an absolute verification system. Always confirm important information through official channels.',
 
     // Analyzer Screen
     analyzerBadge: 'Forensic Text Workbench',
@@ -902,8 +981,8 @@ export const TRANSLATIONS = {
     footerEmergency:
       'Banking emergency: Call only the official hotline printed on the back of your ATM card or inside your official banking app.',
     footerDisclaimer:
-      'Disclaimer: Analysis outputs are educational risk estimates based on common text patterns, never an absolute guarantee of safety or fraud.',
-    footerCopyright: 'JunTech.AI — Cybersecurity Education & Research.',
+      'Analyses, plans, and simulations here are learning aids. Check them again before relying on them for important decisions.',
+    footerCopyright: 'JunTech.AI — Technology, AI & Digital Safety.',
     footerJunSpaceBadge: 'Part of the JunSpace ecosystem',
 
     // Wave 1: Input Modes, URL Inspector, Dual Share & History
@@ -1048,7 +1127,8 @@ export const TRANSLATIONS = {
 
     // Blueprint.AI
     navBlueprint: 'Blueprint',
-    bpLoadingFallback: 'Loading Blueprint...',
+    navCysec: 'CySec',
+    navNetwork: 'Network',
     bpHeading: 'Turn an idea into a project plan',
     bpDesc:
       'Describe your idea, then take the result to Claude Code, Antigravity, Cursor, or Codex: one plan file and one ready-to-paste prompt.',

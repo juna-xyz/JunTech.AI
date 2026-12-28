@@ -10,6 +10,7 @@ import { handleGeminiAnalyze } from './server/geminiProxyHandler';
 import { handleGeminiVisionScan } from './server/geminiVisionHandler';
 import { createRateLimiter, extractClientIp } from './server/rateLimiter';
 import { isJsonContentType } from './server/requestGuard';
+import { handleTechFeed } from './server/techFeedHandler';
 
 const MAX_ANALYZE_BODY_BYTES = 16 * 1024;
 const MAX_VISION_BODY_BYTES = 3 * 1024 * 1024;
@@ -32,6 +33,11 @@ const localContext7Limiter = createRateLimiter({
 const localExpandLimiter = createRateLimiter({
   windowMs: 60_000,
   maxRequests: 6,
+});
+
+const localTechFeedLimiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 30,
 });
 
 interface KeySource {
@@ -131,7 +137,31 @@ function createJsonPostMiddleware(
   };
 }
 
+const techFeedMiddleware: Connect.NextHandleFunction = async (req, res) => {
+  const reply = (status: number, payload: object) => {
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(payload));
+  };
+  const unavailable = { available: false, items: [], updatedAt: null };
+
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    reply(405, { ...unavailable, error: 'Method not allowed. Use GET.' });
+    return;
+  }
+  const rateDecision = localTechFeedLimiter.check(extractClientIp(req.headers));
+  if (!rateDecision.allowed) {
+    res.setHeader('Retry-After', String(rateDecision.retryAfterSeconds));
+    reply(429, { ...unavailable, rateLimited: true });
+    return;
+  }
+  const result = await handleTechFeed();
+  reply(result.status, result.payload);
+};
+
 function attachApiMiddlewares(middlewares: Connect.Server, mode: string) {
+  middlewares.use('/api/tech-feed', techFeedMiddleware);
   middlewares.use(
     '/api/analyze',
     createJsonPostMiddleware(

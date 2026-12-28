@@ -16,7 +16,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseClasses =
-    'inline-flex items-center justify-center font-semibold rounded-control transition-colors duration-150 focus-ring cursor-pointer disabled:cursor-not-allowed disabled:bg-surface-elevated disabled:border-hairline disabled:text-ink-muted select-none';
+    'inline-flex items-center justify-center font-semibold rounded-control pressable focus-ring cursor-pointer disabled:cursor-not-allowed disabled:bg-surface-elevated disabled:border-hairline disabled:text-ink-muted select-none';
 
   const sizeClasses = {
     sm: 'min-h-[38px] px-3.5 py-1.5 text-xs',

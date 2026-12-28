@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, KeyRound, Plus } from 'lucide-react';
+import type { BlueprintState } from '../../../types';
 import { useSettings } from '../../../context/SettingsContext';
 import { useBlueprintDraft } from '../../../hooks/useBlueprintDraft';
 import { loadKeys } from '../../../services/blueprint/storage';
@@ -15,14 +16,23 @@ type Pane = 'edit' | 'result';
 
 const headerButtonClass = `gap-2 max-sm:gap-1.5 max-sm:px-3 ${buttonPressClass}`;
 
-const BlueprintScreen: React.FC = () => {
+interface BlueprintScreenProps {
+  initialProject: BlueprintState | null;
+  onConsumeInitialProject: () => void;
+}
+
+const BlueprintScreen: React.FC<BlueprintScreenProps> = ({ initialProject, onConsumeInitialProject }) => {
   const { t, language } = useSettings();
-  const { draft, saveFailed, update, start, open, close } = useBlueprintDraft();
+  const { draft, saveFailed, update, start, open, close } = useBlueprintDraft(initialProject);
   const [keys, setKeys] = useState(loadKeys);
   const [isKeysOpen, setIsKeysOpen] = useState(false);
   const [pane, setPane] = useState<Pane>('edit');
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shownProject = useRef(draft?.id);
+
+  useEffect(() => {
+    if (initialProject) onConsumeInitialProject();
+  }, [initialProject, onConsumeInitialProject]);
 
   // Switching projects replaces the page content, so focus and scroll restart from the heading
   useEffect(() => {

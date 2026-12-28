@@ -7,8 +7,9 @@ export type BlueprintPatch =
   | Partial<BlueprintState>
   | ((current: BlueprintState) => Partial<BlueprintState>);
 
-export function useBlueprintDraft() {
-  const [draft, setDraft] = useState<BlueprintState | null>(loadDraft);
+/** `initial` is a project started on another page. It replaces the stored draft, which stays in the history. */
+export function useBlueprintDraft(initial: BlueprintState | null) {
+  const [draft, setDraft] = useState<BlueprintState | null>(() => initial ?? loadDraft());
   const [saveFailed, setSaveFailed] = useState(false);
 
   // Saved on every change, so leaving the tab never loses the last keystrokes.

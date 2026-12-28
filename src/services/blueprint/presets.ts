@@ -9,7 +9,7 @@ interface PresetContent {
 }
 
 export interface BlueprintPreset {
-  id: 'web-app' | 'landing' | 'api' | 'agent-cli';
+  id: 'web-app' | 'landing' | 'api' | 'agent-cli' | 'store-dashboard' | 'portfolio';
   hasInterface: boolean;
   skillIds: string[];
   content: Record<BlueprintLang, PresetContent>;
@@ -161,6 +161,78 @@ export const BLUEPRINT_PRESETS: BlueprintPreset[] = [
         constraints: ['Asks for confirmation before deleting or overwriting files', 'Runs on Windows, macOS, and Linux'],
         lookAndFeel: '',
         stack: [{ name: 'TypeScript', role: 'Programming language' }],
+      },
+    },
+  },
+  {
+    id: 'store-dashboard',
+    hasInterface: true,
+    skillIds: ['ponytail', 'ui-ux-pro-max', 'impeccable', 'break-ui'],
+    content: {
+      id: {
+        features: [
+          'Ringkasan penjualan hari ini dan minggu ini',
+          'Daftar pesanan yang bisa dicari dan disaring',
+          'Peringatan saat stok barang hampir habis',
+        ],
+        outOfScope: ['Kasir di tempat', 'Laporan pajak'],
+        constraints: ['Angka tetap terbaca di HP', 'Hanya pegawai toko yang bisa masuk'],
+        lookAndFeel: 'Padat tapi tertata, angka penting paling mudah ditemukan.',
+        stack: [
+          { name: 'Next.js', role: 'Kerangka aplikasi web' },
+          { name: 'Supabase', role: 'Database dan login' },
+          { name: 'Tailwind CSS', role: 'Tampilan' },
+        ],
+      },
+      en: {
+        features: [
+          "A summary of today's and this week's sales",
+          'An order list that can be searched and filtered',
+          'A warning when an item is almost out of stock',
+        ],
+        outOfScope: ['In-store checkout', 'Tax reports'],
+        constraints: ['Numbers stay readable on a phone', 'Only store staff can sign in'],
+        lookAndFeel: 'Dense but organized, with the key numbers easiest to find.',
+        stack: [
+          { name: 'Next.js', role: 'Web application framework' },
+          { name: 'Supabase', role: 'Database and sign-in' },
+          { name: 'Tailwind CSS', role: 'Styling' },
+        ],
+      },
+    },
+  },
+  {
+    id: 'portfolio',
+    hasInterface: true,
+    skillIds: ['ponytail', 'frontend-design', 'design-taste-frontend', 'emil-design-eng'],
+    content: {
+      id: {
+        features: [
+          'Pembuka singkat tentang siapa kamu dan apa yang kamu kerjakan',
+          'Tiga karya pilihan dengan cerita prosesnya',
+          'Cara menghubungi yang jelas',
+        ],
+        outOfScope: ['Blog', 'Panel admin'],
+        constraints: ['Terbuka cepat di koneksi HP yang lambat', 'Gambar punya teks pengganti'],
+        lookAndFeel: 'Karya jadi pusat perhatian, elemen lain mendukung dengan tenang.',
+        stack: [
+          { name: 'Astro', role: 'Kerangka situs' },
+          { name: 'Tailwind CSS', role: 'Tampilan' },
+        ],
+      },
+      en: {
+        features: [
+          'A short intro about who you are and what you do',
+          'Three selected projects with the story behind them',
+          'A clear way to get in touch',
+        ],
+        outOfScope: ['Blog', 'Admin panel'],
+        constraints: ['Loads fast on slow mobile connections', 'Images have alternative text'],
+        lookAndFeel: 'The work is the center of attention and everything else stays quiet.',
+        stack: [
+          { name: 'Astro', role: 'Site framework' },
+          { name: 'Tailwind CSS', role: 'Styling' },
+        ],
       },
     },
   },
