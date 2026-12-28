@@ -92,8 +92,10 @@ export const IDEA_EXAMPLES: IdeaExample[] = [
 ];
 
 const PRESET_HINTS: Array<[BlueprintPreset['id'], RegExp]> = [
-  ['api', /\b(api|backend|endpoint|webhook|microservice)\b/i],
-  ['agent-cli', /\b(bot|cli|agent|agen|script|skrip|scraper|otomasi|automation)\b/i],
+  // "api" is also the Indonesian word for fire, so on its own it only counts in capitals.
+  ['api', /\bAPI\b/],
+  ['api', /\b(rest(ful)?[ -]?api|an api|api (publik|endpoint|server|for)|backend|endpoint|webhook|microservice)\b/i],
+  ['agent-cli', /\b(bot|cli|agent|script|skrip|scraper|otomasi|automation)\b/i],
   ['portfolio', /\b(portofolio|portfolio|cv|resume)\b/i],
   ['landing', /\b(landing|profil|profile|promosi|undangan|invitation|company)\b/i],
   ['store-dashboard', /\b(dashboard|dasbor|laporan|stok|report|inventory)\b/i],

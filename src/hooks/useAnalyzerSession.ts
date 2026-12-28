@@ -12,9 +12,11 @@ import {
   deleteScanHistoryEntry,
   clearScanHistory,
 } from '../services/analyzer/scanHistoryStorage';
+import { buildScreenshotText } from '../services/analyzer/visionClient';
 import { useSettings } from '../context/SettingsContext';
+import type { TranslationKey } from '../i18n/translations';
 
-export const ANALYZER_MAX_CHAR = 2000;
+export const ANALYZER_MAX_CHAR = 10_000;
 const ANALYZER_MIN_TEXT_CHAR = 10;
 
 export function useAnalyzerSession(
@@ -30,7 +32,7 @@ export function useAnalyzerSession(
   const [uiState, setUiState] = useState<'empty' | 'loading' | 'error' | 'success'>('empty');
   const [report, setReport] = useState<AnalysisReport | null>(null);
   const [screenshotMeta, setScreenshotMeta] = useState<ScreenshotScanResult | null>(null);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorKey, setErrorKey] = useState<TranslationKey | null>(null);
   const [history, setHistory] = useState<ScanHistoryEntry[]>(() => loadScanHistory());
   const scanTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const historyEnabledRef = useRef(historyEnabled);
@@ -48,7 +50,7 @@ export function useAnalyzerSession(
     setScreenshotMeta(null);
     setUiState('empty');
     setReport(null);
-    setErrorMessage('');
+    setErrorKey(null);
   }, []);
 
   const persistEntryIfEnabled = useCallback(
@@ -75,8 +77,14 @@ export function useAnalyzerSession(
       const trimmed = rawText.trim();
       resetAnalysis();
 
-      if (engineMode === 'text' && trimmed.length < ANALYZER_MIN_TEXT_CHAR) {
-        setErrorMessage(t('minCharError'));
+      const lengthError =
+        trimmed.length > ANALYZER_MAX_CHAR
+          ? 'maxCharError'
+          : engineMode === 'text' && trimmed.length < ANALYZER_MIN_TEXT_CHAR
+            ? 'minCharError'
+            : null;
+      if (lengthError) {
+        setErrorKey(lengthError);
         setUiState('error');
         return;
       }
@@ -94,27 +102,19 @@ export function useAnalyzerSession(
           if (saveToHistory) {
             persistEntryIfEnabled(trimmed, targetMode, localResult);
           }
-        } catch (err: unknown) {
-          const fallbackMsg =
-            language === 'en'
-              ? 'An error occurred while analyzing the message.'
-              : 'Terjadi kendala saat menganalisis pesan.';
-          setErrorMessage(err instanceof Error ? err.message : fallbackMsg);
+        } catch {
+          setErrorKey(engineMode === 'url' ? 'urlMinCharError' : 'analyzeFailedError');
           setUiState('error');
         }
       }, 280);
     },
-    [inputMode, language, persistEntryIfEnabled, resetAnalysis, t]
+    [inputMode, language, persistEntryIfEnabled, resetAnalysis]
   );
 
   const handleScreenshotExtracted = useCallback(
     (scan: ScreenshotScanResult) => {
       resetAnalysis();
-      const header = scan.senderHeader?.trim();
-      const body = scan.extractedText.trim();
-      const needsHeader =
-        Boolean(header) && !body.toLowerCase().includes((header as string).toLowerCase());
-      const combined = (needsHeader ? `[${header}] ${body}` : body).slice(0, ANALYZER_MAX_CHAR);
+      const combined = buildScreenshotText(scan);
 
       const localResult = analyzeMessageLocally(combined, language, { mode: 'text' });
       setScreenshotMeta(scan);
@@ -130,12 +130,11 @@ export function useAnalyzerSession(
 
   useEffect(() => {
     if (!initialText) return;
-    const clipped = initialText.slice(0, ANALYZER_MAX_CHAR);
     setInputMode('text');
-    setInputText(clipped);
+    setInputText(initialText);
     onConsumeInitialText?.();
-    if (clipped.trim().length >= ANALYZER_MIN_TEXT_CHAR) {
-      runAnalysis(clipped, 'text', true);
+    if (initialText.trim().length >= ANALYZER_MIN_TEXT_CHAR) {
+      runAnalysis(initialText, 'text', true);
     } else {
       resetAnalysis();
     }
@@ -201,7 +200,7 @@ export function useAnalyzerSession(
     setUiState,
     report,
     screenshotMeta,
-    errorMessage,
+    errorMessage: errorKey ? t(errorKey) : '',
     history,
     runAnalysis,
     handleScreenshotExtracted,

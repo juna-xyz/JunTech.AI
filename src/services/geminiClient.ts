@@ -49,7 +49,6 @@ async function requestServerKeyState(route: GeminiRoute): Promise<ServerKeyState
 
 /**
  * Asks once per browser session whether the server has its own Gemini key. All routes share that key.
- * The check counts toward the route's rate limit, so repeating it on every load would use up real requests.
  */
 export function checkServerKey(route: GeminiRoute): Promise<ServerKeyState> {
   if (!navigator.onLine) return Promise.resolve('offline');

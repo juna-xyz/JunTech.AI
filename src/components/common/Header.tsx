@@ -1,8 +1,9 @@
 import React from 'react';
-import { Moon, Settings, ShieldCheck, Sun } from 'lucide-react';
+import { Moon, ShieldCheck, Sun } from 'lucide-react';
 import type { ActiveTab, AppPath } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { AppLink } from '../ui/AppLink';
+import { SettingsFaders } from './SettingsFaders';
 import { SettingsModal } from './SettingsModal';
 
 interface HeaderProps {
@@ -83,12 +84,13 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              className={controlClass}
+              className="fader-button pressable ml-1 inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-hairline-strong bg-surface-muted text-sm font-semibold text-ink-secondary hover:border-accent-border hover:bg-accent-soft hover:text-ink lg:-mr-0.5 lg:pl-3 lg:pr-4"
               aria-haspopup="dialog"
               aria-label={t('settingsTitle')}
               title={t('settingsTitle')}
             >
-              <Settings className="size-[18px]" aria-hidden="true" />
+              <SettingsFaders />
+              <span className="hidden lg:inline">{t('settingsShort')}</span>
             </button>
           </div>
         </div>

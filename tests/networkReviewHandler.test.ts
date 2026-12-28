@@ -398,7 +398,7 @@ test('api: the 7th request in a minute from one address gets 429', async (t) => 
   useEnv(t, { GEMINI_API_KEY: KEY });
   const fetchMock = mockFetch(t);
   const ip = nextIp();
-  const send = (address = ip) => post('{"check":true}', {}, address);
+  const send = (address = ip, headers = {}) => post(JSON.stringify(validBody), headers, address);
   for (let count = 1; count <= 6; count += 1) assert.equal((await send()).status, 200, `request ${count}`);
 
   t.mock.timers.tick(15_000);
@@ -408,13 +408,27 @@ test('api: the 7th request in a minute from one address gets 429', async (t) => 
   assert.equal(limited.headers.get('x-ratelimit-limit'), '6');
   assert.equal(limited.headers.get('x-ratelimit-remaining'), '0');
   assert.equal((await limited.json()).rateLimited, true);
-  // A real review is stopped too, before it reaches Gemini.
-  assert.equal((await post(JSON.stringify(validBody), {}, ip)).status, 429);
-  assert.equal(fetchMock.mock.callCount(), 0);
+  assert.equal(fetchMock.mock.callCount(), 6);
 
+  // A visitor's own key costs the site nothing, so it has an allowance of its own.
+  assert.equal((await send(ip, { 'x-ai-key': 'visitor-key' })).status, 200);
   assert.equal((await send(nextIp())).status, 200);
   t.mock.timers.tick(45_001);
   assert.equal((await send()).status, 200);
+});
+
+test('api: asking whether a key is set never uses up requests', async (t) => {
+  useEnv(t, { GEMINI_API_KEY: KEY });
+  const fetchMock = mockFetch(t);
+  const ip = nextIp();
+  for (let count = 1; count <= 10; count += 1) {
+    assert.equal((await post('{"check":true}', {}, ip)).status, 200, `check ${count}`);
+  }
+  assert.equal(fetchMock.mock.callCount(), 0);
+  assert.equal((await post(JSON.stringify(validBody), {}, ip)).status, 200);
+  // Only the exact flag is free. Anything else counts as a real request.
+  for (let count = 2; count <= 6; count += 1) await post(JSON.stringify({ ...validBody, check: 'true' }), {}, ip);
+  assert.equal((await post(JSON.stringify(validBody), {}, ip)).status, 429);
 });
 
 test('strips C1 control characters and never cuts an emoji in half', () => {

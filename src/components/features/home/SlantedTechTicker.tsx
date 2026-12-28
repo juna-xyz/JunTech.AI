@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ExternalLink, Pause, Play } from 'lucide-react';
+import React from 'react';
+import { ExternalLink } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
 import { useTechFeed } from '../../../hooks/useTechFeed';
 import { TECH_TIPS } from '../../../services/home/techTips';
@@ -62,7 +62,6 @@ const TickerGroup: React.FC<TickerGroupProps> = ({ entries, clone = false }) => 
 export const SlantedTechTicker: React.FC = () => {
   const { t, language } = useSettings();
   const feed = useTechFeed();
-  const [paused, setPaused] = useState(false);
   const entries = interleave(feed?.items ?? [], TECH_TIPS);
   const updatedTime = feed?.updatedAt
     ? new Date(feed.updatedAt).toLocaleTimeString(language === 'id' ? 'id-ID' : 'en-US', {
@@ -70,25 +69,16 @@ export const SlantedTechTicker: React.FC = () => {
         minute: '2-digit',
       })
     : null;
-  const ToggleIcon = paused ? Play : Pause;
 
   return (
-    <div className={`overflow-x-clip pb-8 pt-6${paused ? ' ticker-paused' : ''}`}>
+    <div className="overflow-x-clip pb-8 pt-6">
       {/* Slightly wider than the page, so the rotation never exposes a corner. */}
-      <div className="ticker-band -mx-2 flex border-y border-hairline-strong bg-surface px-2">
-        <button
-          type="button"
-          onClick={() => setPaused((value) => !value)}
-          aria-label={t(paused ? 'tickerPlay' : 'tickerPause')}
-          className="ticker-toggle order-last grid w-14 shrink-0 place-items-center border-l border-hairline-strong text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink focus-visible:-outline-offset-4 sm:w-16"
-        >
-          <ToggleIcon className="size-4" aria-hidden="true" />
-        </button>
+      <div className="ticker-band -mx-2 border-y border-hairline-strong bg-surface px-2">
         <div
           role="region"
           aria-label={t('tickerLabel')}
           tabIndex={0}
-          className="ticker-viewport min-w-0 flex-1 overflow-hidden p-2 focus-visible:-outline-offset-2"
+          className="ticker-viewport overflow-hidden p-2 focus-visible:-outline-offset-2"
           onBlur={(event) => {
             // Focusing an offscreen link scrolls this box. Undo that, or the loop stays offset.
             if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {

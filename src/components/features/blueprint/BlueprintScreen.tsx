@@ -3,7 +3,8 @@ import { AlertTriangle, ArrowLeft, KeyRound } from 'lucide-react';
 import type { BlueprintState } from '../../../types';
 import { useSettings } from '../../../context/SettingsContext';
 import { useBlueprintDraft } from '../../../hooks/useBlueprintDraft';
-import { LIMITS, loadKeys } from '../../../services/blueprint/storage';
+import { useBlueprintKeys } from '../../../hooks/useBlueprintKeys';
+import { LIMITS } from '../../../services/blueprint/storage';
 import { Button } from '../../ui/Button';
 import { BlueprintEditor } from './BlueprintEditor';
 import { Tabs } from './BlueprintFields';
@@ -33,7 +34,7 @@ const BlueprintScreen: React.FC<BlueprintScreenProps> = ({ initialProject, onCon
   const { t } = useSettings();
   const { draft, saveFailed, update, open, close } = useBlueprintDraft(initialProject);
   const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(draft !== null);
-  const [keys, setKeys] = useState(loadKeys);
+  const [keys, setKeys] = useBlueprintKeys();
   const [isKeysOpen, setIsKeysOpen] = useState(false);
   const [pane, setPane] = useState<Pane>('edit');
   const [requestedPart, setRequestedPart] = useState<BlueprintPart | null>(null);
@@ -76,7 +77,7 @@ const BlueprintScreen: React.FC<BlueprintScreenProps> = ({ initialProject, onCon
 
   const tools = (
     <>
-      <BlueprintRecent currentId={project?.id} onOpen={openProject} />
+      <BlueprintRecent currentId={draft?.id} onOpen={openProject} />
       <Button
         id="bp-keys-button"
         variant="outline"

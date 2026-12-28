@@ -1,3 +1,14 @@
+import {
+  SERVICE_PORTS,
+  coversPort,
+  enablesService,
+  fitsInternet,
+  getValue,
+  isDisabled,
+  isInputAccept,
+  readContext,
+  type Context,
+} from './configContext.ts';
 import { parseConfig, type ConfigStatement, type ConfigVendor } from './configParser.ts';
 import { redactConfig } from './configRedaction.ts';
 import { describeSubnet, parseCidr, parseIpv4, rangesOverlap } from './subnetCalculator.ts';
@@ -32,43 +43,20 @@ export interface ConfigReport {
   lineCount: number;
 }
 
-type Match = (statement: ConfigStatement) => boolean;
+type Match = (statement: ConfigStatement, context: Context) => boolean;
 
 const SEVERITY_ORDER: Severity[] = ['high', 'medium', 'low'];
 const MAX_EVIDENCE = 5;
 
 const isNegated = (text: string) => /^(no|undo)\s/.test(text);
-const isDisabled = (text: string) => /\bdisabled=yes\b/.test(text);
-const getValue = (text: string, name: string) => text.match(new RegExp(`(?:^|\\s)${name}=("[^"]*"|\\S+)`))?.[1];
-/** The interface list that RouterOS uses for the internet side in its default setup. */
-const FROM_INTERNET = /\bin-interface-list="?WAN\b"?/;
-
-/** Matches a service that `/ip service` turns on. */
-const enablesService = (name: string): Match => ({ scope, text }) =>
-  scope === 'ip service' &&
-  new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(text) &&
-  (text.startsWith('enable') || /\bdisabled=no\b/.test(text));
-
-const isInputAccept = ({ scope, text }: ConfigStatement) =>
-  scope === 'ip firewall filter' && getValue(text, 'chain') === 'input' && getValue(text, 'action') === 'accept';
-/** A closing rule that keeps strangers away from the router itself. */
-const isInputDrop = ({ scope, text }: ConfigStatement) =>
-  scope === 'ip firewall filter' &&
-  getValue(text, 'chain') === 'input' &&
-  /^(drop|reject)$/.test(getValue(text, 'action') ?? '') &&
-  !isDisabled(text) &&
-  !/\b(connection-state|src-address|src-address-list|dst-port|protocol)=/.test(text);
-const hasSourceLimit = (text: string) =>
-  !FROM_INTERNET.test(text) &&
-  /\b(src-address|src-address-list|in-interface|in-interface-list|connection-state|connection-nat-state)=/.test(text);
-
 const LINE_RULES: Array<{ id: RuleId; severity: Severity; match: Match }> = [
   {
     id: 'plain-secret',
     severity: 'high',
     match: ({ scope, text }) =>
-      /^enable password (level \d+ )?(0 )?(?!\d )\S/.test(text) ||
-      /^username \S+ .*\bpassword (0 )?(?!\d )\S/.test(text) ||
+      // A Cisco ASA ends the line with "encrypted" when the password is already a hash.
+      (!/ (?:nt-)?encrypted\b| pbkdf2\b/.test(text) &&
+        (/^enable password (level \d+ )?(0 )?(?!\d )\S/.test(text) || /^username \S+ .*\bpassword (0 )?(?!\d )\S/.test(text))) ||
       /^username \S+ .*\bsecret 0 \S/.test(text) ||
       (scope.startsWith('line ') && /^password (0 )?(?!\d )\S/.test(text)) ||
       /(?:^|\s)[\w-]*(password|secret|pre-shared-key|passphrase|psk)\s*=\s*(?!"")\S/i.test(text),
@@ -83,7 +71,7 @@ const LINE_RULES: Array<{ id: RuleId; severity: Severity; match: Match }> = [
     severity: 'high',
     match: ({ scope, text }) =>
       /^(snmp-server community|r[ow]community6?) (public|private)(\s|$)/i.test(text) ||
-      (scope === 'snmp community' && /^"?(public|private)"?$/.test(getValue(text, 'name') ?? '') && !isDisabled(text)),
+      (scope === 'snmp community' && /^(public|private)$/.test(getValue(text, 'name') ?? '') && !isDisabled(text)),
   },
   {
     id: 'telnet',
@@ -91,7 +79,7 @@ const LINE_RULES: Array<{ id: RuleId; severity: Severity; match: Match }> = [
     match: (statement) =>
       /^transport input .*\b(telnet|all)\b/.test(statement.text) ||
       enablesService('telnet')(statement) ||
-      /--dports? (?:[\d:]+,)*23(?![\d:]).*-j ACCEPT/.test(statement.text) ||
+      /^(?!.*-[AI] OUTPUT\b).*--dports? (?:[\d:]+,)*23(?![\d:]).*-j ACCEPT/.test(statement.text) ||
       /^ufw allow (23|telnet)\b/.test(statement.text),
   },
   {
@@ -102,34 +90,40 @@ const LINE_RULES: Array<{ id: RuleId; severity: Severity; match: Match }> = [
   {
     id: 'dns-open',
     severity: 'medium',
-    match: ({ scope, text }) => scope === 'ip dns' && /\ballow-remote-requests=yes\b/.test(text),
+    match: ({ scope, text }, { isDnsClosed }) => scope === 'ip dns' && !isDnsClosed && /\ballow-remote-requests=yes\b/.test(text),
   },
   {
     id: 'management-open',
     severity: 'high',
-    match: (statement) =>
+    match: (statement, { wanPorts, guardedPorts }) =>
       (isInputAccept(statement) &&
-        !isDisabled(statement.text) &&
-        !hasSourceLimit(statement.text) &&
-        /\bdst-port="?[\d,-]*\b(22|23|80|443|8291|8728|8729)\b/.test(statement.text)) ||
+        /\b(?:dst-port|protocol)=/.test(statement.text) &&
+        ['tcp', '6', undefined].includes(getValue(statement.text, 'protocol')) &&
+        fitsInternet(statement.text, wanPorts) &&
+        Object.values(SERVICE_PORTS).some(
+          (port) => !guardedPorts.has(port) && coversPort(getValue(statement.text, 'dst-port'), port)
+        )) ||
       (statement.scope === 'ip service' && !isDisabled(statement.text) && /\baddress="?0\.0\.0\.0\/0/.test(statement.text)),
   },
   {
     id: 'default-accept',
     severity: 'high',
-    match: ({ text }) =>
-      /^iptables .*-P (INPUT|FORWARD) ACCEPT/.test(text) ||
-      /^:(INPUT|FORWARD) ACCEPT/.test(text) ||
-      /^ufw (disable|default allow incoming)/.test(text),
+    match: ({ scope, text }, { closedChains }) => {
+      const chain = text.match(/^(?:ip6?tables (?!.*-t (?!filter)).*-P |:)(INPUT|FORWARD) ACCEPT/)?.[1];
+      // The nat and mangle tables have an INPUT chain too, and accepting there is normal.
+      if (chain) return ['', '*filter'].includes(scope) && !closedChains.has(`${scope} ${chain}`);
+      return /^ufw (disable|default allow incoming)/.test(text);
+    },
   },
   {
     id: 'permit-any',
     severity: 'medium',
-    match: (statement) =>
+    match: (statement, { wanPorts }) =>
       /^(access-list \S+ )?(\d+ )?permit (ip )?any( any)?\s*(log)?$/.test(statement.text) ||
+      /^(?:ip6?tables )?-[AI] (?:INPUT|FORWARD)(?: \d+)? -j ACCEPT$/.test(statement.text) ||
       (isInputAccept(statement) &&
-        !isDisabled(statement.text) &&
-        !/\s(?!(?:chain|action|disabled|log|log-prefix)=)[\w-]+=/.test(statement.text.replace(FROM_INTERNET, ''))),
+        !/\b(?:dst-port|protocol)=/.test(statement.text) &&
+        fitsInternet(statement.text, wanPorts)),
   },
   {
     id: 'ssh-weak',
@@ -144,6 +138,8 @@ interface InterfaceAddress {
   ip: number;
   prefix: number;
   owner: string;
+  /** Interfaces in different VRFs keep separate routing tables, so they may share a subnet. */
+  vrf: string;
 }
 
 const maskToPrefix = (mask: string) => {
@@ -154,27 +150,33 @@ const maskToPrefix = (mask: string) => {
 };
 
 function findAddresses(statements: ConfigStatement[]): InterfaceAddress[] {
+  const vrfs = new Map(
+    statements.flatMap(({ scope, text }) => {
+      const vrf = text.match(/^(?:ip )?vrf (?:forwarding|member) (\S+)/)?.[1];
+      return vrf ? [[scope, vrf] as const] : [];
+    })
+  );
   return statements.flatMap((statement) => {
     const { scope, text } = statement;
     if (scope === 'ip address' && text.startsWith('add') && !isDisabled(text)) {
       const parsed = parseCidr(getValue(text, 'address') ?? '');
-      return parsed ? [{ statement, ...parsed, owner: getValue(text, 'interface') ?? '' }] : [];
+      return parsed ? [{ statement, ...parsed, owner: getValue(text, 'interface') ?? '', vrf: '' }] : [];
     }
     const cisco = text.match(/^ip address (\S+) (\S+)( secondary)?$/);
     if (cisco && scope.startsWith('interface')) {
       const [ip, prefix] = [parseIpv4(cisco[1]), maskToPrefix(cisco[2])];
-      return ip === null || prefix === null ? [] : [{ statement, ip, prefix, owner: scope }];
+      return ip === null || prefix === null ? [] : [{ statement, ip, prefix, owner: scope, vrf: vrfs.get(scope) ?? '' }];
     }
     const linux = text.match(/^ip addr(?:ess)? add (\S+) dev (\S+)/);
     const parsed = linux && parseCidr(linux[1]);
-    return linux && parsed ? [{ statement, ...parsed, owner: linux[2] }] : [];
+    return linux && parsed ? [{ statement, ...parsed, owner: linux[2], vrf: '' }] : [];
   });
 }
 
 /** Two interfaces in one subnet. Two addresses on the same interface are allowed. */
 function findOverlaps(addresses: InterfaceAddress[]): ConfigStatement[] {
   const clashing = addresses.filter((item) =>
-    addresses.some((other) => other.owner !== item.owner && rangesOverlap(item, other))
+    addresses.some((other) => other.owner !== item.owner && other.vrf === item.vrf && rangesOverlap(item, other))
   );
   return clashing.map(({ statement }) => statement);
 }
@@ -185,6 +187,7 @@ function isMissingNat(statements: ConfigStatement[], addresses: InterfaceAddress
     ({ scope, text }) =>
       /^ip route 0\.0\.0\.0 0\.0\.0\.0 /.test(text) ||
       (scope === 'ip dhcp-client' && text.startsWith('add') && !isDisabled(text)) ||
+      (/^interface [\w-]+-client$/.test(scope) && /\badd-default-route=yes\b/.test(text) && !isDisabled(text)) ||
       (scope === 'ip route' && text.startsWith('add') && !isDisabled(text) && ['0.0.0.0/0', undefined].includes(getValue(text, 'dst-address')))
   );
   const hasNat = statements.some(
@@ -210,10 +213,10 @@ export function reviewConfig(config: string): ConfigReport {
     ({ scope, text }) => scope.startsWith('interface ') && addressed.has(scope) && text === 'shutdown'
   );
 
-  const hasClosedInput = statements.some(isInputDrop);
+  const context = readContext(statements);
   const findings = [
-    ...LINE_RULES.filter(({ id }) => id !== 'dns-open' || !hasClosedInput).map(({ id, severity, match }) =>
-      toFinding(id, severity, statements.filter((item) => !isNegated(item.text) && match(item)))
+    ...LINE_RULES.map(({ id, severity, match }) =>
+      toFinding(id, severity, statements.filter((item) => !isNegated(item.text) && match(item, context)))
     ),
     toFinding('overlap', 'high', findOverlaps(addresses)),
     toFinding('interface-down', 'low', downInterfaces),

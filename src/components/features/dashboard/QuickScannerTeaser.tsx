@@ -24,7 +24,7 @@ export const QuickScannerTeaser: React.FC<QuickScannerTeaserProps> = ({ onOpenIn
   const trimmedText = inputText.trim();
   const isTooLong = trimmedText.length > ANALYZER_MAX_CHAR;
   const isValid = trimmedText.length >= MIN_MESSAGE_LENGTH && !isTooLong;
-  const validationMessage = isTooLong ? copy.tooLong : showValidation && !isValid ? t('minCharError') : '';
+  const validationMessage = isTooLong ? t('maxCharError') : showValidation && !isValid ? t('minCharError') : '';
   const liveReport = useMemo(
     () => isValid ? analyzeMessageLocally(trimmedText, language) : null,
     [isValid, trimmedText, language]

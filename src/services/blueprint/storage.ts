@@ -10,7 +10,7 @@ import { createBlueprint } from './presets.ts';
 
 export const DRAFT_KEY = 'juntech_blueprint_draft';
 const HISTORY_KEY = 'juntech_blueprint_history';
-const KEYS_KEY = 'juntech_blueprint_keys';
+export const KEYS_KEY = 'juntech_blueprint_keys';
 
 export const LIMITS = {
   history: 10,

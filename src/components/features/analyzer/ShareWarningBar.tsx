@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AnalysisReport } from '../../../types';
 import { formatWhatsAppWarning } from '../../../services/analyzer/shareFormatter';
+import { copyText } from '../../../services/clipboard';
 import { downloadWarningCardPng } from '../../../services/analyzer/warningCardCanvas';
 import { useSettings } from '../../../context/SettingsContext';
 import { Card } from '../../ui/Card';
@@ -13,7 +14,7 @@ interface ShareWarningBarProps {
 
 export const ShareWarningBar: React.FC<ShareWarningBarProps> = ({ report }) => {
   const { t, theme } = useSettings();
-  const [waStatus, setWaStatus] = useState<'idle' | 'copied'>('idle');
+  const [waStatus, setWaStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [pngStatus, setPngStatus] = useState<'idle' | 'generating' | 'done' | 'error'>('idle');
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export const ShareWarningBar: React.FC<ShareWarningBarProps> = ({ report }) => {
   }, [report]);
 
   useEffect(() => {
-    if (waStatus !== 'copied') return;
+    if (waStatus === 'idle') return;
     const timer = setTimeout(() => setWaStatus('idle'), 2600);
     return () => clearTimeout(timer);
   }, [waStatus]);
@@ -34,28 +35,7 @@ export const ShareWarningBar: React.FC<ShareWarningBarProps> = ({ report }) => {
   }, [pngStatus]);
 
   const handleCopyWhatsApp = async () => {
-    const formatted = formatWhatsAppWarning(report);
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(formatted);
-      } else {
-        throw new Error('Clipboard API unavailable');
-      }
-      setWaStatus('copied');
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = formatted;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        setWaStatus('copied');
-      } finally {
-        document.body.removeChild(textarea);
-      }
-    }
+    setWaStatus((await copyText(formatWhatsAppWarning(report))) ? 'copied' : 'error');
   };
 
   const handleDownloadPng = async () => {
@@ -92,6 +72,11 @@ export const ShareWarningBar: React.FC<ShareWarningBarProps> = ({ report }) => {
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-risk-low" aria-hidden="true" />
                 <span className="text-risk-low-ink">{t('shareWaCopied')}</span>
+              </>
+            ) : waStatus === 'error' ? (
+              <>
+                <AlertCircle className="w-3.5 h-3.5 mr-1.5 text-risk-high" aria-hidden="true" />
+                <span className="text-risk-high-ink">{t('shareCopyFailed')}</span>
               </>
             ) : (
               <>
@@ -133,6 +118,8 @@ export const ShareWarningBar: React.FC<ShareWarningBarProps> = ({ report }) => {
       <span className="sr-only" aria-live="polite">
         {waStatus === 'copied'
           ? t('shareWaCopied')
+          : waStatus === 'error'
+          ? t('shareCopyFailed')
           : pngStatus === 'done'
             ? t('sharePngDownloaded')
             : ''}

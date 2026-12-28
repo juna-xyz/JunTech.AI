@@ -5,6 +5,7 @@ import { CALC_COPY, fillCopy, formatCount } from '../../../i18n/network/calc';
 import {
   describeSubnet,
   parseCidr,
+  parseIpv4,
   planVlsm,
   prefixForHosts,
   type VlsmNeed,
@@ -26,6 +27,9 @@ const wrap = '[overflow-wrap:anywhere]';
 
 const parseHosts = (text: string) => (/^\d+$/.test(text.trim()) && Number(text) >= 1 ? Number(text) : null);
 
+const isPrivateBlock = ({ network, broadcast }: { network: string; broadcast: string | null }) =>
+  [network, broadcast ?? network].every((address) => describeSubnet(parseIpv4(address) ?? 0, 32).scope === 'private');
+
 /** The smallest block around the parent address that holds every need. */
 const suggestParent = (ip: number, prefix: number, needs: VlsmNeed[]) => {
   const total = needs.reduce((sum, need) => {
@@ -34,7 +38,11 @@ const suggestParent = (ip: number, prefix: number, needs: VlsmNeed[]) => {
   }, 0);
   let next = prefix;
   while (next >= 0 && 2 ** (32 - next) < total) next -= 1;
-  return next < 0 ? null : `${describeSubnet(ip, next).network}/${next}`;
+  if (next < 0) return null;
+  // Growing 192.168.0.0/16 would take in addresses that belong to others, and 10.0.0.0/8 has far more room.
+  const isPrivate = describeSubnet(ip, 32).scope === 'private';
+  if (isPrivate && !isPrivateBlock(describeSubnet(ip, next))) return next < 8 ? null : `10.0.0.0/${next}`;
+  return `${describeSubnet(ip, next).network}/${next}`;
 };
 
 export const VlsmPlanner: React.FC = () => {

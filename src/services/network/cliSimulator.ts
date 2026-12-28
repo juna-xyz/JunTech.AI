@@ -40,19 +40,21 @@ const COPY = {
     mikrotik: [
       'Yang bisa dicoba di MikroTik:',
       '  /interface print | enable <nama> | disable <nama>',
-      '  /ip address print | add | remove <nomor>',
-      '  /ip route print | add | remove <nomor>',
-      '  /ip firewall nat print | add | remove <nomor>',
+      '  /ip address print | add | set <nomor> | remove <nomor>',
+      '  /ip route print | add | set <nomor> | remove <nomor>',
+      '  /ip firewall nat print | add | set <nomor> | remove <nomor>',
     ],
     cisco: [
       'Yang bisa dicoba di Cisco:',
       '  show ip interface brief, show vlan brief, show ip route',
       '  configure terminal, interface <nama>, exit, end',
       '  shutdown, no shutdown, ip address, switchport access vlan',
+      '  vlan <id>, name <text>',
       '  ip route <jaringan> <mask> <next-hop>',
     ],
     noMoreHints: 'Semua petunjuk sudah ditampilkan. Perintah lengkapnya ada di petunjuk terakhir.',
     tooLong: 'Perintah terlalu panjang.',
+    unknown: 'Simulasi ini hanya mengenal sebagian perintah asli. Ketik help untuk melihat daftarnya.',
   },
   en: {
     help: [
@@ -65,19 +67,21 @@ const COPY = {
     mikrotik: [
       'What you can try on MikroTik:',
       '  /interface print | enable <name> | disable <name>',
-      '  /ip address print | add | remove <number>',
-      '  /ip route print | add | remove <number>',
-      '  /ip firewall nat print | add | remove <number>',
+      '  /ip address print | add | set <number> | remove <number>',
+      '  /ip route print | add | set <number> | remove <number>',
+      '  /ip firewall nat print | add | set <number> | remove <number>',
     ],
     cisco: [
       'What you can try on Cisco:',
       '  show ip interface brief, show vlan brief, show ip route',
       '  configure terminal, interface <name>, exit, end',
       '  shutdown, no shutdown, ip address, switchport access vlan',
+      '  vlan <id>, name <text>',
       '  ip route <network> <mask> <next-hop>',
     ],
     noMoreHints: 'All hints are shown. The last one contains the full command.',
     tooLong: 'The command is too long.',
+    unknown: 'This simulation knows only some of the real commands. Type help to see the list.',
   },
 } satisfies Record<Language, unknown>;
 
@@ -179,11 +183,15 @@ export function runCommand(session: LabSession, rawInput: string, language: Lang
     case '/ping':
       // Cisco configuration modes only know "do ping", so the interpreter below reports the error.
       if (session.device.kind === 'mikrotik' || session.device.mode === 'exec' || isDoPing) {
-        return reply(ping(session, (rest[0] ?? '').replace(/^address=/, '')));
+        const values = rest.map((value) => value.replace(/^address=/, ''));
+        return reply(ping(session, values.find((value) => parseIpv4(value) !== null) ?? rest[0] ?? ''));
       }
   }
 
   const { device, output } =
     session.device.kind === 'mikrotik' ? runMikrotik(session.device, input) : runCisco(session.device, input);
-  return reply(output, 'output', { ...session, device });
+  const answered = reply(output, 'output', { ...session, device });
+  // The command may be right on a real router, so say that the limit is on this side.
+  const isUnknown = /^(?:bad command name|expected end of command|% Invalid input)/.test(output[0] ?? '');
+  return isUnknown ? append(answered, [{ kind: 'guide', text: copy.unknown }]) : answered;
 }

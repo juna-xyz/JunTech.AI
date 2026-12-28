@@ -34,7 +34,11 @@ const VENDOR_SIGNS: Record<Exclude<ConfigVendor, 'unknown'>, RegExp[]> = {
   ],
 };
 
+/** Huawei and H3C look like Cisco, but the Cisco commands in the advice do not work there. */
+const OTHER_VENDOR = /^[ \t]*(?:sysname |undo |user-interface |port link-type )/m;
+
 export function detectVendor(text: string): ConfigVendor {
+  if (OTHER_VENDOR.test(text)) return 'unknown';
   const scores = Object.entries(VENDOR_SIGNS).map(([vendor, signs]) => ({
     vendor: vendor as ConfigVendor,
     score: signs.filter((sign) => sign.test(text)).length,
@@ -77,12 +81,23 @@ function parseMikrotik(lines: string[]): ConfigStatement[] {
 function parseLines(lines: string[], vendor: ConfigVendor): ConfigStatement[] {
   const statements: ConfigStatement[] = [];
   let scope = '';
+  let bannerEnd = '';
   lines.forEach((raw, index) => {
+    // Text between the banner marks is for people, even when it looks like a command.
+    if (bannerEnd) {
+      if (raw.includes(bannerEnd)) bannerEnd = '';
+      return;
+    }
+    const banner = vendor === 'linux' ? null : /^\s*banner \S+\s+(\^C|[^\s\w])(.*)$/.exec(raw);
+    if (banner && !banner[2].includes(banner[1]) && lines.slice(index + 1).some((line) => line.includes(banner[1]))) {
+      bannerEnd = banner[1];
+    }
     // Cisco text may hold a "#", so only shell commands lose a trailing note.
     const text = (vendor === 'linux' ? raw.replace(/\s#.*$/, '') : raw).trim().replace(/^sudo\s+/, '');
-    if (/^(!|exit$|end$)/.test(text)) scope = '';
+    if (/^(!|exit$|end$|COMMIT$)/.test(text)) scope = '';
     if (!text || NOTE.test(text)) return;
-    if (CISCO_SECTION.test(text)) scope = text;
+    // iptables-save starts each table with a line such as *filter
+    if (CISCO_SECTION.test(text) || /^\*[a-z]+$/.test(text)) scope = text;
     statements.push({ line: index + 1, scope, text });
   });
   return statements;

@@ -1,6 +1,21 @@
-import type { ScreenshotScanApiResponse } from '../../types';
+import type { ScreenshotScanApiResponse, ScreenshotScanResult } from '../../types';
 
 const VISION_TIMEOUT_MS = 25_000;
+
+/** Joins what the AI read with the links and .apk cards it saw outside the message text, so the engine checks them too. */
+export function buildScreenshotText(scan: ScreenshotScanResult): string {
+  const body = scan.extractedText.trim();
+  const header = scan.senderHeader?.trim();
+  const isMissing = (value: string) => !body.toLowerCase().includes(value.toLowerCase());
+
+  // The AI may add https:// to an address that the message shows without it.
+  const links = scan.detectedLinks.filter((link) => isMissing(link.replace(/^\w+:\/\//, '').replace(/\/$/, '')));
+  const apkCues = scan.visualCues
+    .filter((cue) => /\bapk\b/i.test(cue) && !/\b(?:tidak|bukan|tanpa|no|not|without)\b/i.test(cue))
+    .map((cue) => cue.replace(/\.?\bapk\b/gi, '.apk'));
+
+  return [header && isMissing(header) ? `[${header}] ${body}` : body, ...links, ...apkCues].join('\n');
+}
 
 export async function scanScreenshotWithVision(
   imageBase64: string,

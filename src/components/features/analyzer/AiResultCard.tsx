@@ -24,6 +24,7 @@ export const AiResultCard: React.FC<AiResultCardProps> = ({
   onReset,
 }) => {
   const { t } = useSettings();
+  const isRegenerateBlocked = cooldownSeconds > 0 || aiStatus === 'loading';
 
   return (
     <Card variant="surface" className="border-hairline-strong space-y-3.5">
@@ -110,10 +111,10 @@ export const AiResultCard: React.FC<AiResultCardProps> = ({
           <div className="pt-2 border-t border-hairline flex items-center justify-between gap-2 flex-wrap">
             <button
               type="button"
-              disabled={cooldownSeconds > 0}
+              disabled={isRegenerateBlocked}
               onClick={onRegenerate}
               className={`text-xs inline-flex items-center gap-1.5 font-semibold focus-ring rounded ${
-                cooldownSeconds > 0
+                isRegenerateBlocked
                   ? 'text-ink-muted opacity-50 cursor-not-allowed'
                   : 'text-accent hover:underline cursor-pointer'
               }`}

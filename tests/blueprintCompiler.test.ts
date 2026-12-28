@@ -193,6 +193,18 @@ test('an HTML comment or tag in user text cannot hide the sections after it', ()
   assert.doesNotMatch(markdown, /^\s*<(!--|pre)/m);
 });
 
+test('user text cannot open a heading, rule, table, or code fence', () => {
+  const tricks = ['==', '-', '***', '___', '* * *', '#', '# Palsu', '> # Palsu', '- # Palsu', '1. ```', '~~~', ':-|-:', '---|---'];
+  const normal = markdown({ ...fullState, idea: 'Awal' }).split('\n').filter((line) => /^#{1,3} /.test(line));
+  for (const trick of tricks) {
+    const text = markdown({ ...fullState, idea: `Awal\n${trick}\nakhir` });
+    assert.ok(text.includes(`\n${trick.replace(/^((?:> |- |1\. )?)/, '$1\\')}\n`), trick);
+    assert.deepEqual(text.split('\n').filter((line) => /^#{1,3} /.test(line)), normal, trick);
+  }
+  const plain = 'Awal\n- satu\n- dua\n1. tiga\n* empat | lima';
+  assert.ok(markdown({ ...fullState, idea: plain }).includes(plain));
+});
+
 test('a backslash before a pipe cannot add a table column', () => {
   const stack = [{ id: 'a', name: 'C:\\temp\\|x', role: 'Berkas' }];
   const row = toMarkdown(compile({ ...fullState, stack })).split('\n').find((line) => line.includes('temp'));

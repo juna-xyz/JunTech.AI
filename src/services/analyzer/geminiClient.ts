@@ -197,6 +197,8 @@ export async function explainWithGemini(
   }, TIMEOUT_MS);
 
   const onCallerAbort = () => {
+    // The next request must not join one that was just cancelled.
+    inflightRequests.delete(cacheKey);
     internalController.abort();
   };
   signal?.addEventListener('abort', onCallerAbort, { once: true });
@@ -287,6 +289,6 @@ export async function explainWithGemini(
   try {
     return await requestPromise;
   } finally {
-    inflightRequests.delete(cacheKey);
+    if (inflightRequests.get(cacheKey) === requestPromise) inflightRequests.delete(cacheKey);
   }
 }

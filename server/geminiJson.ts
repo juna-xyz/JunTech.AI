@@ -48,6 +48,8 @@ export async function requestGeminiJson(request: GeminiJsonRequest): Promise<Gem
           maxOutputTokens: 4096,
         },
       }),
+      // A redirect would carry the key header along to the new address
+      redirect: 'error',
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     };
     let response = await fetch(url, init);

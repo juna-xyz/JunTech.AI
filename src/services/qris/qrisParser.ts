@@ -76,6 +76,7 @@ const GENERIC_MERCHANT_WORDS = new Set([
   'depot', 'rumah', 'makan', 'rm', 'masjid', 'mushola', 'musholla', 'yayasan',
   'donasi', 'infaq', 'infak', 'sedekah', 'amal', 'kasir', 'pt', 'cv', 'ud', 'tbk',
   'mart', 'minimarket', 'store', 'shop', 'official', 'id', 'indonesia',
+  'al', 'an', 'ar', 'as', 'at', 'bu', 'pak',
 ]);
 
 const VALID_CRITERIA = new Set<QrisCriteriaCode>(['UMI', 'UKE', 'UME', 'UBE', 'URE']);
@@ -162,7 +163,7 @@ function parseTlvSequence(raw: string, stopAtCrc = false): { items: TlvItem[]; w
 function resolveAcquirerName(gui: string): string {
   const upper = gui.toUpperCase();
   for (const entry of ACQUIRER_PREFIX_MAP) {
-    if (upper.startsWith(entry.prefix)) {
+    if (upper === entry.prefix || upper.startsWith(`${entry.prefix}.`)) {
       return entry.name;
     }
   }
@@ -176,7 +177,17 @@ function parseCriteria(raw?: string): QrisCriteriaCode | undefined {
 }
 
 function formatIdrAmount(amount: number): string {
-  return `Rp ${Math.round(amount).toLocaleString('id-ID')}`;
+  return `Rp ${amount.toLocaleString('id-ID', { maximumFractionDigits: 2 })}`;
+}
+
+/** Tags 55 to 57 add a fee on top of the amount. Tag 55 = 01 only lets the payer type a tip. */
+function readExtraFee(tags: Map<string, string>, currencyCode: string): { fee?: string; isInvalid: boolean } {
+  const kind = tags.get('55');
+  if (kind === undefined || kind === '01') return { isInvalid: false };
+  const value = tags.get(kind === '02' ? '56' : '57') ?? '';
+  if (!/^0[23]$/.test(kind) || !/^\d+(?:\.\d+)?$/.test(value)) return { isInvalid: true };
+  if (kind === '03') return { fee: `${Number(value)}%`, isInvalid: false };
+  return { fee: currencyCode === '360' ? formatIdrAmount(Number(value)) : `${currencyCode} ${value}`, isInvalid: false };
 }
 
 export function parseQrisPayload(raw: string): ParsedQrisData | null {
@@ -246,6 +257,9 @@ export function parseQrisPayload(raw: string): ParsedQrisData | null {
     }
   }
 
+  const extraFee = readExtraFee(tagMap, currencyCode);
+  if (extraFee.isInvalid) warnings.push('Invalid tip or fee');
+
   const merchantName = (tagMap.get('59') || '').trim();
   const merchantCity = (tagMap.get('60') || '').trim();
   const countryCode = (tagMap.get('58') || '').trim().toUpperCase();
@@ -257,8 +271,8 @@ export function parseQrisPayload(raw: string): ParsedQrisData | null {
   if (!acquirers.some((a) => a.gui.trim() && (a.merchantPan?.trim() || a.merchantId?.trim())) && !nmid?.trim()) {
     warnings.push('Missing merchant account information');
   }
-  if ((amountRaw !== undefined || initiationMethod === 'DYNAMIC') && !transactionAmount) {
-    warnings.push('Missing or invalid transaction amount');
+  if (amountRaw !== undefined && !transactionAmount) {
+    warnings.push('Invalid transaction amount');
   }
   if (initRaw !== undefined && initiationMethod === 'UNKNOWN') warnings.push('Invalid initiation method');
 
@@ -280,6 +294,7 @@ export function parseQrisPayload(raw: string): ParsedQrisData | null {
     currencyLabel,
     transactionAmount,
     transactionAmountFormatted,
+    extraFee: extraFee.fee,
     mcc,
     mccLabelId: mccEntry.id,
     mccLabelEn: mccEntry.en,
@@ -293,16 +308,21 @@ export function parseQrisPayload(raw: string): ParsedQrisData | null {
   };
 }
 
+/** Merchant names are cut off at 25 characters, and trailing spaces can hide the last ones. */
+const CUT_OFF_NAME_LENGTH = 23;
+
 function tokenizeMerchantName(value: string): string[] {
   return value
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter((tok) => tok.length >= 2);
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token.length >= 2);
 }
 
 /**
  * Compares user-entered physical store/mosque name against QRIS Tag 59 Merchant Name.
+ * Only the same words count as a match. "Rahman" and "Rahmat" can be two people.
  */
 export function compareMerchantName(
   expectedStore: string,
@@ -312,8 +332,10 @@ export function compareMerchantName(
   const isEn = language === 'en';
   const expectedClean = expectedStore.trim();
   const qrClean = qrMerchantName.trim();
+  const expTokens = tokenizeMerchantName(expectedClean);
+  const qrTokens = tokenizeMerchantName(qrClean);
 
-  if (!expectedClean || !qrClean) {
+  if (expTokens.length === 0 || qrTokens.length === 0) {
     return {
       status: 'NONE',
       expectedName: expectedClean,
@@ -324,34 +346,25 @@ export function compareMerchantName(
     };
   }
 
-  const normExp = expectedClean.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const normQr = qrClean.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-  const expTokens = tokenizeMerchantName(expectedClean);
-  const qrTokens = tokenizeMerchantName(qrClean);
-  const expDistinct = expTokens.filter((t) => !GENERIC_MERCHANT_WORDS.has(t));
-  const qrDistinct = qrTokens.filter((t) => !GENERIC_MERCHANT_WORDS.has(t));
-
+  const isDistinct = (token: string) => !GENERIC_MERCHANT_WORDS.has(token);
+  const expDistinct = expTokens.filter(isDistinct);
   const checkTokens = expDistinct.length > 0 ? expDistinct : expTokens;
-  const targetTokens = qrDistinct.length > 0 ? qrDistinct : qrTokens;
+  const tokenRecall = checkTokens.filter((token) => qrTokens.includes(token)).length / checkTokens.length;
 
-  let matchedCount = 0;
-  for (const tok of checkTokens) {
-    const exactOrNear = targetTokens.some(
-      (target) =>
-        target === tok ||
-        (tok.length >= 4 && (target.includes(tok) || tok.includes(target))) ||
-        (tok.length >= 4 && levenshteinDistance(tok, target) <= 1)
-    );
-    if (exactOrNear) matchedCount += 1;
-  }
-
-  const tokenRecall = checkTokens.length > 0 ? matchedCount / checkTokens.length : 0;
-  const maxLen = Math.max(normExp.length, normQr.length, 1);
-  const charSimilarity = 1 - levenshteinDistance(normExp, normQr) / maxLen;
+  const expJoined = checkTokens.join('');
+  const qrJoined = (qrTokens.some(isDistinct) ? qrTokens.filter(isDistinct) : qrTokens).join('');
+  const charSimilarity = 1 - levenshteinDistance(expJoined, qrJoined) / Math.max(expJoined.length, qrJoined.length);
   const score = Math.max(tokenRecall, charSimilarity);
 
-  if (normExp === normQr || tokenRecall >= 0.8 || charSimilarity >= 0.78) {
+  const fullExp = expTokens.join('');
+  const fullQr = qrTokens.join('');
+  const isSameName =
+    fullExp === fullQr ||
+    (qrClean.length >= CUT_OFF_NAME_LENGTH && fullExp.startsWith(fullQr)) ||
+    // "Masjid" alone fits every mosque, so a name without its own word is never a match.
+    (expDistinct.length > 0 && (tokenRecall === 1 || expJoined === qrJoined));
+
+  if (isSameName) {
     return {
       status: 'MATCH',
       expectedName: expectedClean,
@@ -364,7 +377,7 @@ export function compareMerchantName(
     };
   }
 
-  if (tokenRecall >= 0.4 || charSimilarity >= 0.48) {
+  if (tokenRecall >= 0.4 || charSimilarity >= 0.8) {
     return {
       status: 'PARTIAL',
       expectedName: expectedClean,

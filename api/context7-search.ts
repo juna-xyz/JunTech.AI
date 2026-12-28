@@ -1,7 +1,6 @@
 import { handleContext7Search } from '../server/context7SearchHandler.js';
 import { createRateLimiter, extractClientIp } from '../server/rateLimiter.js';
-import { isJsonContentType } from '../server/requestGuard.js';
-import { PayloadTooLargeError, readBodyTextWithLimit } from './analyze.js';
+import { PayloadTooLargeError, isJsonContentType, readBodyTextWithLimit } from '../server/requestGuard.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 const searchRateLimiter = createRateLimiter({

@@ -1,57 +1,15 @@
 import { handleGeminiAnalyze } from '../server/geminiProxyHandler.js';
-import { createRateLimiter, extractClientIp } from '../server/rateLimiter.js';
-import { isJsonContentType } from '../server/requestGuard.js';
+import { createGeminiLimiter } from '../server/geminiQuota.js';
+import { extractClientIp } from '../server/rateLimiter.js';
+import {
+  PayloadTooLargeError,
+  isJsonContentType,
+  readBodyTextWithLimit,
+  tooManyRequests,
+} from '../server/requestGuard.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
-const analyzeRateLimiter = createRateLimiter({
-  windowMs: 60_000,
-  maxRequests: 12,
-});
-
-export class PayloadTooLargeError extends Error {
-  constructor() {
-    super('Request body exceeds 16KB limit.');
-    this.name = 'PayloadTooLargeError';
-  }
-}
-
-export async function readBodyTextWithLimit(request: Request, maxBytes: number): Promise<string> {
-  if (!request.body) {
-    return '';
-  }
-
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) {
-        break;
-      }
-      if (value) {
-        totalBytes += value.byteLength;
-        if (totalBytes > maxBytes) {
-          await reader.cancel();
-          throw new PayloadTooLargeError();
-        }
-        chunks.push(value);
-      }
-    }
-  } finally {
-    reader.releaseLock();
-  }
-
-  const merged = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-
-  return new TextDecoder().decode(merged);
-}
+const analyzeRateLimiter = createGeminiLimiter(12);
 
 export default {
   async fetch(request: Request): Promise<Response> {
@@ -78,23 +36,7 @@ export default {
 
     const clientIp = extractClientIp(request.headers);
     const rateDecision = analyzeRateLimiter.check(clientIp);
-    if (!rateDecision.allowed) {
-      return Response.json(
-        {
-          rateLimited: true,
-          available: false,
-          error: 'Terlalu banyak permintaan ke Gemini AI. Silakan tunggu sejenak sebelum mencoba lagi.',
-        },
-        {
-          status: 429,
-          headers: {
-            'Retry-After': String(rateDecision.retryAfterSeconds),
-            'X-RateLimit-Limit': String(rateDecision.limit),
-            'X-RateLimit-Remaining': '0',
-          },
-        }
-      );
-    }
+    if (!rateDecision.allowed) return tooManyRequests(rateDecision);
 
     const contentLengthHeader = request.headers.get('content-length');
     if (contentLengthHeader !== null) {
@@ -161,10 +103,7 @@ export default {
       );
     }
 
-    const apiKey = process.env.GEMINI_API_KEY || '';
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-
-    const result = await handleGeminiAnalyze(parsedBody, apiKey, model);
+    const result = await handleGeminiAnalyze(parsedBody, process.env.GEMINI_API_KEY || '', process.env.GEMINI_MODEL);
     return Response.json(result.payload, { status: result.status });
   },
 };

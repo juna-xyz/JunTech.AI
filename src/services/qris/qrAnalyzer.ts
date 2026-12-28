@@ -22,7 +22,7 @@ interface SchemeRule {
 
 const DANGEROUS_SCHEME_RULES: SchemeRule[] = [
   {
-    pattern: /^javascript:/i,
+    pattern: /^(?:javascript|vbscript|blob):/i,
     scheme: 'javascript:',
     severity: 'CRITICAL',
     categoryId: 'Skrip Berbahaya (JavaScript URI)',
@@ -35,7 +35,7 @@ const DANGEROUS_SCHEME_RULES: SchemeRule[] = [
       'This QR embeds executable script code (javascript:), not a payment QRIS. Never paste or run it in a browser.',
   },
   {
-    pattern: /^data:/i,
+    pattern: /^data:[\w.+/-]*[;,]/i,
     scheme: 'data:',
     severity: 'CRITICAL',
     categoryId: 'Muatan Data Tertanam (Data URI)',
@@ -48,7 +48,8 @@ const DANGEROUS_SCHEME_RULES: SchemeRule[] = [
       'Uses a data: URI scheme often abused to render spoofed login pages without a visible domain.',
   },
   {
-    pattern: /^(?:intent|market|itms-apps|file):\/\//i,
+    // No space after the colon, so a note such as "File: laporan.pdf" stays plain text.
+    pattern: /^(?:intent|android-app|market|itms|itms-appss?|itms-services|ms-appinstaller|file|content):(?=\S)/i,
     scheme: 'intent://',
     severity: 'CRITICAL',
     categoryId: 'Pemicu Aplikasi / Deep Link (Intent)',
@@ -74,7 +75,7 @@ const DANGEROUS_SCHEME_RULES: SchemeRule[] = [
       'Scanning an untrusted Wi-Fi QR can connect your phone to a rogue hotspot capable of traffic interception or fake captive portals.',
   },
   {
-    pattern: /^(?:smsto|sms):/i,
+    pattern: /^(?:smsto|sms|mmsto|mms):/i,
     scheme: 'SMSTO:',
     severity: 'WARNING',
     categoryId: 'Pemicu Pengiriman SMS Otomatis',
@@ -87,7 +88,7 @@ const DANGEROUS_SCHEME_RULES: SchemeRule[] = [
       'Attempts to compose an SMS to a preset number, which can be abused to trigger premium services or unauthorized activations.',
   },
   {
-    pattern: /^tel:/i,
+    pattern: /^(?:tel|telprompt|facetime|facetime-audio):/i,
     scheme: 'tel:',
     severity: 'WARNING',
     categoryId: 'Pemicu Panggilan Telepon',
@@ -111,6 +112,19 @@ const DANGEROUS_SCHEME_RULES: SchemeRule[] = [
       'QR ini bukan standar QRIS Bank Indonesia (EMVCo), melainkan permintaan transfer langsung ke dompet kripto atau sistem luar negeri.',
     explanationEn:
       'Not an Indonesian EMVCo QRIS code—this triggers a direct cryptocurrency or foreign payment transfer request.',
+  },
+  {
+    pattern: /^(?!https?:|hxxps?:)[a-z][a-z0-9+.-]*:\/\//i,
+    scheme: 'app://',
+    severity: 'WARNING',
+    categoryId: 'Pembuka Aplikasi Lain',
+    categoryEn: 'Opens Another App',
+    riskLabelId: 'Perintah untuk Aplikasi di Ponsel',
+    riskLabelEn: 'Command for an App on Your Phone',
+    explanationId:
+      'QR ini membuka aplikasi lain di ponsel, bukan pembayaran QRIS. Isinya bisa langsung menulis pesan, menautkan perangkat, atau menambah akun.',
+    explanationEn:
+      'This QR opens another app on your phone, not a QRIS payment. It can write a message, link a device, or add an account right away.',
   },
 ];
 
@@ -192,7 +206,30 @@ export function analyzeQrPayload(rawPayload: string, language: 'id' | 'en' = 'id
         });
       }
 
-      if (parsed.initiationMethod === 'STATIC' && parsed.transactionAmount !== undefined) {
+      if (parsed.extraFee) {
+        flags.push({
+          id: 'qris-extra-fee',
+          severity: 'WARNING',
+          label: isEn ? `Adds a Fee of ${parsed.extraFee}` : `Menambah Biaya ${parsed.extraFee}`,
+          detail: isEn
+            ? 'This QRIS adds a fee on top of the price. Ask the cashier what it is for before you pay.'
+            : 'QRIS ini menambahkan biaya di luar harga belanja. Tanyakan ke kasir untuk apa biaya itu sebelum membayar.',
+        });
+      }
+
+      if (parsed.initiationMethod === 'DYNAMIC' && parsed.transactionAmount === undefined) {
+        flags.push({
+          id: 'qris-dynamic-no-amount',
+          severity: 'WARNING',
+          label: isEn ? 'Single-Use QRIS Without an Amount' : 'QRIS Sekali Pakai Tanpa Nominal',
+          detail: isEn
+            ? 'A QRIS made for one transaction normally carries the total. Ask the cashier for the amount and check it in your app.'
+            : 'QRIS yang dibuat per transaksi biasanya sudah memuat total. Tanyakan nominalnya ke kasir dan cek di aplikasi Anda.',
+        });
+      }
+
+      // A QRIS that leaves out tag 01 works like a printed sticker too.
+      if (parsed.initiationMethod !== 'DYNAMIC' && parsed.transactionAmount !== undefined) {
         flags.push({
           id: 'qris-static-fixed-amount',
           severity: 'WARNING',
@@ -287,9 +324,10 @@ export function analyzeQrPayload(rawPayload: string, language: 'id' | 'en' = 'id
     }
   }
 
-  // 2. Dangerous non-HTTP URI schemes
+  // 2. Dangerous non-HTTP URI schemes. Phones skip hidden characters and line breaks inside a scheme.
+  const visible = trimmed.replace(/[\t\r\n\p{Cf}]/gu, '');
   for (const rule of DANGEROUS_SCHEME_RULES) {
-    if (rule.pattern.test(trimmed)) {
+    if (rule.pattern.test(visible)) {
       const dangerousScheme: DangerousSchemeInfo = {
         scheme: rule.scheme,
         category: isEn ? rule.categoryEn : rule.categoryId,

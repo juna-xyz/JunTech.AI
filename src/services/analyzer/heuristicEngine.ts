@@ -7,9 +7,20 @@ import type {
   RiskLevel,
   SampleMessage,
   TriggerSpan,
+  UrlInspectionResult,
 } from '../../types/index.ts';
 import { TRANSLATIONS } from '../../i18n/translations.ts';
-import { inspectSingleUrl, isStandaloneWebUrl, URL_WITH_SCHEME_REGEX } from './urlInspector.ts';
+import {
+  ACCOUNT_THREAT,
+  EASY_MONEY,
+  FILE_BAIT,
+  findMoneyRequests,
+  findSecretRequests,
+  isCodeNotice,
+} from './scamPatterns.ts';
+import { cleanLink, findRanges, normalizeText } from './textNormalizer.ts';
+import type { NormalizedText, TextRange } from './textNormalizer.ts';
+import { BARE_DOMAIN_REGEX, URL_WITH_SCHEME_REGEX, inspectSingleUrl, isStandaloneWebUrl } from './urlInspector.ts';
 
 export const SAMPLE_MESSAGES_ID: SampleMessage[] = [
   {
@@ -100,127 +111,6 @@ export const SAMPLE_MESSAGES_EN: SampleMessage[] = [
 export function getSampleMessages(language: 'id' | 'en'): SampleMessage[] {
   return language === 'en' ? SAMPLE_MESSAGES_EN : SAMPLE_MESSAGES_ID;
 }
-
-export const SAMPLE_MESSAGES = SAMPLE_MESSAGES_ID;
-
-interface NormalizedTextMapping {
-  normalized: string;
-  charStart: number[];
-  charEnd: number[];
-}
-
-const ZERO_WIDTH_REGEX = /[\u200B-\u200D\uFEFF\u00AD\u2060]/;
-
-/**
- * Normalizes obfuscated text (strips zero-width chars, normalizes curly quotes and spaces)
- * while maintaining exact UTF-16 start/end index maps back to rawText.
- */
-function buildNormalizedMapping(rawText: string): NormalizedTextMapping {
-  const chars: string[] = [];
-  const charStart: number[] = [];
-  const charEnd: number[] = [];
-
-  for (let i = 0; i < rawText.length; i += 1) {
-    const ch = rawText[i];
-
-    if (ZERO_WIDTH_REGEX.test(ch)) {
-      // Extend previous character span so raw slice encompasses trailing zero-width chars
-      if (charEnd.length > 0) {
-        charEnd[charEnd.length - 1] = i + 1;
-      }
-      continue;
-    }
-
-    let mapped = ch;
-    if (ch === '\u2018' || ch === '\u2019') mapped = "'";
-    else if (ch === '\u201C' || ch === '\u201D') mapped = '"';
-    else if (/\s/.test(ch)) mapped = ' ';
-
-    if (mapped === ' ' && chars.length > 0 && chars[chars.length - 1] === ' ') {
-      charEnd[charEnd.length - 1] = i + 1;
-      continue;
-    }
-
-    chars.push(mapped);
-    charStart.push(i);
-    charEnd.push(i + 1);
-  }
-
-  return {
-    normalized: chars.join(''),
-    charStart,
-    charEnd,
-  };
-}
-
-function toRawRange(
-  mapping: NormalizedTextMapping,
-  normStart: number,
-  normEnd: number,
-  rawTextLength: number
-): { start: number; end: number } {
-  if (mapping.charStart.length === 0 || normStart >= normEnd) {
-    return { start: 0, end: 0 };
-  }
-  const safeStartIdx = Math.max(0, Math.min(normStart, mapping.charStart.length - 1));
-  const safeEndIdx = Math.max(safeStartIdx, Math.min(normEnd - 1, mapping.charEnd.length - 1));
-  return {
-    start: mapping.charStart[safeStartIdx],
-    end: Math.min(rawTextLength, mapping.charEnd[safeEndIdx]),
-  };
-}
-
-function collectRegexRanges(
-  rawText: string,
-  mapping: NormalizedTextMapping,
-  regex: RegExp,
-  trimTrailingPunct = false
-): Array<{ start: number; end: number; text: string }> {
-  const flags = regex.flags.includes('g') ? regex.flags : `${regex.flags}g`;
-  const globalRegex = new RegExp(regex.source, flags);
-  const results: Array<{ start: number; end: number; text: string }> = [];
-
-  for (const match of mapping.normalized.matchAll(globalRegex)) {
-    if (match.index === undefined || !match[0]) continue;
-    let normStart = match.index;
-    let normEnd = match.index + match[0].length;
-    let matchedNorm = match[0];
-
-    if (trimTrailingPunct) {
-      const stripped = matchedNorm.replace(/[.,;:!?)}]+$/, '');
-      if (!stripped) continue;
-      normEnd = normStart + stripped.length;
-      matchedNorm = stripped;
-    }
-
-    const trimmedLeading = matchedNorm.length - matchedNorm.trimStart().length;
-    const trimmedTrailing = matchedNorm.length - matchedNorm.trimEnd().length;
-    normStart += trimmedLeading;
-    normEnd -= trimmedTrailing;
-    if (normStart >= normEnd) continue;
-
-    const { start, end } = toRawRange(mapping, normStart, normEnd, rawText.length);
-    if (start < end) {
-      results.push({
-        start,
-        end,
-        text: rawText.slice(start, end),
-      });
-    }
-  }
-
-  return results;
-}
-
-const SUSPICIOUS_TLD_PATTERN =
-  /\.(?:xyz|top|club|click|site|ru|cfd|online|buzz|tk|ml|ga|cf|gq|icu|shop|vip|work)(?:[/?#:]|$)/i;
-const BRAND_LOOKALIKE_PATTERN =
-  /(?:bca-|bri-|mandiri-|bni-|bsi-|cimb-|dana-|gopay-|ovo-|shopee-|tokopedia-|lazada-|paypal-|klikbca-|subsidi-|bansos-|tilang-|dukcapil-|kemenkeu-|posindonesia-|cloudpay-)/i;
-const IP_HOST_PATTERN = /^(?:https?|hxxps?):\/\/\d{1,3}(?:\.\d{1,3}){3}/i;
-const SHORTENER_PATTERN =
-  /^(?:https?|hxxps?):\/\/(?:www\.)?(?:bit\.ly|tinyurl\.com|s\.id|cutt\.ly|rb\.gy|t\.ly|shorturl\.at|is\.gd)\b/i;
-const INSECURE_HTTP_ACTION_PATTERN =
-  /^http:\/\/[^\s]*(?:login|verif|claim|daftar|secure|update|bank|refund|otp|hadiah|subsidi)/i;
 
 interface SpanCandidate extends TriggerSpan {}
 
@@ -329,6 +219,46 @@ function getIndicatorCopy(
         advice: 'Scammers impersonate banks, couriers, agencies, or colleagues to manufacture instant trust.',
       },
     },
+    'ind-money-request': {
+      id: {
+        label: 'Permintaan Transfer Mendadak',
+        advice: 'Penipu sering mengaku keluarga atau teman yang ganti nomor. Telepon nomor lamanya dulu sebelum mengirim uang.',
+      },
+      en: {
+        label: 'Sudden Request for a Transfer',
+        advice: 'Scammers often pose as relatives or friends with a new number. Call their old number before sending money.',
+      },
+    },
+    'ind-easy-money': {
+      id: {
+        label: 'Janji Untung Pasti atau Tugas Berbayar',
+        advice: 'Untung yang dijamin dan tugas like berbayar biasanya berujung setoran yang tidak pernah kembali.',
+      },
+      en: {
+        label: 'Guaranteed Profit or Paid Task Promise',
+        advice: 'Guaranteed profits and paid liking tasks usually end with a deposit you never get back.',
+      },
+    },
+    'ind-account-threat': {
+      id: {
+        label: 'Ancaman Soal Akun, Tagihan, atau Transaksi',
+        advice: 'Cek sendiri lewat aplikasi atau nomor resmi. Jangan memakai nomor atau tombol dari pesan ini.',
+      },
+      en: {
+        label: 'Threat About an Account, Bill, or Payment',
+        advice: 'Check it yourself in the official app or hotline. Do not use the number or button in this message.',
+      },
+    },
+    'ind-file-bait': {
+      id: {
+        label: 'Ajakan Membuka Berkas Kiriman',
+        advice: 'Foto dan undangan asli tidak perlu dipasang. Tanyakan ke pengirimnya lewat telepon sebelum membuka berkas.',
+      },
+      en: {
+        label: 'Push to Open a Sent File',
+        advice: 'Real photos and invitations never need installing. Call the sender before you open the file.',
+      },
+    },
     'ind-secrecy': {
       id: {
         label: 'Desakan Kerahasiaan & Isolasi Korban',
@@ -355,14 +285,14 @@ function getIndicatorCopy(
 }
 
 export function detectSocialEngineeringTactics(rawText: string): DetectedTactic[] {
-  const mapping = buildNormalizedMapping(rawText.trim());
-  const normalized = mapping.normalized;
+  const text = normalizeText(rawText.trim());
+  const { normalized } = text;
   if (!normalized) return [];
 
   const tactics: DetectedTactic[] = [];
 
   const tacticUrgencyRegex =
-    /\b(?:segera|dalam\s+(?:1x)?24\s+jam|1x24\s+jam|15\s+menit|hari\s+ini\s+juga|sebelum\s+diblokir|batas\s+waktu|sebelum\s+terlambat|sekarang\s+juga|menit\s+lagi|sebelum\s+kami\s+retur|sebelum\s+dibatalkan|urgent|immediately|within\s+24\s+hours|15\s+minutes|today\s+only|time\s+limit|expires\s+soon|act\s+now|right\s+now|hurry|asap|before\s+it\s+is\s+(?:returned|cancelled)|before\s+permanent\s+lockout)\b/i;
+    /\b(?:segera|dalam\s+(?:1x)?24\s+jam|1x24\s+jam|15\s+menit|hari\s+ini\s+juga|sebelum\s+diblokir|batas\s+waktu|sebelum\s+terlambat|sekarang\s+juga|sebelum\s+kami\s+retur|sebelum\s+dibatalkan|urgent|immediately|within\s+24\s+hours|15\s+minutes|today\s+only|time\s+limit|expires\s+soon|act\s+now|right\s+now|hurry|asap|before\s+it\s+is\s+(?:returned|cancelled)|before\s+permanent\s+lockout)\b/i;
   const urgencyMatch = normalized.match(tacticUrgencyRegex);
   if (urgencyMatch) {
     tactics.push({
@@ -396,7 +326,7 @@ export function detectSocialEngineeringTactics(rawText: string): DetectedTactic[
   }
 
   const tacticFearRegex =
-    /\b(?:diblokir|dinonaktifkan|terkunci\s+permanen|dibekukan|ancaman|sanksi|denda|penjara|hukum\s+pidana|disita|peringatan\s+keras|pelanggaran\s+hukum|transaksi\s+mencurigakan|blocked|deactivated|frozen|permanently\s+suspended|permanent\s+lockout|legal\s+action|penalty|arrest|violation|unrecognized\s+device|suspicious\s+(?:activity|transaction)|unauthorized\s+access)\b/i;
+    /\b(?:diblokir|dinonaktifkan|terkunci\s+permanen|dibekukan|ancaman|sanksi|denda|penjara|hukum\s+pidana|disita|peringatan\s+keras|pelanggaran\s+hukum|transaksi\s+mencurigakan|blocked|deactivated|frozen|permanently\s+suspended|permanent\s+lockout|legal\s+action|penalty|arrest|violation|akan\s+diputus|unrecognized\s+device|suspicious\s+(?:activity|transaction)|unauthorized\s+access)\b/i;
   const fearMatch = normalized.match(tacticFearRegex);
   if (fearMatch) {
     tactics.push({
@@ -413,7 +343,7 @@ export function detectSocialEngineeringTactics(rawText: string): DetectedTactic[
   }
 
   const tacticRewardRegex =
-    /\b(?:selamat\b[^.!?\n]{0,40}\b(?:menang|terpilih)|hadiah\s+(?:rp|tunai|uang|apresiasi)|saldo\s+(?:tunai|rp|gratis|subsidi)|klaim\s+hadiah|tanpa\s+diundi|pemenang\s+(?:gebyar\s+)?undian|dana\s+subsidi|bansos|bonus\s+saldo|voucher\s+gratis|gebyar\s+undian|congratulations|you\s+won|cash\s+prize|claim\s+your\s+prize|no\s+draw\s+required|lottery\s+winner|free\s+bonus|giveaway|exclusive\s+reward)\b/i;
+    /\b(?:selamat\b!*[^.!?\n]{0,40}\b(?:menang|terpilih(?!\s+(?:jadi|menjadi|sebagai)\s+(?!pemenang)))|hadiah\s+(?:rp|tunai|uang|apresiasi)|saldo\s+(?:tunai|rp|gratis|subsidi)|klaim\s+hadiah|tanpa\s+diundi|pemenang\s+(?:gebyar\s+)?undian|dana\s+subsidi|bansos|bonus\s+saldo|voucher\s+gratis|gebyar\s+undian|congratulations|you\s+won|cash\s+prize|claim\s+your\s+prize|no\s+draw\s+required|lottery\s+winner|free\s+bonus|giveaway|exclusive\s+reward)\b/i;
   const rewardMatch = normalized.match(tacticRewardRegex);
   if (rewardMatch) {
     tactics.push({
@@ -432,7 +362,7 @@ export function detectSocialEngineeringTactics(rawText: string): DetectedTactic[
   const tacticSecrecyRegex =
     /\b(?:jangan\s+beritahu|jangan\s+sebarkan|kode\s+rahasia|hanya\s+untuk\s+anda|jangan\s+dibagikan|bersifat\s+rahasia|tutup\s+rapat|jangan\s+bicara\s+ke\s+orang\s+lain|jangan\s+bilang\s+siapa-?siapa|hanya\s+antara\s+kita|do\s+not\s+share|keep\s+(?:it\s+)?secret|do\s+not\s+disclose|strictly\s+confidential|for\s+your\s+eyes\s+only|private\s+code|do\s+not\s+tell\s+anyone|keep\s+this\s+between\s+us)\b/i;
   const secrecyMatch = normalized.match(tacticSecrecyRegex);
-  if (secrecyMatch) {
+  if (secrecyMatch && !isCodeNotice(text)) {
     tactics.push({
       type: 'SECRECY',
       titleId: 'Isolasi & Kerahasiaan Paksa',
@@ -449,13 +379,28 @@ export function detectSocialEngineeringTactics(rawText: string): DetectedTactic[
   return tactics;
 }
 
+/** Links with or without https://. A bare name only counts when it is clearly suspicious or official. */
+function findLinks(text: NormalizedText): TextRange[] {
+  const complete = findRanges(text, URL_WITH_SCHEME_REGEX);
+  const bare = findRanges(text, BARE_DOMAIN_REGEX).filter((range) => {
+    if (complete.some((link) => range.start < link.end && range.end > link.start)) return false;
+    // "bagus.Terima kasih" misses a space, and "undangan.apk" is a file.
+    if (/^[^/?#]+\.(?:[A-Z][a-z]+|x?apk|apks|apkm)$/.test(range.text)) return false;
+    const address = cleanLink(range.text);
+    if (!isStandaloneWebUrl(address)) return false;
+    const inspection = inspectSingleUrl(address);
+    return inspection.riskLevel !== 'LOW' || Boolean(inspection.isOfficialVerifiedDomain);
+  });
+  return [...complete, ...bare].sort((a, b) => a.start - b.start);
+}
+
 export function analyzeMessageLocally(
   rawText: string,
   language: 'id' | 'en' = 'id',
   options?: { mode?: AnalyzerInputMode }
 ): AnalysisReport {
   const trimmed = rawText.trim();
-  const mapping = buildNormalizedMapping(trimmed);
+  const mapping = normalizeText(trimmed);
   const detectedIndicators: ObservableIndicator[] = [];
   const spanCandidates: SpanCandidate[] = [];
   const isUrlMode = options?.mode === 'url';
@@ -464,7 +409,7 @@ export function analyzeMessageLocally(
     id: string,
     category: IndicatorCategory,
     severity: 'WARNING' | 'CRITICAL',
-    ranges: Array<{ start: number; end: number; text: string }>
+    ranges: TextRange[]
   ) => {
     if (ranges.length === 0) return;
     const copy = getIndicatorCopy(id, language);
@@ -492,60 +437,39 @@ export function analyzeMessageLocally(
 
   // 1. Urgency & Time Coercion
   const urgencyRegex =
-    /\b(?:segera|dalam\s+(?:waktu\s+)?(?:1x)?24\s+jam|1x24\s+jam|15\s+menit|hari\s+ini\s+juga|sebelum\s+diblokir|diblokir\s+permanen|dinonaktifkan|terkunci\s+permanen|batas\s+waktu|sebelum\s+terlambat|sekarang\s+juga|sebelum\s+kami\s+retur|sebelum\s+dibatalkan|mendesak\s+banget|urgent|immediately|within\s+24\s+hours|15\s+minutes|today\s+only|before\s+it\s+is\s+(?:returned|cancelled)|before\s+permanent\s+(?:lockout|restriction)|permanently\s+suspended|deactivated|expires\s+soon|act\s+now|right\s+now|hurry|asap)\b/gi;
-  const urgencyRanges = collectRegexRanges(trimmed, mapping, urgencyRegex);
+    /\b(?:segera|dalam\s+(?:waktu\s+)?(?:1x)?24\s+jam|1x24\s+jam|15\s+menit|hari\s+ini\s+juga|sebelum\s+diblokir|diblokir\s+permanen|dinonaktifkan|terkunci\s+permanen|batas\s+waktu|sebelum\s+terlambat|sekarang\s+juga|sebelum\s+kami\s+retur|sebelum\s+dibatalkan|mendesak\s+banget|sisa\s+\d+\s+slot|only\s+\d+\s+slots|urgent|immediately|within\s+24\s+hours|15\s+minutes|today\s+only|before\s+it\s+is\s+(?:returned|cancelled)|before\s+permanent\s+(?:lockout|restriction)|permanently\s+suspended|deactivated|expires\s+soon|act\s+now|right\s+now|hurry|asap)\b/gi;
+  const urgencyRanges = findRanges(mapping, urgencyRegex);
   registerIndicator('ind-urgency', 'URGENCY', 'WARNING', urgencyRanges);
 
-  // 2. Credential / OTP / Identity Solicitation (word-boundary safe)
-  const credentialRegex =
-    /\b(?:kode\s+otp|o[\s._-]*t[\s._-]*p|otp|kode\s+pin|pin\s+(?:atm|rekening|kartu|bank|anda|transaksi|m-?banking|akun)|masukkan\s+pin|enter\s+(?:your\s+)?pin|p\.i\.n|kata\s+sandi|password|passcode|cvv|3\s+digit\s+kartu|nomor\s+kartu(?:\s+atm)?|foto\s+ktp|selfie\s+ktp|nik\s+ktp|nomor\s+rekening|verifikasi\s+data|kode\s+verifikasi|verification\s+code|one-time\s+password|id\s+card\s+photo|id\s+photo|bank\s+account\s+number|credit\s+card\s+number|seed\s+phrase|recovery\s+code)\b/gi;
-  const credentialRanges = collectRegexRanges(trimmed, mapping, credentialRegex);
-  registerIndicator('ind-credential', 'CREDENTIAL', 'CRITICAL', credentialRanges);
-
   // 3a. Malicious .APK attachments / bait phrases
-  const apkRegex =
-    /(?:[a-z0-9._-]+\.apk\b|\b(?:unduh\s+(?:dan\s+pasang\s+)?aplikasi|pasang\s+aplikasi|download\s+and\s+install|install\s+the\s+official\s+tracking\s+app|surat_tilang|foto_paket|dokumen_resi|surat_resi)\b)/gi;
-  const apkRanges = collectRegexRanges(trimmed, mapping, apkRegex);
+  const apkFileRanges = findRanges(mapping, /(?:[\w.-]*[\w-])?\.(?:apk|xapk|apks|apkm)\b/gi);
+  const installRanges = findRanges(
+    mapping,
+    /\b(?:unduh\s+(?:dan\s+pasang\s+)?aplikasi|pasang\s+aplikasi|download\s+and\s+install|install\s+the\s+official\s+tracking\s+app|surat_tilang|foto_paket|dokumen_resi|surat_resi)\b/gi
+  );
+  // An app from an official store is not a sent file.
+  const namesOfficialStore = /\b(?:play\s?store|google\s+play|app\s?store)\b/i.test(mapping.normalized);
+  const apkRanges = [...apkFileRanges, ...(namesOfficialStore ? [] : installRanges)];
   registerIndicator('ind-malicious-apk', 'MALICIOUS_LINK', 'CRITICAL', apkRanges);
 
   // 3b. Extract & Deep-Inspect URLs safely (never visited or fetched)
-  const urlRanges = isUrlMode
-    ? [{ start: 0, end: trimmed.length, text: trimmed }]
-    : collectRegexRanges(trimmed, mapping, URL_WITH_SCHEME_REGEX, true);
-  const urlCandidates = urlRanges
-    .map((range) => ({
-      range,
-      address: range.text.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g, ''),
-    }))
-    .filter(({ address }) => isStandaloneWebUrl(address));
-  if (isUrlMode && urlCandidates.length === 0) {
+  const links = isUrlMode ? [{ start: 0, end: trimmed.length, text: trimmed }] : findLinks(mapping);
+  const inspectedLinks = links
+    .map((range) => ({ range, address: cleanLink(range.text) }))
+    .filter(({ address }) => isStandaloneWebUrl(address))
+    .map(({ range, address }) => ({ range, inspection: inspectSingleUrl(address, language) }));
+  if (isUrlMode && inspectedLinks.length === 0) {
     throw new Error(TRANSLATIONS[language].urlMinCharError);
   }
-  const urlInspections = urlCandidates.map(({ address }) => inspectSingleUrl(address, language));
+  // The same link twice is still one link to check.
+  const urlInspections = [...new Map(inspectedLinks.map(({ inspection }) => [inspection.rawUrl, inspection])).values()];
 
-  const suspiciousUrlRanges: Array<{ start: number; end: number; text: string }> = [];
-  const shortenerUrlRanges: Array<{ start: number; end: number; text: string }> = [];
-  const warningUrlRanges: Array<{ start: number; end: number; text: string }> = [];
-
-  urlCandidates.forEach(({ range: urlRange, address }, idx) => {
-    const inspection = urlInspections[idx];
-    const normalizedCandidate = address.replace(/^hxxps?/i, 'https');
-
-    if (inspection?.riskLevel === 'HIGH') {
-      suspiciousUrlRanges.push(urlRange);
-    } else if (inspection?.flags.some((f) => f.type === 'URL_SHORTENER') || SHORTENER_PATTERN.test(normalizedCandidate)) {
-      shortenerUrlRanges.push(urlRange);
-    } else if (
-      SUSPICIOUS_TLD_PATTERN.test(normalizedCandidate) ||
-      BRAND_LOOKALIKE_PATTERN.test(normalizedCandidate) ||
-      IP_HOST_PATTERN.test(normalizedCandidate) ||
-      INSECURE_HTTP_ACTION_PATTERN.test(urlRange.text)
-    ) {
-      suspiciousUrlRanges.push(urlRange);
-    } else if (inspection?.riskLevel === 'MEDIUM') {
-      warningUrlRanges.push(urlRange);
-    }
-  });
+  const isShortener = (inspection: UrlInspectionResult) => inspection.flags.some((flag) => flag.type === 'URL_SHORTENER');
+  const linkRanges = (test: (inspection: UrlInspectionResult) => boolean) =>
+    inspectedLinks.filter(({ inspection }) => test(inspection)).map(({ range }) => range);
+  const suspiciousUrlRanges = linkRanges(({ riskLevel }) => riskLevel === 'HIGH');
+  const shortenerUrlRanges = linkRanges((link) => link.riskLevel === 'MEDIUM' && isShortener(link));
+  const warningUrlRanges = linkRanges((link) => link.riskLevel === 'MEDIUM' && !isShortener(link));
 
   registerIndicator('ind-suspicious-domain', 'MALICIOUS_LINK', 'CRITICAL', suspiciousUrlRanges);
   registerIndicator('ind-shortened-url', 'MALICIOUS_LINK', 'WARNING', shortenerUrlRanges);
@@ -553,18 +477,47 @@ export function analyzeMessageLocally(
 
   // 4. Financial Lure / Advance-Fee / Emergency Transfer Scam
   const lureRegex =
-    /\b(?:selamat\b[^.!?\n]{0,40}\b(?:menang|terpilih)|hadiah\s+(?:rp|tunai|uang|apresiasi)|saldo\s+(?:tunai|rp|gratis|subsidi)|klaim\s+hadiah|tanpa\s+diundi|pemenang\s+(?:gebyar\s+)?undian|dana\s+subsidi|bansos|biaya\s+administrasi|pinjam\s+transfer|transfer\s+dulu|dana\s+talangan|congratulations|cash\s+prize|claim\s+your\s+prize|no\s+draw\s+required|admin\s+fee|spot\s+me\s+a\s+[^.!?\n]{0,20}transfer|free\s+bonus|giveaway)\b/gi;
-  const lureRanges = collectRegexRanges(trimmed, mapping, lureRegex);
+    /\b(?:selamat\b!*[^.!?\n]{0,40}\b(?:menang|terpilih(?!\s+(?:jadi|menjadi|sebagai)\s+(?!pemenang)))|hadiah\s+(?:rp|tunai|uang|apresiasi)|saldo\s+(?:tunai|rp|gratis|subsidi)|klaim\s+hadiah|tanpa\s+diundi|pemenang\s+(?:gebyar\s+)?undian|dana\s+subsidi|bansos|biaya\s+administrasi|pinjam\s+transfer|transfer\s+dulu|dana\s+talangan|congratulations|cash\s+prize|claim\s+your\s+prize|no\s+draw\s+required|admin\s+fee|spot\s+me\s+a\s+[^.!?\n]{0,20}transfer|free\s+bonus|giveaway)\b/gi;
+  const lureRanges = findRanges(mapping, lureRegex);
   registerIndicator('ind-lure', 'FINANCIAL_LURE', 'WARNING', lureRanges);
 
-  // 5. Authority / Peer Impersonation
-  const explicitImpersonationRegex =
-    /\b(?:kami\s+dari\s+kurir|pihak\s+bank|pemberitahuan\s+resmi|admin\s+resmi|petugas\s+resmi|nomor\s+darurat|layanan\s+nasabah|customer\s+service|official\s+alert|new\s+emergency\s+number|support\s+team|security\s+department)\b/gi;
-  const brandEntityRegex =
-    /\b(?:j&t\s+express|jne|sicepat|pos\s+indonesia|kemenkeu|bpjs|dukcapil|surat\s+tilang|bank-alert|bca|bri|mandiri|bni)\b/gi;
+  registerIndicator('ind-money-request', 'FINANCIAL_LURE', 'WARNING', findMoneyRequests(mapping));
+  registerIndicator('ind-easy-money', 'FINANCIAL_LURE', 'WARNING', findRanges(mapping, EASY_MONEY));
+  registerIndicator('ind-account-threat', 'URGENCY', 'WARNING', findRanges(mapping, ACCOUNT_THREAT));
+  if (apkRanges.length === 0) {
+    registerIndicator('ind-file-bait', 'MALICIOUS_LINK', 'WARNING', findRanges(mapping, FILE_BAIT));
+  }
 
-  const explicitImpRanges = collectRegexRanges(trimmed, mapping, explicitImpersonationRegex);
-  const brandImpRanges = collectRegexRanges(trimmed, mapping, brandEntityRegex);
+  // 5. Credential / OTP / identity solicitation. Asking for a secret is always critical. Only naming one
+  // is critical next to another warning sign, and means little in a notice that says to keep it private.
+  const credentialRegex =
+    /\b(?:kode\s+otp|[o0][\s._-]*t[\s._-]*p|kode\s+pin|pin\s+(?:atm|rekening|kartu|bank|anda|transaksi|m-?banking|akun)|p\.i\.n|kata\s+sandi|(?<!wi-?fi\s)password(?!\s*(?:nya\s+)?wi-?fi)|passcode|cvv|3\s+digit\s+kartu|nomor\s+kartu(?:\s+atm)?|foto\s+ktp|selfie\s+ktp|nik\s+ktp|verifikasi\s+data|kode\s+verifikasi|verification\s+code|one-time\s+password|id\s+card\s+photo|id\s+photo|bank\s+account\s+number|credit\s+card\s+number|seed\s+phrase|recovery\s+code)\b/gi;
+  const secretRequests = findSecretRequests(mapping);
+  const hasOtherWarning = detectedIndicators.length > 0;
+  const isNotice = isCodeNotice(mapping) && !hasOtherWarning;
+  const mentions = [
+    ...findRanges(mapping, credentialRegex),
+    ...(hasOtherWarning ? findRanges(mapping, /\bnomor\s+rekening\b/gi) : []),
+  ];
+  // "Password Netflix yang mana ya?" is house talk. An OTP or a card number is not.
+  const isHouseTalk = !hasOtherWarning && mentions.every(({ text }) => /^(?:password|kata\s+sandi)$/i.test(text));
+  if (secretRequests.length > 0 || (!isNotice && !isHouseTalk)) {
+    registerIndicator(
+      'ind-credential',
+      'CREDENTIAL',
+      secretRequests.length > 0 || hasOtherWarning ? 'CRITICAL' : 'WARNING',
+      [...mentions, ...secretRequests]
+    );
+  }
+
+  // 6. Authority / Peer Impersonation
+  const explicitImpersonationRegex =
+    /\b(?:kami\s+dari\s+kurir|pihak\s+bank|pemberitahuan\s+resmi|admin\s+resmi|petugas\s+resmi|nomor\s+darurat|layanan\s+nasabah|customer\s+service|official\s+alert|new\s+emergency\s+number|support\s+team|security\s+department|(?:cs|admin|petugas)\s+(?:resmi\s+)?(?:bca|bri|bni|bsi|btn|mandiri|dana|ovo|gopay|shopee|tokopedia|pln|pajak))\b/gi;
+  const brandEntityRegex =
+    /\b(?:j&t\s+express|jne|sicepat|pos\s+indonesia|kemenkeu|bpjs|dukcapil|pln|pajak|coretax|npwp|bea\s+cukai|surat\s+tilang|bank-alert|bca|bri|mandiri|bni)\b/gi;
+
+  const explicitImpRanges = findRanges(mapping, explicitImpersonationRegex);
+  const brandImpRanges = findRanges(mapping, brandEntityRegex);
   const hasOtherSignal = detectedIndicators.length > 0;
 
   if (explicitImpRanges.length > 0 || (brandImpRanges.length > 0 && hasOtherSignal)) {
@@ -572,14 +525,22 @@ export function analyzeMessageLocally(
     registerIndicator('ind-impersonation', 'IMPERSONATION', 'WARNING', combinedImpRanges);
   }
 
-  // 6. Secrecy & Isolation
+  // 7. Secrecy & Isolation
   const secrecyRegex =
     /\b(?:jangan\s+beritahu|jangan\s+sebarkan|kode\s+rahasia|hanya\s+untuk\s+anda|jangan\s+dibagikan|bersifat\s+rahasia|tutup\s+rapat|jangan\s+bicara\s+ke\s+orang\s+lain|jangan\s+bilang\s+siapa-?siapa|hanya\s+antara\s+kita|do\s+not\s+share|keep\s+(?:it\s+)?secret|do\s+not\s+disclose|strictly\s+confidential|for\s+your\s+eyes\s+only|do\s+not\s+tell\s+anyone|keep\s+this\s+between\s+us)\b/gi;
-  const secrecyRanges = collectRegexRanges(trimmed, mapping, secrecyRegex);
-  registerIndicator('ind-secrecy', 'SECRECY', 'CRITICAL', secrecyRanges);
+  const secrecyRanges = findRanges(mapping, secrecyRegex);
+  if (!isNotice) registerIndicator('ind-secrecy', 'SECRECY', 'CRITICAL', secrecyRanges);
 
   // Psychological tactics (synchronized with raw text)
-  const detectedTactics = detectSocialEngineeringTactics(trimmed);
+  let detectedTactics = detectSocialEngineeringTactics(trimmed);
+
+  // "Segera kumpul ya" is an everyday sentence. The word only means something next to another sign.
+  const isOnlyHurry = urgencyRanges.length > 0 && urgencyRanges.every(({ text }) => /^(?:segera|asap|hurry|right\s+now)$/i.test(text));
+  if (isOnlyHurry && detectedIndicators.length === 1 && detectedTactics.every(({ type }) => type === 'URGENCY')) {
+    detectedIndicators.length = 0;
+    spanCandidates.length = 0;
+    detectedTactics = [];
+  }
   const triggerSpans = mergeOverlappingSpans(spanCandidates);
 
   // Qualitative Risk Classification (no fabricated numerical confidence scores)
@@ -653,8 +614,8 @@ export function analyzeMessageLocally(
       ? 'No Common Threat Patterns Found (Estimated Low Risk)'
       : 'Tidak Terdeteksi Pola Ancaman Umum (Estimasi Risiko Rendah)';
     explanation = isEn
-      ? 'Local heuristic checks did not find common red flags like urgency pressure, OTP/credential solicitation, .APK baits, or lookalike phishing URLs. Still remain cautious of unexpected context.'
-      : 'Pemindaian heuristik lokal tidak menemukan indikator umum seperti desakan panik, permintaan OTP/sandi, berkas .APK, atau tautan domain mencurigakan. Namun tetap cermati identitas pengirimnya.';
+      ? 'Local heuristic checks did not find common red flags like urgency pressure, OTP/credential solicitation, .APK baits, or lookalike phishing URLs. New scams can slip past these checks, so still make sure you know who sent it.'
+      : 'Pemindaian heuristik lokal tidak menemukan indikator umum seperti desakan panik, permintaan OTP/sandi, berkas .APK, atau tautan domain mencurigakan. Penipuan baru bisa lolos dari pemeriksaan ini, jadi tetap pastikan siapa pengirimnya.';
     safeNextSteps.push(
       isEn
         ? 'Confirm the sender identity matches a familiar contact or official domain.'
@@ -674,6 +635,7 @@ export function analyzeMessageLocally(
   const formattedTime = new Date().toLocaleTimeString(isEn ? 'en-US' : 'id-ID', {
     hour: '2-digit',
     minute: '2-digit',
+    ...(!isEn && { timeZoneName: 'short' }),
   });
 
   return {
@@ -686,7 +648,7 @@ export function analyzeMessageLocally(
     urlInspections,
     safeNextSteps,
     detectionBoundaryNote,
-    analyzedAt: isEn ? formattedTime : `${formattedTime} WIB`,
+    analyzedAt: formattedTime,
     language,
     detectedUrlCount: urlInspections.length,
     engineSource: 'LOCAL_HEURISTIC',

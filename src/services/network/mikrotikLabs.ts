@@ -1,8 +1,16 @@
-import type { LabScenario } from './labTypes.ts';
+import { contains, findGateway } from './labRouting.ts';
+import type { LabObjective, LabScenario } from './labTypes.ts';
 import type { MikrotikDevice } from './mikrotikCli.ts';
+import { describeSubnet, parseCidr, parseIpv4 } from './subnetCalculator.ts';
 
 /** Reserved for documentation, so a lab never points at a real server. */
 const INTERNET = '203.0.113.10';
+const LAN = '192.168.10.0/24';
+const MODEM = '198.51.100.1';
+const ADDRESSES = [
+  { address: '198.51.100.2/30', interface: 'ether1' },
+  { address: '192.168.10.1/24', interface: 'ether2' },
+];
 
 const mikrotik = (changes: Partial<MikrotikDevice> = {}): MikrotikDevice => ({
   kind: 'mikrotik',
@@ -11,32 +19,52 @@ const mikrotik = (changes: Partial<MikrotikDevice> = {}): MikrotikDevice => ({
     { name: 'ether1', comment: 'WAN', disabled: false },
     { name: 'ether2', comment: 'LAN', disabled: false },
   ],
-  addresses: [
-    { address: '198.51.100.2/30', interface: 'ether1' },
-    { address: '192.168.10.1/24', interface: 'ether2' },
-  ],
-  routes: [{ dst: '0.0.0.0/0', gateway: '198.51.100.1' }],
-  nat: [{ chain: 'srcnat', action: 'masquerade', outInterface: 'ether1', srcAddress: '' }],
+  addresses: ADDRESSES,
+  routes: [{ dst: '0.0.0.0/0', gateway: MODEM }],
+  nat: [{ chain: 'srcnat', action: 'masquerade', outInterface: 'ether1', srcAddress: '', toAddresses: '' }],
   ...changes,
 });
 
 const isEnabled = (device: MikrotikDevice, name: string) =>
   device.interfaces.some((item) => item.name === name && !item.disabled);
-const hasDefaultRoute = (device: MikrotikDevice) =>
-  device.routes.some((item) => item.dst === '0.0.0.0/0' && item.gateway === '198.51.100.1');
+const keepsAddresses = (device: MikrotikDevice) =>
+  ADDRESSES.every((wanted) =>
+    device.addresses.some((item) => item.address === wanted.address && item.interface === wanted.interface)
+  );
+const isDefault = ({ dst }: MikrotikDevice['routes'][number]) => dst === '0.0.0.0/0';
+const hasDefaultRoute = (device: MikrotikDevice) => device.routes.some((item) => isDefault(item) && item.gateway === MODEM);
+const hasNoWrongRoute = (device: MikrotikDevice) =>
+  device.routes.every((item) => !isDefault(item) || item.gateway === MODEM) &&
+  [MODEM, undefined].includes(findGateway(device.routes, INTERNET));
 
+/** A fix that breaks something else is not a fix. */
+const NETWORK_KEPT: LabObjective<MikrotikDevice> = {
+  id: 'network-kept',
+  label: { id: 'Port dan alamat router tetap seperti semula', en: 'The router keeps its ports and addresses' },
+  isMet: (device) => isEnabled(device, 'ether1') && isEnabled(device, 'ether2') && keepsAddresses(device),
+};
+
+type NatRule = MikrotikDevice['nat'][number];
+const coversLan = (cidr: string) =>
+  cidr === '' || (contains(cidr, '192.168.10.0') && (parseCidr(cidr)?.prefix ?? 32) <= 24);
+/** Whether packets from the LAN to the internet meet this rule. */
+const meetsLanTraffic = ({ chain, outInterface, srcAddress }: NatRule) =>
+  chain === 'srcnat' && ['', 'ether1'].includes(outInterface) && coversLan(srcAddress);
 /** Limiting the rule by outgoing port or by the LAN addresses are both common and correct. */
-const isLanMasquerade = ({ chain, action, outInterface, srcAddress }: MikrotikDevice['nat'][number]) =>
-  chain === 'srcnat' &&
-  action === 'masquerade' &&
-  (outInterface === 'ether1' || (outInterface === '' && srcAddress === '192.168.10.0/24')) &&
-  (srcAddress === '' || srcAddress === '192.168.10.0/24');
+const isLanNat = (rule: NatRule) =>
+  meetsLanTraffic(rule) &&
+  (rule.outInterface === 'ether1' || rule.srcAddress === LAN) &&
+  (rule.action === 'masquerade' || (rule.action === 'src-nat' && rule.toAddresses === '198.51.100.2'));
 
 /** What the router itself can ping. NAT does not matter for traffic that starts on the router. */
-const mikrotikReaches = (device: MikrotikDevice, address: string) =>
-  (address === '192.168.10.10' && isEnabled(device, 'ether2')) ||
-  (address === '198.51.100.1' && isEnabled(device, 'ether1')) ||
-  (address === INTERNET && isEnabled(device, 'ether1') && hasDefaultRoute(device));
+const mikrotikReaches = (device: MikrotikDevice, address: string): boolean => {
+  const isNextTo = (host: string, port: string) =>
+    isEnabled(device, port) && device.addresses.some((item) => item.interface === port && contains(item.address, host));
+  if (address === '192.168.10.10') return isNextTo(address, 'ether2');
+  if (address === MODEM) return isNextTo(address, 'ether1');
+  const isOnInternet = address === INTERNET || describeSubnet(parseIpv4(address) ?? 0, 32).scope === 'public';
+  return isOnInternet && isNextTo(MODEM, 'ether1') && findGateway(device.routes, address) === MODEM;
+};
 
 export const MIKROTIK_LABS: LabScenario<MikrotikDevice>[] = [
   {
@@ -63,7 +91,11 @@ export const MIKROTIK_LABS: LabScenario<MikrotikDevice>[] = [
     starters: ['/interface print', '/ip address print', 'ping 192.168.10.10'],
     objectives: [
       { id: 'lan-up', label: { id: 'Port ether2 menyala', en: 'Port ether2 is on' }, isMet: (device) => isEnabled(device, 'ether2') },
-      { id: 'wan-up', label: { id: 'Port ether1 tetap menyala', en: 'Port ether1 stays on' }, isMet: (device) => isEnabled(device, 'ether1') },
+      {
+        id: 'wan-up',
+        label: { id: 'Port ether1 dan alamat router tidak berubah', en: 'Port ether1 and the router addresses are unchanged' },
+        isMet: (device) => isEnabled(device, 'ether1') && keepsAddresses(device),
+      },
     ],
     createDevice: () =>
       mikrotik({
@@ -100,9 +132,10 @@ export const MIKROTIK_LABS: LabScenario<MikrotikDevice>[] = [
       { id: 'default-route', label: { id: 'Ada rute default lewat 198.51.100.1', en: 'There is a default route through 198.51.100.1' }, isMet: hasDefaultRoute },
       {
         id: 'no-wrong-default',
-        label: { id: 'Tidak ada rute default lain yang salah arah', en: 'No other default route points the wrong way' },
-        isMet: (device) => device.routes.every((item) => item.dst !== '0.0.0.0/0' || item.gateway === '198.51.100.1'),
+        label: { id: 'Tidak ada rute lain yang salah arah', en: 'No other route points the wrong way' },
+        isMet: hasNoWrongRoute,
       },
+      NETWORK_KEPT,
     ],
     createDevice: () => mikrotik({ routes: [] }),
     canReach: mikrotikReaches,
@@ -132,15 +165,24 @@ export const MIKROTIK_LABS: LabScenario<MikrotikDevice>[] = [
     objectives: [
       {
         id: 'masquerade',
-        label: { id: 'Ada masquerade untuk paket dari LAN ke internet', en: 'Packets from the LAN to the internet are masqueraded' },
-        isMet: (device) => device.nat.some(isLanMasquerade),
+        label: { id: 'Paket dari LAN ke internet kena masquerade', en: 'Packets from the LAN to the internet are masqueraded' },
+        // RouterOS stops at the first rule that fits, so an "accept" above the masquerade cancels it.
+        isMet: (device) => {
+          const first = device.nat.find((rule) => rule.action !== 'log' && meetsLanTraffic(rule));
+          return first !== undefined && isLanNat(first);
+        },
       },
       {
         id: 'scoped',
         label: { id: 'Tidak ada masquerade yang terlalu luas atau salah port', en: 'No masquerade rule is too broad or on the wrong port' },
-        isMet: (device) => device.nat.every((rule) => rule.action !== 'masquerade' || isLanMasquerade(rule)),
+        isMet: (device) => device.nat.every((rule) => rule.action !== 'masquerade' || isLanNat(rule)),
       },
-      { id: 'still-routed', label: { id: 'Rute default tetap ada', en: 'The default route is still there' }, isMet: hasDefaultRoute },
+      {
+        id: 'still-routed',
+        label: { id: 'Rute default tetap benar', en: 'The default route is still right' },
+        isMet: (device) => hasDefaultRoute(device) && hasNoWrongRoute(device),
+      },
+      NETWORK_KEPT,
     ],
     createDevice: () => mikrotik({ nat: [] }),
     canReach: mikrotikReaches,

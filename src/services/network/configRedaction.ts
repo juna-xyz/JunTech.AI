@@ -6,11 +6,13 @@ export const HIDDEN = '***';
 const WRAP = String.raw`\\\r?\n[ \t]*`;
 /** A quoted value, a value quoted inside a script (\"...\"), or everything up to the next space. */
 const VALUE = String.raw`(?:${WRAP})?(\\"(?:[^"\\\r\n]|\\\r?\n|\\[^"\r\n])*(?:\\")?|"(?:\\\r?\n|\\.|[^"\\\r\n])*"?|(?:${WRAP}|\S)+)`;
-const NAME = String.raw`(?<![\w-])(?![\w-]*public)(?:[\w-]*(?:password|passwd|passphrase|secret|psk|token|community|key)|(?:[\w-]*[-_])?(?:pass|pwd|pin))[-_]?\d*["']?`;
+const NAME = String.raw`(?<![\w-])(?![\w-]*public)(?:[\w-]*(?:password|passwd|passphrase|secret|psk|token|community|key|sandi)s?|(?:[\w-]*[-_])?(?:pass|pwd|pin|cak|ckn))[-_]?\d*["']?`;
 // The factory names are no secret, and hiding them would hide the problem.
 const NOT_FACTORY_NAME = String.raw`(?!"?(?:public|private)"?(?:\s|$))`;
 
-const ASSIGNMENT = new RegExp(String.raw`(${NAME}[ \t]*[=:][ \t]*)${NOT_FACTORY_NAME}${VALUE}`, 'gim');
+// Compact JSON has no spaces, so a value that is already hidden must not swallow the names after it.
+const NOT_HIDDEN_YET = String.raw`(?!\*{3}[,;}\]])`;
+const ASSIGNMENT = new RegExp(String.raw`(${NAME}[ \t]*[=:][ \t]*)${NOT_FACTORY_NAME}${NOT_HIDDEN_YET}${VALUE}`, 'gim');
 /** Plain config files allow spaces in an unquoted value, so the rest of such a line belongs to it. */
 const ASSIGNMENT_REST = new RegExp(
   String.raw`^([ \t]*(?:- )?["']?${NAME}[ \t]*[=:][ \t]*\*{3})(?![^\r\n]*[ \t][\w-]+=)[ \t]+(?!\\?[ \t]*\r?$)[^\r\n]+`,
@@ -18,28 +20,76 @@ const ASSIGNMENT_REST = new RegExp(
 );
 const SNMP_MENU = /^[ \t]*\/snmp[ \t/]+community\b[^]*?(?=^[ \t]*\/|$(?![^]))/gm;
 const COMMUNITY_NAME = new RegExp(String.raw`(\bname=)${NOT_FACTORY_NAME}${VALUE}`, 'gim');
+/** FortiOS keeps the community name in a "set name" line of its own block. */
+const FORTI_SNMP_BLOCK = /^[ \t]*config system snmp community\b[^]*?(?=^end\b|$(?![^]))/gm;
+const FORTI_COMMUNITY = new RegExp(String.raw`(^[ \t]*set name )${NOT_FACTORY_NAME}${VALUE}`, 'gim');
 const KEY_BLOCK = /-----BEGIN [^-\n]+-----[\s\S]*?(?:-----END [^-\n]+-----|$(?![\s\S]))/g;
+
+/** Secrets that sit in a place of their own. The first group stays, and the second is hidden. */
+const PLACED_SECRETS = [
+  // <password>, OpenVPN's inline <auth-user-pass>, and pfSense's <prv>, also over several lines.
+  /(<([\w-]*(?:password|passwd|passphrase|secret|psk|token|key|hash|community|bindpw|user-pass)|prv|tls|tls-crypt-v2|pkcs12)>)([^]*?)(?=<\/\2>)/gi,
+  // Hashes such as $6$salt$hash, tokens with a known prefix, and Telegram bot tokens.
+  /()(\$(?:\d{1,2}|2[abxy]|y|apr1|sha1|scrypt|argon2\w*)\$[^\s"',;:]+)/gi,
+  /()(\b(?:AKIA|ASIA|AIza|gh[pousr]_|github_pat_|glpat-|xox[abprs]-|sk-|eyJ)[\w.-]{10,})/g,
+  /(\bbot)(\d{6,}:[\w-]+)/gi,
+  /(\b(?:Bearer|Authorization:[ \t]*Basic)[ \t]+)([^\s"'\\]+)/gi,
+  // Command line tools
+  /(\bcurl\b[^\r\n]*?[ \t](?:-u|--user)[ \t]*["']?[^\s:]+:)([^\s"']+)/gi,
+  /(\bsshpass[ \t]+-p[ \t]*)(\S+)/gi,
+  /(\bmysql\w*\b[^\r\n]*?[ \t]-p)([^\s-]\S*)/gi,
+  /(\blogin=[^\s:]+:)(\S+)/gi,
+  // RouterOS: script variables, container variables, ZeroTier, and "/user set admin password X"
+  new RegExp(String.raw`(:(?:global|local|set)[ \t]+["']?[\w-]*(?:pass|pwd|token|secret|key|psk)[\w-]*["']?[ \t]+)${VALUE}`, 'gi'),
+  new RegExp(String.raw`(\bkey=\S+[ \t]+(?:name=\S+[ \t]+)?value=)${VALUE}`, 'gi'),
+  /(\bidentity="?[\da-f]+:0:)([^\s"]+)/gi,
+  /(^[ \t]*\/user[ \t]+set[ \t]+\S+[ \t]+password[ \t]+)(\S+)/gim,
+  // YAML: a value on the lines below its name, and the netplan names "private" and "shared"
+  new RegExp(String.raw`(${NAME}[ \t]*:[ \t]*(?:[|>][+-]?)?)([ \t]*\r?\n(?:(?:[ \t]+\S[^\r\n]*(?:\r?\n|$(?![^])))+|[^\s:]+(?=[ \t]*(?:\r?\n|$(?![^])))))`, 'gi'),
+  /(\b(?:private|shared)["']?[ \t]*:[ \t]*)((?!(?:true|false|yes|no)\b)[^\s,}]+)/gi,
+  /()(PuTTY-User-Key-File-\d[^]*?Private-MAC:[ \t]*\S+)/g,
+];
+/** The body of a key file pasted without its first line. */
+const LONG_CODE = /(?<![\w+/])(?=[A-Za-z+/]*\d)(?=[a-z\d+/]*[A-Z])(?=[A-Z\d+/]*[a-z])[A-Za-z\d+/]{32,}={0,2}/g;
+const BANNER = /^([ \t]*banner \S+[ \t]+)(\^C|[^\s\w])[^]*?\2/gm;
 
 /** Commands whose secret follows without a keyword of its own. The match ends where the secret may begin. */
 const SECRET_COMMANDS = [
-  /\bsnmp-server (?:community|user \S+ \S+(?: remote \S+)? v3)(?= )/i,
+  /\bsnmp[\w-]*\b.*? community(?: read| write)?(?: cipher| simple)?(?= )/i,
+  /\bsnmp-server community(?= )/i,
+  /\bsnmp-agent community(?: read| write)?(?: cipher| simple)?(?= )/i,
+  /\bsnmp-server user \S+ \S+(?: remote \S+)? v3(?= )/i,
+  /\bsecurityname(?= )/i,
   /\bsnmp-server host \S+(?= )/i,
   /^\s*(?:r[ow]community6?|createuser(?: -e \S+)? \S+|(?:trap2?|inform)sink \S+|com2sec6?(?: -Cn \S+)? \S+ \S+)(?= )/i,
+  /^\s*community(?= \S+ \{)/i,
+  /^\s*authentication text(?= )/i,
+  /^\s*bindpw(?= )/i,
+  /\busername \S+ hash(?= )/i,
   /\b(?:standby|vrrp|glbp|nhrp)\b.*? authentication(?= )/i,
   /\bauthentication mode hmac-sha-256(?= )/i,
   /\bauth (?:md5|sha[\d-]*)(?= )/i,
+  /\bauthentication-mode(?= (?:md5|sha|hmac|simple|cipher|plain)\S* )/i,
+  /^\s*mgmt-user \S+ \S+(?= )/i,
+  /\baccount \S+ encrypted(?= )/i,
+  /(?:^|\s): ?(?:EAP|XAUTH|NTLM|PPK)(?= )/i,
+  /^\s*"[^"]+"\s+(?:MD5|GTC|PEAP|TTLS|\S*MSCHAPV2)(?= )/,
+  /\br[01]kh=\S+ \S+(?= )/i,
+  // chap-secrets and pap-secrets: client, server, secret, address
+  /^\s*(?:"[^"]+"|\S+)\s+(?:"?\*"?|\w*pppd|\w*l2tpd|pptpd)(?=\s+\S+\s+(?:"?\*"?|\d[\d.]*)\s*$)/,
 ];
-const SECRET_WORD = /^(?:[\w.-]*(?:password|passwd|passphrase|secret|psk)|(?:[\w.-]*[-_.])?(?:key|key-string|token))$/i;
+const SECRET_WORD =
+  /^(?:[\w.-]*(?:password|passwd|passphrase|secret|psk)(?:-l\d|-value)?|(?:[\w.-]*[-_.])?(?:key|key-string|key-octet-string|token|pwd)|auth_pass|seed)$/i;
 const PUBLIC_WORD = /public-?key$/i;
 /** Commands that only sound like they carry a secret. */
 const HARMLESS = /^\s*(?:no )?(?:crypto key (?:generate|zeroize)|key chain|password encryption)\b/i;
 
 const ALGORITHM =
-  /^(?:[hc]mac-)?(?:md5|sha(?:2?-?\d{1,3})?(?:-\d{3})?|aes(?:-?\d{3})?|3?des(?:-?\d{2,3})?|scrypt)$/i;
-const TYPE_WORD = /^(?:level|encrypted|encryption|ascii|hex|text|local|remote|config-key|password-encrypt|\d{1,3}|2c|v3)$/i;
+  /^(?:[hc]mac-)?(?:md5|sha(?:2?-?\d{1,3})?(?:-\d{3})?|aes(?:-?\d{3})?(?:-cmac)?|3?des(?:-?\d{2,3})?|scrypt)$/i;
+const TYPE_WORD = /^(?:level|encrypted|encryption|ascii|hex|text|local|remote|config-key|password-encrypt|cipher|simple|plain|\d{1,3}|2c|v3)$/i;
 /** Options that come after a secret, or that separate it from the next one. */
 const OPTION_WORD =
-  /^(?:address|hostname|host|ipv6|vrf|ro|rw|view|auth|noauth|priv|privilege|version|traps|informs|udp-port|access)$/i;
+  /^(?:address|hostname|host|ipv6|vrf|ro|rw|view|auth|noauth|priv|privilege|version|traps|informs|udp-port|access|privacy-mode|cryptographic-algorithm|name|user|authorization|read-only|read-write)$/i;
 const ADDRESS = /^(?:(?:\d{1,3}\.){3}\d{1,3}(?:\/\d+)?|PUBLIC-IP-\d+(?:\/\d+)?)$/;
 
 const IPV4 = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g;
@@ -83,7 +133,7 @@ function hideArguments(line: string, onHide: () => void): string {
   // "key 1" only numbers an entry of a key chain.
   if (/(?:^|\s)key$/i.test(head) && tokens.length === 1 && /^\d{1,3}$/.test(tokens[0].text)) return line;
 
-  const isCommunity = /(?:community6?|\bhost \S+|sink \S+|com2sec6?\b.*)$/i.test(head);
+  const isCommunity = /(?:community6?(?: read| write)?(?: cipher| simple)?|\bhost \S+|sink \S+|com2sec6?\b.*)$/i.test(head);
   const isFactoryName = (text: string) => isCommunity && /^"?(?:public|private)"?$/i.test(text);
   const isKnown = (text: string) =>
     [ALGORITHM, TYPE_WORD, OPTION_WORD, ADDRESS].some((words) => words.test(text)) || isSecretWord(text) || /^[=:{}[\]\\]+$/.test(text);
@@ -123,7 +173,7 @@ export function redactConfig(text: string): RedactedConfig {
   // Line breaks stay, so line numbers still match what the user pasted.
   const keepBreaks = (match: string) => '\n'.repeat(match.split('\n').length - 1);
   const hide = (match: string, name: string, value: string) => {
-    if (/^\*{3}[,;"')}\]\\]*$/.test(value)) return match;
+    if (/^\*{3}[,;"')}\]\\]*$/.test(value.trim())) return match;
     count();
     return `${name}${HIDDEN}${keepBreaks(match)}`;
   };
@@ -133,16 +183,26 @@ export function redactConfig(text: string): RedactedConfig {
     return known;
   };
 
-  const lines = text
+  const withoutNotes = text
     .replace(KEY_BLOCK, (match) => {
       count();
       return `${HIDDEN}${keepBreaks(match)}`;
     })
+    .replace(BANNER, (match, head: string) => `${head}${keepBreaks(match)}`)
     // Whole-line notes can say anything and are never needed for a review.
-    .replace(/^([ \t]*[#!;])[^\r\n]+$/gm, '$1')
+    .replace(/^([ \t]*[#!;])[^\r\n]+$/gm, '$1');
+
+  const lines = PLACED_SECRETS.reduce(
+    (result, pattern) => result.replace(pattern, (match, head: string) => hide(match, head, match.slice(head.length))),
+    withoutNotes
+  )
     .replace(ASSIGNMENT, hide)
     .replace(ASSIGNMENT_REST, '$1')
+    .replace(LONG_CODE, (code, offset: number, all: string) =>
+      /public[-_ ]?key["']?[ \t]*[=:]?[ \t]*["']?$/i.test(all.slice(Math.max(0, offset - 24), offset)) ? code : hide(code, '', code)
+    )
     .replace(SNMP_MENU, (menu) => menu.replace(COMMUNITY_NAME, hide))
+    .replace(FORTI_SNMP_BLOCK, (block) => block.replace(FORTI_COMMUNITY, hide))
     .split(/\r?\n/)
     .map((line) =>
       hideArguments(line, count)

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { MerchantNameMatchResult, QrInspectionReport } from '../../../types';
 import { useSettings } from '../../../context/SettingsContext';
+import type { TranslationKey } from '../../../i18n/translations';
 import { Card } from '../../ui/Card';
 import { Badge } from '../../ui/Badge';
 import { UrlInspectionCard } from '../analyzer/UrlInspectionCard';
@@ -19,7 +20,7 @@ import {
 interface QrisReportViewProps {
   report: QrInspectionReport | null;
   isDecoding: boolean;
-  decodeError: string | null;
+  decodeError: TranslationKey | null;
   expectedStoreName: string;
   onExpectedStoreNameChange: (value: string) => void;
   merchantMatch: MerchantNameMatchResult | null;
@@ -56,7 +57,7 @@ export const QrisReportView: React.FC<QrisReportViewProps> = ({
           <ShieldAlert className="w-5 h-5 text-risk-high shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1">
             <h2 className="text-sm font-bold text-risk-high-ink">{t('qrisErrorTitle')}</h2>
-            <p className="text-sm text-risk-high-ink leading-relaxed">{decodeError}</p>
+            <p className="text-sm text-risk-high-ink leading-relaxed">{t(decodeError)}</p>
           </div>
         </div>
       </Card>

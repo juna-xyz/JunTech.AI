@@ -128,7 +128,9 @@ export const StackPicker: React.FC<StackPickerProps> = ({ stack, userKey, onChan
             aria-describedby={`${baseId}-status`}
             value={query}
             maxLength={NAME_LENGTH}
-            disabled={isFull}
+            // Not "disabled": that would drop the keyboard focus right after the last library is added
+            readOnly={isFull}
+            aria-disabled={isFull}
             placeholder={t('bpStackPlaceholder')}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -138,7 +140,7 @@ export const StackPicker: React.FC<StackPickerProps> = ({ stack, userKey, onChan
             onFocus={() => setIsOpen(true)}
             onBlur={() => setIsOpen(false)}
             onKeyDown={handleKeyDown}
-            className={`${inputClass} disabled:bg-surface-elevated`}
+            className={`${inputClass} aria-disabled:bg-surface-elevated`}
           />
           {showOptions && (
             <ul

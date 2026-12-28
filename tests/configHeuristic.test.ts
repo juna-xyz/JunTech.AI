@@ -114,6 +114,7 @@ const RULES: Record<RuleId, { severity: Severity; bad: string[]; safe: string[] 
       lines('/ip dns', 'set allow-remote-requests=no'),
       lines(DNS_OPEN, filter('add action=drop chain=input in-interface=ether1')),
       lines(DNS_OPEN, filter('add chain=input action=reject in-interface-list=!LAN')),
+      lines(UPLINK, DNS_OPEN, filter('add action=drop chain=input dst-port=53 in-interface=ether1 protocol=udp')),
     ],
   },
   'management-open': {
@@ -122,6 +123,13 @@ const RULES: Record<RuleId, { severity: Severity; bad: string[]; safe: string[] 
       filter('add action=accept chain=input dst-port=8291 protocol=tcp'),
       filter('add chain=input action=accept protocol=tcp dst-port=22,80'),
       service('set winbox address=0.0.0.0/0'),
+      lines(UPLINK, filter('add action=accept chain=input dst-port=8291 in-interface=ether1 protocol=tcp')),
+      ...['connection-state=new', 'in-interface-list=!LAN', 'src-address=0.0.0.0/0'].map((limit) =>
+        filter(`add action=accept chain=input dst-port=8291 protocol=tcp ${limit}`)
+      ),
+      filter('add chain=input dst-port=8291 protocol=tcp'),
+      filter('add action=accept chain=input dst-port=1-65535 protocol=tcp'),
+      filter('add action=accept chain=input protocol=tcp'),
     ],
     safe: [
       ...[
@@ -156,6 +164,8 @@ const RULES: Record<RuleId, { severity: Severity; bad: string[]; safe: string[] 
       'ufw enable',
       'ufw default deny incoming',
       'ufw default allow outgoing',
+      lines('*nat', ':INPUT ACCEPT [0:0]', ':POSTROUTING ACCEPT [0:0]', 'COMMIT'),
+      lines('*filter', ':INPUT ACCEPT [0:0]', '-A INPUT -p icmp -j ACCEPT', '-A INPUT -j REJECT', 'COMMIT'),
     ],
   },
   'permit-any': {
@@ -166,6 +176,7 @@ const RULES: Record<RuleId, { severity: Severity; bad: string[]; safe: string[] 
       lines('ip access-list extended LAN', ' 10 permit ip any any log'),
       filter('add action=accept chain=input'),
       filter('add action=accept chain=input comment="semua boleh" disabled=no'),
+      'iptables -A INPUT -j ACCEPT',
     ],
     safe: [
       'access-list 101 permit ip 192.168.1.0 0.0.0.255 any',
@@ -189,6 +200,10 @@ const RULES: Record<RuleId, { severity: Severity; bad: string[]; safe: string[] 
       lines('ip addr add 10.0.0.1/24 dev eth0', 'ip addr add 10.0.0.2/24 dev eth0'),
       lines(LAN, 'add address=192.168.89.1/24 interface=ether5'),
       lines(LAN, 'add address=192.168.88.129/25 interface=ether5 disabled=yes'),
+      lines(
+        iface('Gi0/0', 'vrf forwarding A', 'ip address 10.0.0.1 255.255.255.0'),
+        iface('Gi0/1', 'vrf forwarding B', 'ip address 10.0.0.1 255.255.255.0')
+      ),
     ],
   },
   'nat-missing': {
@@ -196,6 +211,7 @@ const RULES: Record<RuleId, { severity: Severity; bad: string[]; safe: string[] 
     bad: [
       lines(LAN, UPLINK),
       lines(LAN, '/ip route', 'add gateway=203.0.113.1'),
+      lines(LAN, '/interface pppoe-client', 'add add-default-route=yes interface=ether1 name=pppoe-out1'),
       lines(LAN, '/ip route', 'add dst-address=0.0.0.0/0 gateway=203.0.113.1'),
       lines(CISCO_LAN, CISCO_ROUTE),
       lines(LAN, UPLINK, '/ip firewall nat', 'add action=masquerade chain=srcnat disabled=yes'),
@@ -348,6 +364,21 @@ test('joins wrapped lines and reports the line each command starts on', () => {
   // The source limit sits on the fourth line and still belongs to the first rule.
   assert.deepEqual(evidenceOf(config, 'management-open')?.map((item) => item.line), [5]);
   assert.deepEqual(evidenceOf(config, 'telnet'), [{ line: 8, text: 'set telnet' }]);
+});
+
+test('text that only quotes a config, and rules for outgoing traffic, never trigger a rule', () => {
+  const quiet = [
+    lines('hostname R1', 'banner motd ^C', 'enable password bukanpassword', 'transport input telnet', '^C'),
+    '-A OUTPUT -p tcp --dport 23 -j ACCEPT',
+    'ufw allow from 192.168.1.0/24 to any port 23',
+    lines('enable password 8Ry2YjIyt7RRXU24 encrypted', 'interface GigabitEthernet0/0', ' nameif outside'),
+  ];
+  for (const config of quiet) assert.deepEqual(ids(config), [], config);
+});
+
+test('another vendor is called unknown instead of being judged by Cisco rules', () => {
+  const huawei = lines('interface GigabitEthernet0/0/1', ' undo shutdown', '#', 'user-interface vty 0 4', ' protocol inbound telnet');
+  assert.equal(detectVendor(huawei), 'unknown');
 });
 
 test('evidence line numbers match the pasted text, with CRLF and a private key above', () => {
@@ -666,6 +697,47 @@ const COMMAND_FORMS: Array<[name: string, input: string]> = [
   ['YAML password with spaces', '      password: kopi RAHASIA1'],
   ['hostapd passphrase with spaces', 'wpa_passphrase=kopi RAHASIA1'],
   ['description that mentions a password', ' description password kopi RAHASIA1'],
+  ['Junos community', 'set snmp community RAHASIA1 authorization read-only'],
+  ['Junos community block', 'snmp {\n    community RAHASIA1 {\n        authorization read-only;\n    }\n}'],
+  ['FortiOS community', 'config system snmp community\n    edit 1\n        set name "RAHASIA1"\n    next\nend'],
+  ['FortiOS SNMPv3 password', 'set auth-pwd ENC RAHASIA1'],
+  ['FortiOS IS-IS password', 'set auth-password-l1 RAHASIA1'],
+  ['NX-OS HSRP text authentication', '  authentication text RAHASIA1'],
+  ['Huawei community', 'snmp-agent community read cipher RAHASIA1'],
+  ['Huawei plain community', 'snmp-agent community write RAHASIA1'],
+  ['LDAP bind password', 'bindpw RAHASIA1'],
+  ['XML element', '<pre-shared-key>RAHASIA1</pre-shared-key>'],
+  ['user password hash', 'username budi hash RAHASIA1'],
+  ['Aruba mgmt-user', 'mgmt-user admin root RAHASIA1hash'],
+  ['Huawei SNMPv3', 'snmp-agent usm-user v3 u1 g1 authentication-mode sha cipher RAHASIA1 privacy-mode aes128 cipher RAHASIA1'],
+  ['Huawei routing password', ' rip authentication-mode simple RAHASIA1'],
+  ['pfSense hash element', '<bcrypt-hash>$2b$RAHASIA1</bcrypt-hash>'],
+  ['XML secret on its own line', '<password>\n  RAHASIA1\n</password>'],
+  ['OpenVPN inline login', '<auth-user-pass>\nbudi\nRAHASIA1\n</auth-user-pass>'],
+  ['netplan tunnel keys', '      key:\n        private: RAHASIA1=\n        shared: RAHASIA1='],
+  ['hostapd roaming key', 'r0kh=02:01:02:03:04:05 r0kh-1.example.com RAHASIA1000102'],
+  ['hostapd user file', '"budi"  MD5  "RAHASIA1"  [2]'],
+  ['FreeRADIUS user', 'budi Cleartext-Password := "RAHASIA1"'],
+  ['RouterOS script variable', ':global ddnspass "RAHASIA1"'],
+  ['Telegram bot address', '/tool fetch url="https://api.telegram.org/bot123456:RAHASIA1abc/sendMessage" keep-result=no'],
+  ['token in a query string', '/tool fetch url="https://x.example/update\\?token=RAHASIA1&host=a"'],
+  ['Authorization header', 'http-header-field="Authorization: Bearer RAHASIA1"'],
+  ['container variable', '/container envs add key=DB_PASSWORD value=RAHASIA1 name=e'],
+  ['MACsec keys', '/interface macsec add cak=RAHASIA1 ckn=RAHASIA1'],
+  ['banner with a password', 'banner motd ^C\nWifi tamu pass RAHASIA1\n^C'],
+  ['single quotes with a space', "set interfaces pppoe pppoe0 authentication password 'RAHASIA1 dua'"],
+  ['OpenWrt key', "\toption key 'RAHASIA1 dua'"],
+  ['strongSwan secret', '10.0.0.1 10.0.0.2 : PSK "RAHASIA1 dua"'],
+  ['chap-secrets line', 'budi pppd RAHASIA1 *'],
+  ['htpasswd line', 'budi:$apr1$RAHASIA1/abc'],
+  ['curl login', 'curl -u admin:RAHASIA1 http://10.0.0.1/'],
+  ['sshpass', 'sshpass -p RAHASIA1 ssh a@10.0.0.1'],
+  ['camelCase JSON', '{"apiKey":"RAHASIA1","adminPassword":"RAHASIA1"}'],
+  ['YAML block value', 'password: |\n  RAHASIA1'],
+  ['Indonesian label', 'kata sandi: RAHASIA1'],
+  ['value on the next line', 'Password:\nRAHASIA1'],
+  ['no-break space', 'password\u00a0RAHASIA1'],
+  ['PuTTY key', 'PuTTY-User-Key-File-3: ssh-ed25519\nPrivate-Lines: 1\nRAHASIA1abc\nPrivate-MAC: RAHASIA1'],
 ];
 for (const [name, input] of COMMAND_FORMS) {
   test(`hides the secret in: ${name}`, () => {
@@ -675,6 +747,19 @@ for (const [name, input] of COMMAND_FORMS) {
     assert.deepEqual(redactConfig(once.text), { text: once.text, secrets: 0, addresses: 0 });
   });
 }
+
+test('keeps lines that only look like the newer secret forms', () => {
+  const harmless = [
+    'set snmp community public authorization read-only',
+    'snmp-agent community read public',
+    'set policy-options community PELANGGAN members 65000:100',
+    'set community 65000:100',
+    'crypto isakmp policy 1\n hash sha256',
+    'config system interface\n    edit "wan"\n        set name "wan-utama"\n    next\nend',
+    '<interface><name>wan</name></interface>',
+  ];
+  for (const config of harmless) assert.deepEqual(redactConfig(config), { text: config, secrets: 0, addresses: 0 });
+});
 
 test('hides the secret for every keyword, type, and position', () => {
   const keywords = [

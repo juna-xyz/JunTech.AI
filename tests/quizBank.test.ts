@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   QUIZ_SESSION_SIZE,
   getQuizQuestions,
-  getQuizQuestionsByIds,
+  localizeQuizSession,
   drawRandomQuizSession,
 } from '../src/services/quiz/quizData.ts';
 
@@ -42,13 +42,15 @@ test('draws 5 unique scenarios per session and prioritizes unseen IDs on replay'
   }
 });
 
-test('preserves exact session scenario order across ID and EN lookups', () => {
-  const ids = [12, 3, 7, 1, 9];
-  const localizedEn = getQuizQuestionsByIds('en', ids);
-  assert.deepEqual(
-    localizedEn.map((q) => q.id),
-    ids
-  );
-  assert.equal(localizedEn[0].channel, 'WhatsApp');
-  assert.equal(localizedEn[2].channel, 'QRIS');
+test('mixes the answers, and keeps questions and answers in place when the language changes', () => {
+  let seed = 7;
+  const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const drawn = drawRandomQuizSession('id', 12, [], rng);
+  const english = localizeQuizSession('en', drawn);
+  const orderOf = (session: typeof drawn) => session.map((q) => [q.id, q.options.map((option) => option.id)]);
+
+  assert.deepEqual(orderOf(english), orderOf(drawn));
+  assert.notEqual(english[0].messageContent, drawn[0].messageContent);
+  const safePositions = new Set(drawn.map((q) => q.options.findIndex((option) => option.isSafe)));
+  assert.equal(safePositions.size, 3);
 });

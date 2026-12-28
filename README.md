@@ -9,7 +9,7 @@
   <strong><a href="https://juntech-ai.vercel.app">Buka juntech-ai.vercel.app</a></strong>
 </p>
 
-<p align="center">Gratis · Tanpa akun · Bahasa Indonesia dan Inggris · Versi 5.0</p>
+<p align="center">Gratis · Tanpa akun · Bahasa Indonesia dan Inggris · Versi 5.1</p>
 
 ![Beranda JunTech.AI dengan pita berita teknologi dan panel yang bisa langsung dicoba](docs/screenshots/home.png)
 
@@ -99,6 +99,7 @@ Menambah endpoint berarti mengubah tiga tempat: `server/`, `api/`, dan middlewar
 
 | Versi | Tanggal | Yang berubah |
 | :--- | :--- | :--- |
+| **5.1** | 29 Des 2026 | Latar belakang berukir dan tombol pengaturan baru. Audit menyeluruh: deteksi penipuan dan tautan palsu lebih teliti, cek QRIS mengenali biaya tambahan, sensor rahasia konfigurasi lebih lengkap, lab CLI menerima lebih banyak cara benar, dan jatah Gemini punya batas harian. |
 | **5.0** | 29 Des 2026 | Beranda baru untuk tiga bagian: **Blueprint**, **CySec**, dan **Network**. Blueprint punya katalog dan ringkasan rencana. Network hadir dengan materi, enam lab CLI, kalkulator subnet, dan pemeriksa konfigurasi. Alamat lama tetap bisa dibuka. |
 | **4.1** | 27 Des 2026 | Tema baru **Ink & Glacier** (terang) dan **Slate & Glacier** (gelap), warna risiko yang lebih mudah dibedakan, dan ikon aplikasi baru. |
 | **4.0** | 25 Des 2026 | Fitur **Blueprint**. API lebih aman dari penyalahgunaan situs lain, dan panggilan ke Gemini punya batas waktu. |

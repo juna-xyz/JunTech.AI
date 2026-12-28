@@ -113,3 +113,10 @@ test('typed ideas pick a fitting starter, and examples are complete in both lang
   assert.equal(project.idea, 'dashboard penjualan toko kelontong');
   assert.equal(guessPreset('dashboard penjualan toko kelontong'), 'store-dashboard');
 });
+
+test('Indonesian words that look like tech terms do not pick the wrong starter', () => {
+  assert.equal(guessPreset('Aplikasi jadwal kereta api untuk pemudik'), 'web-app');
+  assert.equal(guessPreset('Aplikasi agen pulsa untuk mencatat transaksi'), 'web-app');
+  assert.equal(guessPreset('API cuaca untuk nelayan'), 'api');
+  assert.equal(guessPreset('buat rest api data sekolah'), 'api');
+});

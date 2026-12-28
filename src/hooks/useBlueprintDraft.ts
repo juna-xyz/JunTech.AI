@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BlueprintState } from '../types';
 import { clearDraft, DRAFT_KEY, loadDraft, saveDraft } from '../services/blueprint/storage';
 
@@ -10,10 +10,12 @@ export type BlueprintPatch =
 export function useBlueprintDraft(initial: BlueprintState | null) {
   const [draft, setDraft] = useState<BlueprintState | null>(() => initial ?? loadDraft());
   const [saveFailed, setSaveFailed] = useState(false);
+  const received = useRef<BlueprintState | null>(null);
 
   // Saved on every change, so leaving the tab never loses the last keystrokes.
   useEffect(() => {
-    if (draft) setSaveFailed(!saveDraft(draft));
+    // Text from another tab is already stored, and that tab may have newer text by now.
+    if (draft && draft !== received.current) setSaveFailed(!saveDraft(draft));
   }, [draft]);
 
   // The same project open in another tab: take the newer text instead of saving old text over it.
@@ -21,6 +23,7 @@ export function useBlueprintDraft(initial: BlueprintState | null) {
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== DRAFT_KEY || !event.newValue) return;
       const stored = loadDraft();
+      received.current = stored;
       setDraft((current) =>
         current && stored && stored.id === current.id && stored.updatedAt > current.updatedAt
           ? stored

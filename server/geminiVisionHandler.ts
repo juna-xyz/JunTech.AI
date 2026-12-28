@@ -13,8 +13,9 @@ export interface ScreenshotScanResult {
 }
 
 export const MAX_VISION_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_EXTRACTED_CHARS = 8000;
 const MIN_VISION_IMAGE_BYTES = 16;
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export function detectImageMimeFromMagicBytes(bytes: Uint8Array): SupportedImageMime | null {
   if (bytes.length < 12) {
@@ -80,10 +81,10 @@ function stripMarkdownFences(raw: string): string {
 
 function sanitizeStringArray(raw: unknown, maxItems: number, maxLen: number): string[] {
   if (!Array.isArray(raw)) return [];
-  return raw
+  const items = raw
     .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
-    .map((item) => item.trim().slice(0, maxLen))
-    .slice(0, maxItems);
+    .map((item) => item.trim().slice(0, maxLen));
+  return [...new Set(items)].slice(0, maxItems);
 }
 
 function validateVisionResult(candidate: unknown): ScreenshotScanResult | null {
@@ -101,9 +102,9 @@ function validateVisionResult(candidate: unknown): ScreenshotScanResult | null {
 
   const normalizedText =
     rawExtracted.length > 0
-      ? rawExtracted.slice(0, 2000)
+      ? rawExtracted.slice(0, MAX_EXTRACTED_CHARS)
       : detectedLinks.length > 0
-        ? detectedLinks.join('\n').slice(0, 2000)
+        ? detectedLinks.join('\n')
         : '';
 
   if (!normalizedText) {
@@ -230,14 +231,14 @@ export async function handleGeminiVisionScan(
   const userPrompt = isEnglish
     ? `Extract visible message text and UI security cues from this screenshot as JSON:
 {
-  "extractedText": "Exact visible message body text (up to 2000 chars)",
+  "extractedText": "Exact visible message body text (up to ${MAX_EXTRACTED_CHARS} chars)",
   "senderHeader": "Visible contact name/number/email header or empty string",
   "visualCues": ["Short UI cue 1 in English", "Short UI cue 2 in English"],
   "detectedLinks": ["http://... or file.apk"]
 }`
     : `Ekstrak teks pesan dan isyarat visual keamanan dari screenshot ini dalam format JSON:
 {
-  "extractedText": "Teks isi pesan persis seperti yang terlihat (maks 2000 karakter)",
+  "extractedText": "Teks isi pesan persis seperti yang terlihat (maks ${MAX_EXTRACTED_CHARS} karakter)",
   "senderHeader": "Nama kontak/nomor/email pengirim yang terlihat atau string kosong",
   "visualCues": ["Isyarat visual 1 dalam bahasa Indonesia", "Isyarat visual 2 dalam bahasa Indonesia"],
   "detectedLinks": ["http://... atau nama_file.apk"]
@@ -270,10 +271,12 @@ export async function handleGeminiVisionScan(
         ],
         generationConfig: {
           responseMimeType: 'application/json',
-          maxOutputTokens: 900,
+          maxOutputTokens: 4096,
           temperature: 0.1,
         },
       }),
+      // A redirect would carry the key header along to the new address
+      redirect: 'error',
       // The browser stops waiting after 25 seconds, so a longer call only burns server time
       signal: AbortSignal.timeout(24_000),
     });

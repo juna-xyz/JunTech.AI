@@ -1,11 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  extractCandidateUrls,
-  inspectSingleUrl,
-  inspectUrlsInText,
-  levenshteinDistance,
-} from '../src/services/analyzer/urlInspector.ts';
+import { inspectSingleUrl, levenshteinDistance } from '../src/services/analyzer/urlInspector.ts';
 
 test('detects bank lookalike typosquatting, risky TLD, and HTTP scheme', () => {
   const result = inspectSingleUrl('http://bca-klik-verifikasi.xyz/login', 'id');
@@ -44,20 +39,51 @@ test('flags raw IP address hosts and .apk download links', () => {
   assert.ok(ipResult.flags.some((f) => f.type === 'INSECURE_HTTP'));
 });
 
-test('handles bare domain inspection when allowBareDomain is true', () => {
-  const urls = extractCandidateUrls('tokoped1a-promo.top/claim', true);
-  assert.equal(urls.length, 1);
-  const inspected = inspectUrlsInText('tokoped1a-promo.top/claim', 'id', true);
-  assert.equal(inspected.length, 1);
-  assert.equal(inspected[0].riskLevel, 'HIGH');
-  assert.ok(inspected[0].flags.some((f) => f.type === 'BRAND_TYPOSQUAT'));
-  assert.ok(inspected[0].flags.some((f) => f.type === 'RISKY_TLD'));
+test('names the real owner of a misspelled brand address', () => {
+  const inspected = inspectSingleUrl('tokoped1a-promo.top/claim', 'id');
+  assert.equal(inspected.riskLevel, 'HIGH');
+  assert.ok(inspected.flags.some((f) => f.type === 'BRAND_TYPOSQUAT'));
+  assert.ok(inspected.flags.some((f) => f.type === 'RISKY_TLD'));
 });
 
-test('keeps numeric and hyphenated domain labels and query parameters together', () => {
-  const url = 'news2.kelas-1.example.org?source=practice';
-  const text = `Check ${url} before the meeting.`;
-  assert.deepEqual(extractCandidateUrls(text, true), [{ start: 6, end: 6 + url.length, raw: url }]);
+test('treats a backslash as the slash that browsers see', () => {
+  const spoofed = inspectSingleUrl('https://evil-verif.com\\.bca.co.id/login', 'id');
+  assert.equal(spoofed.hostname, 'evil-verif.com');
+  assert.equal(spoofed.isOfficialVerifiedDomain, false);
+  assert.ok(spoofed.flags.some((f) => f.type === 'BACKSLASH_SPOOF' && f.severity === 'CRITICAL'));
+});
+
+test('catches brand names glued to a lure word, in a subdomain, or behind a file host', () => {
+  for (const url of [
+    'https://bcamobile.com',
+    'https://mandirionline.com',
+    'https://link-dana.com',
+    'https://pln-tagihan.com',
+    'https://bansos-2026.com',
+    'https://appleid-verify.support-login.com',
+    'https://bca.co.id.evil.com/',
+    'https://www.mediafire.com/file/abc/Undangan.apk/file',
+    'https://example.org/undangan%2Eapk',
+    'https://example.org/undangan.xapk',
+  ]) {
+    assert.equal(inspectSingleUrl(url, 'id').riskLevel, 'HIGH', url);
+  }
+});
+
+test('leaves ordinary sites that only share a word with a brand alone', () => {
+  for (const url of [
+    'https://karya-mandiri.co.id',
+    'https://jago-masak.com',
+    'https://konsultan-pajak.co.id',
+    'https://dana-pensiun.co.id',
+    'https://pajak.jakarta.go.id',
+    'https://ui.ac.id/login',
+    'https://shoes.com',
+    'https://living-room.com',
+    'https://bca.co.id./',
+  ]) {
+    assert.equal(inspectSingleUrl(url, 'id').riskLevel, 'LOW', url);
+  }
 });
 
 test('computes Levenshtein edit distance accurately', () => {

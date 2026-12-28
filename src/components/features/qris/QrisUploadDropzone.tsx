@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { decodeQrFromImageFile } from '../../../services/qris/qrDecoder';
 import { useSettings } from '../../../context/SettingsContext';
+import type { TranslationKey } from '../../../i18n/translations';
 import { Button } from '../../ui/Button';
 import { Trash2, Upload } from 'lucide-react';
 
 interface QrisUploadDropzoneProps {
   onDecoded: (payload: string) => void;
-  onDecodingStateChange: (loading: boolean, error: string | null) => void;
+  onDecodingStateChange: (loading: boolean, error: TranslationKey | null) => void;
 }
 
 export const QrisUploadDropzone: React.FC<QrisUploadDropzoneProps> = ({
@@ -40,20 +41,21 @@ export const QrisUploadDropzone: React.FC<QrisUploadDropzoneProps> = ({
       if (decoded) {
         onDecoded(decoded);
       } else {
-        onDecodingStateChange(false, t('qrisUploadNoQr'));
+        onDecodingStateChange(false, 'qrisUploadNoQr');
       }
     } catch (err) {
       if (controller.signal.aborted) return;
       const code = err instanceof Error ? err.message : '';
-      const message =
+      onDecodingStateChange(
+        false,
         code === 'UNSUPPORTED_FILE_TYPE'
-          ? t('qrisUploadUnsupported')
+          ? 'qrisUploadUnsupported'
           : code === 'FILE_TOO_LARGE'
-            ? t('qrisUploadTooLarge')
-            : t('qrisUploadNoQr');
-      onDecodingStateChange(false, message);
+            ? 'qrisUploadTooLarge'
+            : 'qrisUploadNoQr'
+      );
     }
-  }, [onDecoded, onDecodingStateChange, t]);
+  }, [onDecoded, onDecodingStateChange]);
 
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {

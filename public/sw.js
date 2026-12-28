@@ -1,6 +1,8 @@
 // Vite prepends BUILD_VERSION and PRECACHE_ASSETS to the production worker.
 const SHELL_CACHE_PREFIX = 'juntech-ai-shell-';
 const SHELL_CACHE = `${SHELL_CACHE_PREFIX}${BUILD_VERSION}`;
+// Build output has a hash in its name. Other files keep their name, so a new release may have changed them.
+const NEVER_CHANGES = /-[\w-]{8}\.\w+$|\.woff2$/;
 
 function matchShell(url) {
   return caches.match(url, { cacheName: SHELL_CACHE }).catch(() => undefined);
@@ -51,8 +53,15 @@ self.addEventListener('fetch', (event) => {
 
   if (PRECACHE_ASSETS.includes(url.pathname)) {
     // Match by path: the browser may add an Origin header, and icon URLs carry ?v=2.
+    const cached = matchShell(url.pathname);
     event.respondWith(
-      matchShell(url.pathname).then((cached) => cached || fetch(request))
+      NEVER_CHANGES.test(url.pathname)
+        ? cached.then((response) => response || fetch(request))
+        : fetch(request).catch(async (error) => {
+            const response = await cached;
+            if (response) return response;
+            throw error;
+          })
     );
   }
 });

@@ -11,8 +11,12 @@ export interface SanitizedGeminiResult {
   recommendations: string[];
 }
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const INDICATOR_IDS = new Set([
+  'ind-account-threat',
+  'ind-easy-money',
+  'ind-file-bait',
+  'ind-money-request',
   'ind-urgency',
   'ind-credential',
   'ind-malicious-apk',
@@ -159,10 +163,12 @@ ${findings}`;
         ],
         generationConfig: {
           responseMimeType: 'application/json',
-          maxOutputTokens: 450,
+          maxOutputTokens: 1024,
           temperature: 0.2,
         },
       }),
+      // A redirect would carry the key header along to the new address
+      redirect: 'error',
       // The browser stops waiting after 15 seconds, so a longer call only burns server time
       signal: AbortSignal.timeout(14_000),
     });

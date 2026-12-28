@@ -34,7 +34,7 @@ test('sends only risk and recognized indicators from the client through to Gemin
     if (input === '/api/analyze') {
       assert.deepEqual(payload, {
         riskLevel: 'HIGH',
-        indicatorIds: ['ind-urgency', 'ind-credential', 'ind-suspicious-domain'],
+        indicatorIds: ['ind-urgency', 'ind-suspicious-domain', 'ind-credential'],
         language: 'en',
       });
       const response = await handleGeminiAnalyze({ ...payload, text: message }, 'fake-key');
@@ -43,7 +43,7 @@ test('sends only risk and recognized indicators from the client through to Gemin
     sentToGemini = true;
     const body = JSON.stringify(payload);
     assert.match(body, /Risk: HIGH/);
-    assert.match(body, /urgency, credential, suspicious domain/);
+    assert.match(body, /urgency, suspicious domain, credential/);
     assert.doesNotMatch(body, /Act now|OTP 834725|example\.xyz|private-path|private-token/);
     return Response.json({
       candidates: [{ content: { parts: [{ text: JSON.stringify(result) }] } }],
