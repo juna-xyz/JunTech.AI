@@ -6,7 +6,7 @@ import type {
   BlueprintState,
   SkillCategory,
 } from '../../types/index.ts';
-import { createBlueprint } from './presets.ts';
+import { BLUEPRINT_PRESETS, createBlueprint } from './presets.ts';
 
 export const DRAFT_KEY = 'juntech_blueprint_draft';
 const HISTORY_KEY = 'juntech_blueprint_history';
@@ -194,9 +194,14 @@ function describeContent(state: BlueprintState): string {
 /** True while the project still equals the example it started from, so nothing would be lost. */
 function isUntouched(state: BlueprintState): boolean {
   const content = describeContent(state);
-  return (['id', 'en'] as const).some(
-    (lang) => describeContent(createBlueprint(state.presetId, lang)) === content
-  );
+  const former = BLUEPRINT_PRESETS.find(({ id }) => id === state.presetId)?.formerSkillIds;
+  return (['id', 'en'] as const).some((lang) => {
+    const example = createBlueprint(state.presetId, lang);
+    return (
+      describeContent(example) === content ||
+      (former !== undefined && describeContent({ ...example, enabledSkillIds: former }) === content)
+    );
+  });
 }
 
 /**

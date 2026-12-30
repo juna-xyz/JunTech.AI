@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  addToStack,
   isLookInstalled,
   isPackInstalled,
   LOOK_RECIPES,
@@ -10,10 +11,13 @@ import {
   togglePack,
   toggleSkill,
 } from '../src/services/blueprint/catalog.ts';
+import { SKILL_DESCRIPTIONS } from '../src/components/features/blueprint/catalogCopy.ts';
+import { TRANSLATIONS } from '../src/i18n/translations.ts';
 import { compile, toMarkdown } from '../src/services/blueprint/compiler.ts';
 import { createFromExample, createFromIdea, guessPreset, IDEA_EXAMPLES } from '../src/services/blueprint/ideas.ts';
-import { LIBRARY_IDS } from '../src/services/blueprint/libraryIds.ts';
+import { findLibraryId, LIBRARY_IDS } from '../src/services/blueprint/libraryIds.ts';
 import { BLUEPRINT_PRESETS, createBlueprint } from '../src/services/blueprint/presets.ts';
+import { BUILTIN_SKILLS } from '../src/services/blueprint/skills.ts';
 import { LIMITS } from '../src/services/blueprint/storage.ts';
 
 const getPack = (id: string) => {
@@ -22,11 +26,51 @@ const getPack = (id: string) => {
   return pack;
 };
 
-test('catalog has six starters, six looks and six stack packs with unique ids', () => {
-  for (const items of [BLUEPRINT_PRESETS, LOOK_RECIPES, STACK_PACKS]) {
-    assert.equal(items.length, 6);
-    assert.equal(new Set(items.map(({ id }) => id)).size, 6);
+test('catalog has six starters, six looks and eight stack packs with unique ids', () => {
+  for (const [items, count] of [[BLUEPRINT_PRESETS, 6], [LOOK_RECIPES, 6], [STACK_PACKS, 8]] as const) {
+    assert.equal(items.length, count);
+    assert.equal(new Set(items.map(({ id }) => id)).size, count);
   }
+});
+
+test('every built-in skill has a description in both languages', () => {
+  for (const { id } of BUILTIN_SKILLS) {
+    const key = SKILL_DESCRIPTIONS[id];
+    assert.ok(key && TRANSLATIONS.id[key] && TRANSLATIONS.en[key], id);
+  }
+});
+
+test('a plan with CrewAI tells the agent how to turn telemetry off, however CrewAI was added', () => {
+  for (const lang of ['id', 'en'] as const) {
+    const draft = createBlueprint('blank', lang);
+    const getNotes = (state: typeof draft) => toMarkdown(compile(state)).match(/OTEL_SDK_DISABLED=true/g)?.length ?? 0;
+    const byHand = { ...draft, stack: [{ id: 'a', name: 'crewai ', role: '' }] };
+    const bySearch = { ...draft, stack: [{ id: 'b', name: 'Crew AI Docs', role: '', libraryId: '/crewaiinc/crewai' }] };
+    assert.equal(getNotes({ ...draft, ...togglePack(draft, getPack('crewai')) }), 1);
+    assert.equal(getNotes(byHand), 1);
+    assert.equal(getNotes(bySearch), 1);
+    assert.equal(getNotes({ ...byHand, ...togglePack(byHand, getPack('crewai')) }), 1);
+    assert.equal(getNotes(draft), 0);
+  }
+});
+
+test('a generic Anthropic SDK entry never gets the TypeScript docs', () => {
+  assert.equal(findLibraryId('Anthropic SDK'), undefined);
+  assert.equal(findLibraryId('Anthropic TypeScript SDK'), '/anthropics/anthropic-sdk-typescript');
+});
+
+test('a technology picked twice stays one entry, and a verified pick upgrades a manual one', () => {
+  const manual = { id: 'a', name: 'react', role: 'Tampilan toko', version: '18' };
+  const verified = { id: 'b', name: 'React', role: '', libraryId: '/reactjs/react.dev' };
+  assert.deepEqual(addToStack([manual], verified), [{ ...manual, libraryId: '/reactjs/react.dev' }]);
+  assert.deepEqual(addToStack([verified], manual), [verified]);
+  assert.deepEqual(addToStack([verified], { ...verified, id: 'c', name: 'React Docs' }), [verified]);
+  assert.equal(addToStack([verified], { id: 'd', name: 'Vue', role: '' }).length, 2);
+  // Two different libraries can share a title on Context7, so the ID decides.
+  assert.equal(addToStack([verified], { ...verified, id: 'e', libraryId: '/other/react' }).length, 2);
+  // An exact ID further down the list wins over a manual entry with the same name.
+  const mixed = [manual, { ...verified, name: 'React Docs' }];
+  assert.deepEqual(addToStack(mixed, { ...verified, id: 'f' }), mixed);
 });
 
 test('every library ID has the Context7 format, and starters come with theirs', () => {

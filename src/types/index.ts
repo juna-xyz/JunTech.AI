@@ -338,6 +338,10 @@ export interface BlueprintSkill {
   name: string;
   category: SkillCategory;
   isCustom?: boolean;
+  /** GitHub owner/repo the rules were condensed from. Built-in skills only. */
+  source?: string;
+  /** The source is reading material, so there is no skill to install or load. */
+  isGuide?: boolean;
   summary: string;
   rules: string[];
 }

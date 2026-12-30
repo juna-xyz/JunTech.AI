@@ -1,6 +1,9 @@
-/** Context7 library IDs, each looked up on Context7 on 2026-12-29. */
+/** Context7 library IDs, each looked up on Context7 on 2026-12-29 or 2026-12-30. */
 export const LIBRARY_IDS = {
+  'Anthropic TypeScript SDK': '/anthropics/anthropic-sdk-typescript',
   Astro: '/withastro/docs',
+  'Claude Cookbooks': '/anthropics/claude-cookbooks',
+  CrewAI: '/crewaiinc/crewai',
   FastAPI: '/websites/fastapi_tiangolo',
   'Next.js': '/vercel/next.js',
   'Node.js': '/nodejs/node',

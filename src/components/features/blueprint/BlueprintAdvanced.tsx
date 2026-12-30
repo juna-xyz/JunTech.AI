@@ -5,6 +5,7 @@ import type { TranslationKey } from '../../../i18n/translations';
 import type { BlueprintPatch } from '../../../hooks/useBlueprintDraft';
 import { useSettings } from '../../../context/SettingsContext';
 import { AGENT_ADAPTERS } from '../../../services/blueprint/compiler';
+import { getActiveSkills } from '../../../services/blueprint/skills';
 import { LIMITS } from '../../../services/blueprint/storage';
 import { GlossaryTerms, ListField, TextField, ToggleRow } from './BlueprintFields';
 import { BlueprintSkillPicker } from './BlueprintSkillPicker';
@@ -97,7 +98,7 @@ export const BlueprintAdvanced: React.FC<BlueprintAdvancedProps> = ({ draft, key
         title={t('bpPartAgent')}
         state={t('bpPartAgentState')
           .replace('{agent}', AGENT_ADAPTERS[draft.agent].name)
-          .replace('{count}', String(draft.enabledSkillIds.length))}
+          .replace('{count}', String(getActiveSkills(draft).length))}
       >
         <GlossaryTerms
           terms={[

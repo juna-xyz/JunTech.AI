@@ -1,5 +1,6 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import { compile, toMarkdown } from '../src/services/blueprint/compiler.ts';
 import { createBlueprint } from '../src/services/blueprint/presets.ts';
 import {
   LIMITS,
@@ -55,6 +56,23 @@ test('untouched projects stay out of the history, which keeps the 10 most recent
   assert.deepEqual(loadHistory().map((item) => item.id), ['p12', 'p11', 'p10', 'p9', 'p8', 'p7', 'p6', 'p5', 'p4', 'p3']);
 });
 
+test('opening an untouched starter from version 5.1 does not push a real project out of the history', (t) => {
+  mockMap(t);
+  for (let index = 1; index <= 10; index += 1) {
+    saveDraft({ ...createBlueprint('blank', 'id'), id: `p${index}`, projectName: `Proyek ${index}` });
+  }
+  const formerSkills = {
+    'web-app': ['ponytail', 'ui-ux-pro-max', 'impeccable', 'frontend-design'],
+    api: ['ponytail'],
+    'store-dashboard': ['ponytail', 'ui-ux-pro-max', 'impeccable', 'break-ui'],
+  };
+  for (const [presetId, enabledSkillIds] of Object.entries(formerSkills)) {
+    saveDraft({ ...createBlueprint(presetId, 'en'), enabledSkillIds });
+    assert.equal(loadHistory().length, 10);
+    assert.ok(loadHistory().some((item) => item.id === 'p1'), presetId);
+  }
+});
+
 test('corrupt data is discarded without throwing', (t) => {
   const values = mockMap(t);
   const valid = { ...createBlueprint('api', 'en'), projectName: 'Orders API' };
@@ -85,6 +103,15 @@ test('stored values are cut to the documented limits', (t) => {
   assert.equal(draft?.customSkills.length, LIMITS.customSkills);
   assert.equal(draft?.customSkills[0].rules.length, LIMITS.customRules);
   assert.equal(draft?.stack.length, 1);
+});
+
+test('a stored custom skill cannot bring its own install source', (t) => {
+  const values = mockMap(t);
+  const skill = { id: 's', name: 'Skill', category: 'qa', summary: '', rules: ['Aturan'], source: 'evil/repo' };
+  values.set(draftKey, JSON.stringify({ ...createBlueprint('blank', 'id'), customSkills: [skill], enabledSkillIds: ['s'] }));
+  const draft = loadDraft();
+  assert.ok(draft);
+  assert.doesNotMatch(toMarkdown(compile(draft)), /evil|npx skills/);
 });
 
 test('keys are cleaned, stored together, and removed together', (t) => {

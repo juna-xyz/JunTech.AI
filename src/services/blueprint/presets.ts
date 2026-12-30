@@ -13,6 +13,8 @@ export interface BlueprintPreset {
   id: 'web-app' | 'landing' | 'api' | 'agent-cli' | 'store-dashboard' | 'portfolio';
   hasInterface: boolean;
   skillIds: string[];
+  /** The default skills before version 5.2, so a starter opened back then still counts as untouched. */
+  formerSkillIds?: string[];
   content: Record<BlueprintLang, PresetContent>;
 }
 
@@ -32,7 +34,8 @@ export const BLUEPRINT_PRESETS: BlueprintPreset[] = [
   {
     id: 'web-app',
     hasInterface: true,
-    skillIds: ['ponytail', 'ui-ux-pro-max', 'impeccable', 'frontend-design'],
+    skillIds: ['ponytail', 'ui-ux-pro-max', 'impeccable', 'frontend-design', 'security-and-hardening'],
+    formerSkillIds: ['ponytail', 'ui-ux-pro-max', 'impeccable', 'frontend-design'],
     content: {
       id: {
         features: [
@@ -104,7 +107,8 @@ export const BLUEPRINT_PRESETS: BlueprintPreset[] = [
   {
     id: 'api',
     hasInterface: false,
-    skillIds: ['ponytail'],
+    skillIds: ['ponytail', 'test-driven-development', 'api-and-interface-design', 'security-and-hardening'],
+    formerSkillIds: ['ponytail'],
     content: {
       id: {
         features: [
@@ -168,7 +172,8 @@ export const BLUEPRINT_PRESETS: BlueprintPreset[] = [
   {
     id: 'store-dashboard',
     hasInterface: true,
-    skillIds: ['ponytail', 'ui-ux-pro-max', 'impeccable', 'break-ui'],
+    skillIds: ['ponytail', 'ui-ux-pro-max', 'impeccable', 'break-ui', 'security-and-hardening'],
+    formerSkillIds: ['ponytail', 'ui-ux-pro-max', 'impeccable', 'break-ui'],
     content: {
       id: {
         features: [

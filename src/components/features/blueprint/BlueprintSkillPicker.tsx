@@ -1,7 +1,6 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown, Code2, ListChecks, Palette, Trash2, type LucideIcon } from 'lucide-react';
 import type { BlueprintSkill, BlueprintState, SkillCategory } from '../../../types';
-import type { TranslationKey } from '../../../i18n/translations';
 import type { BlueprintPatch } from '../../../hooks/useBlueprintDraft';
 import { useSettings } from '../../../context/SettingsContext';
 import { toggleSkill } from '../../../services/blueprint/catalog';
@@ -10,14 +9,10 @@ import { BUILTIN_SKILLS, SKILL_CATEGORIES } from '../../../services/blueprint/sk
 import { LIMITS } from '../../../services/blueprint/storage';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
-import { SKILL_DESCRIPTIONS } from './catalogCopy';
+import { CATEGORY_LABELS, SKILL_DESCRIPTIONS } from './catalogCopy';
 import { Choice, pressClass, TextField, ToggleRow } from './BlueprintFields';
 
-const CATEGORY_META: Record<SkillCategory, { icon: LucideIcon; label: TranslationKey }> = {
-  engineering: { icon: Code2, label: 'bpCategoryEngineering' },
-  design: { icon: Palette, label: 'bpCategoryDesign' },
-  qa: { icon: ListChecks, label: 'bpCategoryQa' },
-};
+const CATEGORY_ICONS: Record<SkillCategory, LucideIcon> = { engineering: Code2, design: Palette, qa: ListChecks };
 
 const summaryClass = `flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-control py-2 [&::-webkit-details-marker]:hidden`;
 const chevronClass =
@@ -63,7 +58,7 @@ const CustomSkillForm: React.FC<CustomSkillFormProps> = ({ onAdd }) => {
         label={t('bpCustomCategory')}
         value={category}
         onChange={setCategory}
-        options={SKILL_CATEGORIES.map((id) => ({ id, label: t(CATEGORY_META[id].label) }))}
+        options={SKILL_CATEGORIES.map((id) => ({ id, label: t(CATEGORY_LABELS[id]) }))}
       />
       <TextField
         label={t('bpCustomRules')}
@@ -110,7 +105,7 @@ export const BlueprintSkillPicker: React.FC<BlueprintSkillPickerProps> = ({ draf
       <h3 className="text-sm font-semibold text-ink">{t('bpSkills')}</h3>
       <div className="mt-1.5 divide-y divide-hairline border-y border-hairline">
         {SKILL_CATEGORIES.map((category) => {
-          const { icon: Icon, label } = CATEGORY_META[category];
+          const Icon = CATEGORY_ICONS[category];
           const items = skills.filter((skill) => skill.category === category);
           const activeCount = items.filter((skill) => draft.enabledSkillIds.includes(skill.id)).length;
           return (
@@ -119,7 +114,7 @@ export const BlueprintSkillPicker: React.FC<BlueprintSkillPickerProps> = ({ draf
                 <Badge className="gap-1.5">
                   <span className="inline-flex items-center gap-1.5">
                     <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                    {t(label)}
+                    {t(CATEGORY_LABELS[category])}
                   </span>
                 </Badge>
                 <span className="text-sm tabular-nums text-ink-muted">

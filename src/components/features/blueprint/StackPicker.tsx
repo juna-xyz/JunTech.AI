@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react';
 import type { BlueprintStackEntry } from '../../../types';
 import type { TranslationKey } from '../../../i18n/translations';
 import { useSettings } from '../../../context/SettingsContext';
+import { addToStack } from '../../../services/blueprint/catalog';
 import { searchLibraries, type LibraryResult } from '../../../services/blueprint/context7Client';
 import { createId } from '../../../services/blueprint/presets';
 import { LIMITS } from '../../../services/blueprint/storage';
@@ -74,8 +75,9 @@ export const StackPicker: React.FC<StackPickerProps> = ({ stack, userKey, onChan
     const entry: BlueprintStackEntry = option
       ? { id: createId(), name: option.title, role: '', libraryId: option.id }
       : { id: createId(), name, role: '' };
-    onChange([...stack, entry]);
-    setAdded(t('bpStackAdded').replace('{name}', entry.name));
+    const next = addToStack(stack, entry);
+    if (next !== stack) onChange(next);
+    setAdded(t(next === stack ? 'bpStackExists' : 'bpStackAdded').replace('{name}', () => entry.name));
     setQuery('');
     setIsOpen(false);
   };

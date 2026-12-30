@@ -139,6 +139,24 @@ export const STACK_PACKS: StackPack[] = [
       { name: 'Supabase MCP', role: { id: 'Menghubungkan agent ke database', en: 'Connects the agent to the database' } },
     ],
   },
+  {
+    id: 'claude-api',
+    name: 'Claude API',
+    description: { id: 'Untuk fitur AI di server Node.js, seperti chatbot atau ringkasan teks.', en: 'For AI features on a Node.js server, such as a chatbot or text summaries.' },
+    entries: [
+      { name: 'Anthropic TypeScript SDK', role: { id: 'Memanggil model Claude dari server', en: 'Calls Claude models from the server' } },
+      { name: 'Claude Cookbooks', role: { id: 'Contoh kode resmi, hanya untuk dibaca', en: 'Official code examples, for reading only' } },
+    ],
+  },
+  {
+    id: 'crewai',
+    name: 'CrewAI',
+    description: { id: 'Untuk aplikasi Python yang menjalankan beberapa agent AI. Untuk satu agent, biasanya belum perlu.', en: 'For Python apps that run several AI agents. A single agent rarely needs it.' },
+    entries: [
+      { name: 'CrewAI', role: { id: 'Mengatur beberapa agent AI', en: 'Coordinates several AI agents' } },
+      { name: 'Pydantic', role: { id: 'Validasi data', en: 'Data validation' } },
+    ],
+  },
 ];
 
 /** Null means the plan has no room for the item. */
@@ -189,6 +207,18 @@ export function togglePack(state: BlueprintState, pack: StackPack): CatalogPatch
     else stack.push({ id: createId(), name: item.name, role: item.role[state.outputLang], libraryId });
   }
   return stack.length > LIMITS.stack ? null : { stack };
+}
+
+/** Adds a technology once. A verified result gives its library ID to the same technology typed by hand. */
+export function addToStack(stack: BlueprintStackEntry[], entry: BlueprintStackEntry): BlueprintStackEntry[] {
+  if (entry.libraryId && stack.some((item) => item.libraryId === entry.libraryId)) return stack;
+  const index = stack.findIndex(
+    (item) =>
+      !(item.libraryId && entry.libraryId) && item.name.trim().toLowerCase() === entry.name.trim().toLowerCase()
+  );
+  if (index < 0) return [...stack, entry];
+  if (stack[index].libraryId || !entry.libraryId) return stack;
+  return stack.map((item, position) => (position === index ? { ...item, libraryId: entry.libraryId } : item));
 }
 
 export function toggleSkill(state: Pick<BlueprintState, 'enabledSkillIds'>, skillId: string): Partial<BlueprintState> {

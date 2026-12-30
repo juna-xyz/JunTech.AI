@@ -6,7 +6,7 @@ export const Inline: React.FC<{ text: string }> = ({ text }) => (
   <>
     {text.split(/`([^`\n]+)`/).map((part, index) =>
       index % 2 === 1 ? (
-        <code key={index} className="break-all rounded bg-surface-elevated px-1 py-0.5 font-sans font-medium text-ink">
+        <code key={index} className="rounded bg-surface-elevated px-1 py-0.5 font-sans font-medium text-ink [overflow-wrap:anywhere]">
           {part}
         </code>
       ) : (
@@ -54,7 +54,8 @@ export const BlockView: React.FC<{ block: Block }> = ({ block }) => {
     }
     case 'table':
       return (
-        <div className="overflow-x-auto">
+        // Wide tables scroll sideways on phones, so the keyboard has to reach them too.
+        <div role="group" aria-label={block.head.join(', ')} tabIndex={0} className="overflow-x-auto -outline-offset-2">
           <table className="w-full text-left">
             <thead>
               <tr>

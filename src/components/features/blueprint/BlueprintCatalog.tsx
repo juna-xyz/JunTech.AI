@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Plus, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import type { BlueprintState } from '../../../types';
 import { useSettings } from '../../../context/SettingsContext';
 import {
@@ -20,7 +20,9 @@ import { BUILTIN_SKILLS } from '../../../services/blueprint/skills';
 import { Button } from '../../ui/Button';
 import { inputClass, Tabs } from './BlueprintFields';
 import { LookPreview, StarterPreview } from './CatalogPreviews';
-import { SKILL_DESCRIPTIONS, STARTER_COPY } from './catalogCopy';
+import { CatalogSkillList } from './CatalogSkillList';
+import { CATEGORY_LABELS, SKILL_DESCRIPTIONS, STARTER_COPY } from './catalogCopy';
+import { InstallButton } from './InstallButton';
 
 const TAB_LABELS = {
   starters: 'bpCatStarters',
@@ -29,29 +31,6 @@ const TAB_LABELS = {
   skills: 'bpCatSkills',
 } as const;
 const TABS: CatalogTab[] = ['starters', 'looks', 'stacks', 'skills'];
-
-interface InstallButtonProps {
-  name: string;
-  isInstalled: boolean;
-  onClick: () => void;
-}
-
-const InstallButton: React.FC<InstallButtonProps> = ({ name, isInstalled, onClick }) => {
-  const { t } = useSettings();
-  const Icon = isInstalled ? Check : Plus;
-  return (
-    <button
-      type="button"
-      aria-pressed={isInstalled}
-      onClick={onClick}
-      className="pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-hairline-strong bg-surface px-4 text-sm font-semibold text-ink hover:border-control-line hover:bg-surface-elevated aria-pressed:border-brand-border aria-pressed:bg-brand-soft aria-pressed:text-accent"
-    >
-      <Icon className="size-4 shrink-0" aria-hidden="true" />
-      {t(isInstalled ? 'bpInstalled' : 'bpInstall')}
-      <span className="sr-only">{name}</span>
-    </button>
-  );
-};
 
 interface BlueprintCatalogProps {
   draft: BlueprintState | null;
@@ -79,7 +58,9 @@ export const BlueprintCatalog: React.FC<BlueprintCatalogProps> = ({ draft, onSta
     ),
     looks: LOOK_RECIPES.filter((item) => matchesQuery(query, [item.name, item.description[language], item.text[language]])),
     stacks: STACK_PACKS.filter((item) => matchesQuery(query, [item.name, item.description[language], ...item.entries.map(({ name }) => name)])),
-    skills: BUILTIN_SKILLS.filter((item) => matchesQuery(query, [item.name, t(SKILL_DESCRIPTIONS[item.id])])),
+    skills: BUILTIN_SKILLS.filter((item) =>
+      matchesQuery(query, [item.name, item.source ?? '', t(CATEGORY_LABELS[item.category]), t(SKILL_DESCRIPTIONS[item.id])])
+    ),
   };
 
   return (
@@ -178,51 +159,41 @@ export const BlueprintCatalog: React.FC<BlueprintCatalogProps> = ({ draft, onSta
             </ul>
           )}
 
-          {(id === 'stacks' || id === 'skills') && items[id].length > 0 && (
+          {id === 'stacks' && items.stacks.length > 0 && (
             <ul className="divide-y divide-hairline border-y border-hairline-strong">
-              {id === 'stacks' &&
-                items.stacks.map((pack) => {
-                  const isInstalled = draft !== null && isPackInstalled(draft, pack);
-                  return (
-                    <li key={pack.id} className="grid gap-x-8 gap-y-3 py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] md:items-center">
-                      <div>
-                        <h3 className="text-lg font-bold tracking-tight text-ink">{pack.name}</h3>
-                        <p className="text-sm leading-relaxed text-ink-muted">{pack.description[language]}</p>
-                      </div>
-                      <ul className="space-y-1 text-sm">
-                        {pack.entries.map((entry) => (
-                          <li key={entry.name} className="flex flex-wrap items-baseline gap-x-2">
-                            <span className="font-semibold text-ink">{entry.name}</span>
-                            <span className="break-all text-ink-muted">{LIBRARY_IDS[entry.name]}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <InstallButton
-                        name={pack.name}
-                        isInstalled={isInstalled}
-                        onClick={() => toggle(pack.name, isInstalled, (state) => togglePack(state, pack))}
-                      />
-                    </li>
-                  );
-                })}
-              {id === 'skills' &&
-                items.skills.map((skill) => {
-                  const isInstalled = draft?.enabledSkillIds.includes(skill.id) ?? false;
-                  return (
-                    <li key={skill.id} className="flex items-center justify-between gap-4 py-4">
-                      <div className="min-w-0 md:grid md:flex-1 md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] md:items-baseline md:gap-8">
-                        <h3 className="text-lg font-bold tracking-tight text-ink">{skill.name}</h3>
-                        <p className="text-sm leading-relaxed text-ink-muted">{t(SKILL_DESCRIPTIONS[skill.id])}</p>
-                      </div>
-                      <InstallButton
-                        name={skill.name}
-                        isInstalled={isInstalled}
-                        onClick={() => toggle(skill.name, isInstalled, (state) => toggleSkill(state, skill.id))}
-                      />
-                    </li>
-                  );
-                })}
+              {items.stacks.map((pack) => {
+                const isInstalled = draft !== null && isPackInstalled(draft, pack);
+                return (
+                  <li key={pack.id} className="grid gap-x-8 gap-y-3 py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] md:items-center">
+                    <div>
+                      <h3 className="text-lg font-bold tracking-tight text-ink">{pack.name}</h3>
+                      <p className="text-sm leading-relaxed text-ink-muted">{pack.description[language]}</p>
+                    </div>
+                    <ul className="space-y-1 text-sm">
+                      {pack.entries.map((entry) => (
+                        <li key={entry.name} className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="font-semibold text-ink">{entry.name}</span>
+                          <span className="break-all text-ink-muted">{LIBRARY_IDS[entry.name]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <InstallButton
+                      name={pack.name}
+                      isInstalled={isInstalled}
+                      onClick={() => toggle(pack.name, isInstalled, (state) => togglePack(state, pack))}
+                    />
+                  </li>
+                );
+              })}
             </ul>
+          )}
+
+          {id === 'skills' && (
+            <CatalogSkillList
+              skills={items.skills}
+              enabledIds={draft?.enabledSkillIds ?? []}
+              onToggle={(skill, isInstalled) => toggle(skill.name, isInstalled, (state) => toggleSkill(state, skill.id))}
+            />
           )}
         </div>
       ))}

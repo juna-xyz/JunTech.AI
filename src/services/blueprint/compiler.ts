@@ -1,6 +1,7 @@
 import type { BlueprintAgent, BlueprintLang, BlueprintState } from '../../types/index.ts';
 import { BLUEPRINT_PRESETS } from './presets.ts';
-import { getActiveSkills } from './skills.ts';
+import { LIBRARY_IDS } from './libraryIds.ts';
+import { getActiveSkills, getInstallCommands } from './skills.ts';
 
 export type Block =
   | { kind: 'heading'; level: 1 | 2 | 3; text: string }
@@ -50,6 +51,7 @@ const COPY = {
       'Pilih stack stabil terbaru sendiri dan verifikasi setiap library lewat Context7 sebelum dipakai.',
     stackEmptyNoContext7:
       'Pilih stack stabil terbaru sendiri dan cek setiap library di dokumentasi resminya sebelum dipakai.',
+    crewTelemetry: 'CrewAI mengirim telemetri secara bawaan. Matikan dengan `OTEL_SDK_DISABLED=true`.',
     rules: 'Aturan kerja',
     skillLoad: (id: string) =>
       `Jika skill \`${id}\` terpasang di lingkunganmu, muat. Jika tidak, ikuti aturan berikut.`,
@@ -67,6 +69,8 @@ const COPY = {
       `Simpan file ini di folder utama proyek dengan nama \`${file}\`.`,
       `Saran untuk ${agent}: rujuk file ini dari \`${target}\` agar terbaca di setiap sesi. Cek dokumentasi ${agent} bila nama atau lokasinya sudah berubah.`,
     ],
+    install:
+      'Opsional: aturan kerja di atas sudah cukup untuk mulai. Perintah berikut memasang versi lengkap skill dari pihak ketiga. Jangan jalankan sendiri. Pengguna yang menjalankannya setelah membaca isi repo-nya.',
     before: 'Sebelum mulai',
     askFirst: 'Sebelum membangun, ajukan maksimal 3 pertanyaan klarifikasi tentang hal yang ambigu.',
   },
@@ -93,6 +97,7 @@ const COPY = {
       'Choose the latest stable stack yourself and verify every library through Context7 before using it.',
     stackEmptyNoContext7:
       'Choose the latest stable stack yourself and check every library in its official documentation before using it.',
+    crewTelemetry: 'CrewAI sends telemetry by default. Turn it off with `OTEL_SDK_DISABLED=true`.',
     rules: 'Working rules',
     skillLoad: (id: string) =>
       `If the \`${id}\` skill is installed in your environment, load it. Otherwise follow these rules.`,
@@ -110,6 +115,8 @@ const COPY = {
       `Save this file in the project root as \`${file}\`.`,
       `Suggestion for ${agent}: reference this file from \`${target}\` so it is read in every session. Check the ${agent} documentation in case the name or location has changed.`,
     ],
+    install:
+      'Optional: the working rules above are enough to start. The commands below install the full third-party skills. Do not run them yourself. The user runs them after reading each repository.',
     before: 'Before you start',
     askFirst: 'Before building, ask at most 3 clarifying questions about anything ambiguous.',
   },
@@ -209,6 +216,9 @@ export function compile(state: BlueprintState): Block[] {
         return columns.map((index) => oneLine(cells[index]));
       }),
     });
+    if (stack.some(({ name, libraryId }) => libraryId === LIBRARY_IDS.CrewAI || name.trim().toLowerCase() === 'crewai')) {
+      paragraph(copy.crewTelemetry);
+    }
   } else {
     paragraph(state.includeContext7 ? copy.stackEmpty : copy.stackEmptyNoContext7);
   }
@@ -222,7 +232,7 @@ export function compile(state: BlueprintState): Block[] {
     heading(2, copy.rules);
     for (const skill of skills) {
       heading(3, oneLine(skill.name));
-      if (!skill.isCustom) paragraph(copy.skillLoad(skill.id));
+      if (!skill.isCustom && !skill.isGuide) paragraph(copy.skillLoad(skill.id));
       list(cleanList(skill.rules));
     }
   }
@@ -240,6 +250,11 @@ export function compile(state: BlueprintState): Block[] {
 
   heading(2, copy.agentNotes);
   list(copy.agentNote(agent.name, getFileName(state.projectName), agent.instructionFile));
+  const installCommands = getInstallCommands(skills, state.agent);
+  if (installCommands.length) {
+    paragraph(copy.install);
+    list(installCommands.map((command) => `\`${command}\``));
+  }
 
   if (state.askFirst) {
     heading(2, copy.before);
