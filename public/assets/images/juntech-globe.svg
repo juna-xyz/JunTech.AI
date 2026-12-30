@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>JunTech.AI</title>
+  <rect width="64" height="64" rx="14" fill="#101820" />
+  <g stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 12L45.1 17.9L51 32L45.1 46.1L31 52M31 12C40.5 23 40.5 41 31 52M31 32H51" stroke="#79C7E3" />
+    <path d="M31 12A20 20 0 0 0 31 52M31 12C21.5 23 21.5 41 31 52M11 32H31" stroke="#EAF0F4" />
+  </g>
+  <g fill="#79C7E3">
+    <circle cx="45.1" cy="17.9" r="4.5" />
+    <circle cx="51" cy="32" r="4.5" />
+    <circle cx="45.1" cy="46.1" r="4.5" />
+  </g>
+</svg>

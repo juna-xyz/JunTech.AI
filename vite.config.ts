@@ -76,7 +76,7 @@ export default defineConfig(({ mode }) => {
             'fonts/fonts.css',
             'fonts/hanken-grotesk-latin-wght-normal.woff2',
             'fonts/bricolage-grotesque-latin-wght-normal.woff2',
-            'assets/images/juntech-shield.svg',
+            'assets/images/juntech-globe.svg',
             'assets/images/hero-juntech.jpg',
             'assets/icons/apple-touch-icon.png',
             'assets/icons/icon-192.png',

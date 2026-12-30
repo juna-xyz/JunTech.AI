@@ -1,8 +1,9 @@
 import React from 'react';
-import { Moon, ShieldCheck, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import type { ActiveTab, AppPath } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { AppLink } from '../ui/AppLink';
+import { BrandMark } from './BrandMark';
 import { SettingsFaders } from './SettingsFaders';
 import { SettingsModal } from './SettingsModal';
 
@@ -39,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
             className="col-start-1 row-start-1 inline-flex min-h-12 min-w-0 items-center gap-2 justify-self-start rounded-full px-2 font-bold tracking-tight text-ink md:min-h-11"
             aria-label={`JunTech.AI · ${t('navHome')}`}
           >
-            <ShieldCheck className="size-[22px] shrink-0 text-ink" aria-hidden="true" />
+            <BrandMark className="size-6 shrink-0 text-ink" />
             <span className="text-[17px]">JunTech<span className="text-ink-muted">.AI</span></span>
           </AppLink>
 
