@@ -1,107 +1,77 @@
 import React, { useEffect, useRef } from 'react';
 import type { ActiveTab } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
+import { traceGlobe, type View } from './globe';
 import { observeResize } from './observeResize';
 
-/** The side of the globe that faces the visitor, in degrees. */
-interface View {
-  yaw: number;
-  tilt: number;
-  roll: number;
+/** One woven ring: strands that swing around a circle, each a little out of phase with the last. */
+interface Ring {
+  radius: number;
+  depth: number;
+  waves: number;
+  swell: number;
 }
 
-type Vector = readonly [x: number, y: number, z: number];
+interface Plate {
+  rings: Ring[];
+  view: View;
+}
 
 const MORPH_MS = 800;
 const LINE_OPACITY = 0.5;
-const GRID_DEGREES = 10;
-const STEP_DEGREES = 2.5;
+const STRANDS = 14;
+const INKS = ['--color-accent-border', '--color-hairline-strong', '--color-accent-border'];
 
-/** One globe for the whole app. Every area looks at another side of it. */
-const VIEWS: Record<ActiveTab, View> = {
-  home: { yaw: -142, tilt: 24, roll: -16 },
-  blueprint: { yaw: -96, tilt: 40, roll: 12 },
-  cysec: { yaw: -190, tilt: 14, roll: 26 },
-  network: { yaw: -150, tilt: -18, roll: -34 },
+/** Every area has its own engraving in the upper right, and its own side of the globe in the lower left. */
+const PLATES: Record<ActiveTab, Plate> = {
+  home: {
+    rings: [
+      { radius: 0.3, depth: 0.1, waves: 6, swell: 12 },
+      { radius: 0.62, depth: 0.12, waves: 12, swell: 6 },
+      { radius: 0.93, depth: 0.07, waves: 24, swell: 8 },
+    ],
+    view: { yaw: 38, tilt: 24, roll: -16 },
+  },
+  blueprint: {
+    rings: [
+      { radius: 0.26, depth: 0.16, waves: 4, swell: 4 },
+      { radius: 0.62, depth: 0.14, waves: 8, swell: 16 },
+      { radius: 0.93, depth: 0.07, waves: 32, swell: 4 },
+    ],
+    view: { yaw: 84, tilt: 40, roll: 12 },
+  },
+  cysec: {
+    rings: [
+      { radius: 0.34, depth: 0.05, waves: 18, swell: 6 },
+      { radius: 0.6, depth: 0.15, waves: 9, swell: 9 },
+      { radius: 0.92, depth: 0.08, waves: 18, swell: 3 },
+    ],
+    view: { yaw: -10, tilt: 14, roll: 26 },
+  },
+  network: {
+    rings: [
+      { radius: 0.24, depth: 0.12, waves: 5, swell: 10 },
+      { radius: 0.58, depth: 0.1, waves: 20, swell: 5 },
+      { radius: 0.9, depth: 0.1, waves: 10, swell: 20 },
+    ],
+    view: { yaw: 30, tilt: -18, roll: -34 },
+  },
 };
 
-const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
-const range = (from: number, to: number, step: number) =>
-  Array.from({ length: Math.round((to - from) / step) + 1 }, (_, index) => from + index * step);
-
-/** A place on a globe with radius 1. */
-function toVector(latitude: number, longitude: number): Vector {
-  const [lat, lon] = [toRadians(latitude), toRadians(longitude)];
-  return [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
-}
-
-// Only every third meridian reaches the poles, as on a printed globe, so they do not clump there.
-const MERIDIANS = range(-180, 180 - GRID_DEGREES, GRID_DEGREES).map((lon) => {
-  const end = lon % (GRID_DEGREES * 3) === 0 ? 90 : 90 - GRID_DEGREES;
-  return range(-end, end, STEP_DEGREES).map((lat) => toVector(lat, lon));
-});
-const PARALLELS = range(GRID_DEGREES - 90, 90 - GRID_DEGREES, GRID_DEGREES).map((lat) =>
-  range(-180, 180, STEP_DEGREES).map((lon) => toVector(lat, lon))
-);
-
-const JAKARTA = toVector(-6.2, 106.8);
-const TOKYO = toVector(35.7, 139.7);
-const SYDNEY = toVector(-33.9, 151.2);
-const MUMBAI = toVector(19.1, 72.9);
-const NAIROBI = toVector(-1.3, 36.8);
-const FRANKFURT = toVector(50.1, 8.7);
-const NEW_YORK = toVector(40.7, -74);
-const SAO_PAULO = toVector(-23.6, -46.6);
-const CITIES = [JAKARTA, TOKYO, SYDNEY, MUMBAI, NAIROBI, FRANKFURT, NEW_YORK, SAO_PAULO];
-
-/** The shortest way over the surface: a straight line between two cities, pushed out to the sphere. */
-const LINKS = [
-  [JAKARTA, TOKYO],
-  [JAKARTA, SYDNEY],
-  [JAKARTA, MUMBAI],
-  [MUMBAI, NAIROBI],
-  [MUMBAI, FRANKFURT],
-  [FRANKFURT, NEW_YORK],
-  [NEW_YORK, SAO_PAULO],
-].map(([from, to]) =>
-  range(0, 1, 0.05).map((progress): Vector => {
-    const [x, y, z] = [0, 1, 2].map((axis) => from[axis] + (to[axis] - from[axis]) * progress);
-    const length = Math.hypot(x, y, z);
-    return [x / length, y / length, z / length];
-  })
-);
-
-/** Turns the globe and flattens it as seen from far away. A negative depth is on the far side. */
-function createProjection({ yaw, tilt, roll }: View, centerX: number, centerY: number, radius: number) {
-  const [yawSin, tiltSin, rollSin] = [yaw, tilt, roll].map((angle) => Math.sin(toRadians(angle)));
-  const [yawCos, tiltCos, rollCos] = [yaw, tilt, roll].map((angle) => Math.cos(toRadians(angle)));
-  return ([x, y, z]: Vector) => {
-    const turnedX = x * yawCos + z * yawSin;
-    const turnedZ = z * yawCos - x * yawSin;
-    const tiltedY = y * tiltCos - turnedZ * tiltSin;
-    return {
-      x: centerX + (turnedX * rollCos - tiltedY * rollSin) * radius,
-      y: centerY - (turnedX * rollSin + tiltedY * rollCos) * radius,
-      depth: y * tiltSin + turnedZ * tiltCos,
-    };
-  };
-}
-
-type Projection = ReturnType<typeof createProjection>;
-
-/** Adds the part of each line that is on the near side. */
-function traceLines(path: Path2D, lines: Vector[][], project: Projection) {
-  for (const line of lines) {
-    let isDrawing = false;
-    for (const vector of line) {
-      const { x, y, depth } = project(vector);
-      if (depth >= 0) path[isDrawing ? 'lineTo' : 'moveTo'](x, y);
-      isDrawing = depth >= 0;
+/** The left half of a ring. The right half would be past the edge of the screen. */
+function traceRing(path: Path2D, ring: Ring, x: number, y: number, size: number, steps: number) {
+  for (let strand = 0; strand < STRANDS; strand += 1) {
+    const phase = (strand / STRANDS) * Math.PI * 2;
+    for (let step = 0; step <= steps; step += 1) {
+      const angle = Math.PI * (0.5 + step / steps);
+      const swing = ring.depth * (0.62 + 0.38 * Math.cos(ring.swell * angle)) * Math.sin(ring.waves * angle + phase);
+      const distance = size * (ring.radius + swing);
+      path[step === 0 ? 'moveTo' : 'lineTo'](x + Math.cos(angle) * distance, y + Math.sin(angle) * distance);
     }
   }
 }
 
-function drawGlobes(canvas: HTMLCanvasElement, view: View) {
+function drawPlate(canvas: HTMLCanvasElement, { rings, view }: Plate, isMoving: boolean) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const { clientWidth: width, clientHeight: height } = canvas;
@@ -113,28 +83,19 @@ function drawGlobes(canvas: HTMLCanvasElement, view: View) {
   context.clearRect(0, 0, width, height);
   context.lineWidth = 0.75;
 
-  const radius = Math.min(Math.max(width * 0.29, 210), 560);
-  const parallels = new Path2D();
-  const lines = new Path2D();
-  const cities = new Path2D();
-  const addGlobe = (globeView: View, centerX: number, centerY: number, size: number) => {
-    const project = createProjection(globeView, centerX, centerY, size);
-    traceLines(parallels, PARALLELS, project);
-    traceLines(lines, [...MERIDIANS, ...LINKS], project);
-    lines.moveTo(centerX + size, centerY);
-    lines.arc(centerX, centerY, size, 0, Math.PI * 2);
-    for (const city of CITIES) {
-      const { x, y, depth } = project(city);
-      if (depth < 0) continue;
-      cities.moveTo(x, y);
-      cities.arc(x, y, 2.5, 0, Math.PI * 2);
-    }
-  };
-  addGlobe(view, width, height * 0.32, radius);
-  // The lower corner shows the other half of the same globe.
-  addGlobe({ ...view, yaw: view.yaw + 180 }, 0, height, radius * 0.85);
-
   const styles = getComputedStyle(canvas);
+  context.globalAlpha = LINE_OPACITY;
+  const size = Math.min(Math.max(width * 0.4, 250), 640);
+  rings.forEach((ring, index) => {
+    // One path for all strands, so crossings do not get darker than the lines.
+    const strands = new Path2D();
+    traceRing(strands, ring, width, height * 0.18, size, isMoving ? 160 : 360);
+    context.strokeStyle = styles.getPropertyValue(INKS[index]);
+    context.stroke(strands);
+  });
+
+  const radius = Math.min(Math.max(width * 0.29, 210), 560) * 0.85;
+  const { parallels, lines, cities } = traceGlobe(view, 0, height, radius);
   // Each layer first clears what is under it. Stacked lines would be too strong behind text.
   const paint = (method: 'stroke' | 'fill', path: Path2D, token: string) => {
     context.globalCompositeOperation = 'destination-out';
@@ -151,31 +112,46 @@ function drawGlobes(canvas: HTMLCanvasElement, view: View) {
   paint('fill', cities, '--color-accent-border');
 }
 
-/** A thin wireframe globe. It turns to another side when the area changes, then stands still. */
+/** Guilloche lines and a wireframe globe. Both change once when the area changes, then stand still. */
 export const EngravedBackground: React.FC<{ tab: ActiveTab }> = ({ tab }) => {
   const { theme, reducedMotion } = useSettings();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const shownRef = useRef(VIEWS[tab]);
+  const shownRef = useRef(PLATES[tab]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const from = shownRef.current;
-    const target = VIEWS[tab];
+    const target = PLATES[tab];
     const start = performance.now();
 
     const morph = (time: number) => {
       const progress = reducedMotion || from === target ? 1 : Math.min(Math.max(time - start, 0) / MORPH_MS, 1);
       const eased = 1 - (1 - progress) ** 4;
-      const mix = (key: keyof View) => from[key] + (target[key] - from[key]) * eased;
-      shownRef.current = progress === 1 ? target : { yaw: mix('yaw'), tilt: mix('tilt'), roll: mix('roll') };
-      drawGlobes(canvas, shownRef.current);
+      const mix = (before: number, after: number) => before + (after - before) * eased;
+      shownRef.current =
+        progress === 1
+          ? target
+          : {
+              rings: target.rings.map((ring, index) => ({
+                radius: mix(from.rings[index].radius, ring.radius),
+                depth: mix(from.rings[index].depth, ring.depth),
+                waves: mix(from.rings[index].waves, ring.waves),
+                swell: mix(from.rings[index].swell, ring.swell),
+              })),
+              view: {
+                yaw: mix(from.view.yaw, target.view.yaw),
+                tilt: mix(from.view.tilt, target.view.tilt),
+                roll: mix(from.view.roll, target.view.roll),
+              },
+            };
+      drawPlate(canvas, shownRef.current, progress < 1);
       if (progress < 1) frame = requestAnimationFrame(morph);
     };
     // One frame later, because the theme class on <html> changes after this effect.
     let frame = requestAnimationFrame(morph);
 
-    const stopObserving = observeResize(canvas, () => drawGlobes(canvas, shownRef.current));
+    const stopObserving = observeResize(canvas, () => drawPlate(canvas, shownRef.current, false));
     return () => {
       cancelAnimationFrame(frame);
       stopObserving();
