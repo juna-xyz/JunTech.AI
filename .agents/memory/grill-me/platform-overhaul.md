@@ -106,5 +106,6 @@ Permintaan user sudah merinci desain dan alur rilisnya, jadi checkpoint desain d
 | Hero saat diam | Simpul mesh tampil tanpa garis, di grid 40px yang sama | Perangkat sentuh tidak punya mesh, dan mesh kosong saat kursor pergi |
 | Eyebrow monospace | Satu pengecualian dari aturan `font-mono`, atas permintaan user | Pembaca layar menerima kalimat biasa, bukan perintahnya |
 | Garis latar (5.3.1) | Wireframe globe menggantikan guilloche. Tiap area memutar globe yang sama ke sisi lain | Permintaan user, dan senada dengan logo globe |
+| Garis latar (5.3.2) | Guilloche kembali di kanan atas, globe tetap di kiri bawah. Perhitungan globe pindah ke `globe.ts` | Permintaan user. Satu berkas akan melewati batas 250 baris |
 | Persilangan garis (5.3.1) | Setiap lapisan menghapus garis di bawahnya sebelum digambar | Opasitas yang menumpuk menurunkan kontras teks di tema gelap sampai 3,06:1 |
 | Resize canvas | Menunggu 150 ms, dan ukuran awal tidak digambar dua kali | Menggeser jendela dulu menggambar ulang di setiap frame |
