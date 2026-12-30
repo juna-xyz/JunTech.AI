@@ -78,3 +78,17 @@ Plan itu berisi spesifikasi, peta layar, dan arah desain yang ditulis user, jadi
 | Key API di beberapa tab | Dibaca ulang saat tab lain mengubahnya, dan pesan gagal terikat ke key yang dipakai | Key yang sudah dihapus tidak boleh terus dipakai |
 | Markdown Blueprint | Teks pengguna tidak bisa membuka judul, garis, tabel, atau blok kode baru | Struktur berkas dibaca agent AI, jadi tidak boleh berubah karena isi teks |
 
+
+## Revisi 5.2: skill dari repo pilihan (2026-12-30)
+
+| Topik | Keputusan | Alasan |
+| :--- | :--- | :--- |
+| Sumber skill | 4 dari `obra/superpowers`, 4 dari `addyosmani/agent-skills`, 1 panduan dari `karpathy/autoresearch`, 1 dari `anthropics/claude-cookbooks` | Dipilih yang mengubah cara agent bekerja. Yang isinya sudah dicakup Blueprint atau skill lama dilewati |
+| Isi aturan | Ditulis ulang dengan kalimat sendiri, 5 sampai 7 aturan per skill | File tetap ringkas, dan `autoresearch` tidak punya lisensi |
+| `isGuide` | Dua panduan tidak punya perintah pasang | Repo sumbernya bukan skill yang bisa dipasang |
+| CrewAI | Hanya paket teknologi, bukan skill. File rencana menyebut `OTEL_SDK_DISABLED=true` setiap kali CrewAI ada di stack, dari mana pun asalnya | Berguna untuk produk Python multi-agent saja, dan telemetrinya aktif sejak awal |
+| Perintah pasang | Satu perintah per repo, ditulis untuk dijalankan pengguna, bukan agent | CLI `skills` memasang tanpa bertanya bila dijalankan agent. Tiap perintah diuji di folder terpisah dengan versi 1.13.1 |
+| Starter | Aplikasi web, API, dan dashboard toko membawa Security Hardening. API juga membawa Test-Driven Development dan API Design | Ketiganya menerima data pengguna, tetapi sebelumnya tidak punya aturan keamanan |
+| Teknologi dobel | `addToStack` membandingkan ID Context7, atau nama bila salah satunya tanpa ID | Teknologi yang sama bisa masuk dua kali lewat pencarian |
+
+Draft starter dari versi 5.1 yang belum diubah tetap dianggap contoh lewat `formerSkillIds`. Tanpa itu, draft tersebut masuk ke "Terakhir" dan bisa menggeser proyek tertua yang asli.

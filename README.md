@@ -9,7 +9,7 @@
   <strong><a href="https://juntech-ai.vercel.app">Buka juntech-ai.vercel.app</a></strong>
 </p>
 
-<p align="center">Gratis · Tanpa akun · Bahasa Indonesia dan Inggris · Versi 5.1</p>
+<p align="center">Gratis · Tanpa akun · Bahasa Indonesia dan Inggris · Versi 5.2</p>
 
 ![Beranda JunTech.AI dengan pita berita teknologi dan panel yang bisa langsung dicoba](docs/screenshots/home.png)
 
@@ -23,7 +23,8 @@ JunTech.AI adalah tempat belajar teknologi yang bisa langsung dicoba di browser.
 
 Tulis idemu seperti bercerita ke teman, lalu jawab tiga pertanyaan singkat. Hasilnya satu file rencana `.md` dan satu prompt yang siap ditempel ke Claude Code, Antigravity, Cursor, atau Codex.
 
-- Katalog starter, gaya tampilan, teknologi, dan skill yang tinggal dipasang.
+- Katalog starter, gaya tampilan, teknologi, dan 19 skill yang tinggal dipasang, mulai dari menulis tes sampai keamanan dan rilis.
+- Aturan tiap skill langsung masuk ke file rencana. Versi lengkapnya bisa kamu pasang sendiri dengan perintah yang disertakan.
 - Semua bagian bisa diisi manual tanpa API key. AI hanya membantu kalau kamu memintanya.
 - Dokumentasi teknologi dicari lewat Context7, supaya agent AI tidak menebak dari ingatan lama.
 
@@ -91,7 +92,7 @@ React 18, TypeScript, Vite, dan Tailwind CSS, tanpa database. Hosting di Vercel.
 | `server/` dan `api/` | Penghubung ke Gemini, Context7, dan berita. Hanya di sini API key dibaca |
 | `tests/` | Unit test, dijalankan dengan `pnpm test` |
 
-Menambah endpoint berarti mengubah tiga tempat: `server/`, `api/`, dan middleware di `vite.config.ts`. Aturan warna, font, dan tampilan ada di [`DESIGN.md`](DESIGN.md).
+Menambah endpoint berarti mengubah tiga tempat: `server/`, `api/`, dan daftar rute di `vite.config.ts`. Aturan warna, font, dan tampilan ada di [`DESIGN.md`](DESIGN.md).
 
 **Alur kerja:** kerjakan di `dev`, pastikan `pnpm test` dan `pnpm build` lulus, lalu gabungkan ke `main`. Setiap push ke `main` otomatis tayang di Vercel.
 
@@ -99,6 +100,7 @@ Menambah endpoint berarti mengubah tiga tempat: `server/`, `api/`, dan middlewar
 
 | Versi | Tanggal | Yang berubah |
 | :--- | :--- | :--- |
+| **5.2** | 30 Des 2026 | Katalog **Blueprint** bertambah 10 skill (dari Superpowers, Agent Skills, autoresearch, dan Claude Cookbooks) serta paket Claude API dan CrewAI. File rencana memuat perintah pasang skill opsional. Teknologi tidak bisa tercatat dobel, dan tiga starter kini membawa aturan keamanan. |
 | **5.1** | 29 Des 2026 | Latar belakang berukir dan tombol pengaturan baru. Audit menyeluruh: deteksi penipuan dan tautan palsu lebih teliti, cek QRIS mengenali biaya tambahan, sensor rahasia konfigurasi lebih lengkap, lab CLI menerima lebih banyak cara benar, dan jatah Gemini punya batas harian. |
 | **5.0** | 29 Des 2026 | Beranda baru untuk tiga bagian: **Blueprint**, **CySec**, dan **Network**. Blueprint punya katalog dan ringkasan rencana. Network hadir dengan materi, enam lab CLI, kalkulator subnet, dan pemeriksa konfigurasi. Alamat lama tetap bisa dibuka. |
 | **4.1** | 27 Des 2026 | Tema baru **Ink & Glacier** (terang) dan **Slate & Glacier** (gelap), warna risiko yang lebih mudah dibedakan, dan ikon aplikasi baru. |
