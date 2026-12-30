@@ -9,7 +9,7 @@
   <strong><a href="https://juntech-ai.vercel.app">Buka juntech-ai.vercel.app</a></strong>
 </p>
 
-<p align="center">Gratis · Tanpa akun · Bahasa Indonesia dan Inggris · Versi 5.3.1</p>
+<p align="center">Gratis · Tanpa akun · Bahasa Indonesia dan Inggris · Versi 5.3.2</p>
 
 ![Beranda JunTech.AI dengan pita berita teknologi dan panel yang bisa langsung dicoba](docs/screenshots/home.png)
 
@@ -100,6 +100,7 @@ Menambah endpoint berarti mengubah tiga tempat: `server/`, `api/`, dan daftar ru
 
 | Versi | Tanggal | Yang berubah |
 | :--- | :--- | :--- |
+| **5.3.2** | 30 Des 2026 | Garis gelombang kembali di kanan atas, dan globe bumi tetap di kiri bawah. |
 | **5.3.1** | 30 Des 2026 | Garis latar belakang sekarang berbentuk globe bumi, dan berputar ke sisi lain setiap kali pindah bagian. |
 | **5.3** | 30 Des 2026 | Logo baru berbentuk globe jaringan. Latar belakang bernuansa terminal di setiap bagian, dan beranda punya tiga tombol langsung ke Blueprint, CySec, dan Network. Ticker berita lebih nyaman dibaca di HP. |
 | **5.2** | 30 Des 2026 | Katalog **Blueprint** bertambah 10 skill (dari Superpowers, Agent Skills, autoresearch, dan Claude Cookbooks) serta paket Claude API dan CrewAI. File rencana memuat perintah pasang skill opsional. Teknologi tidak bisa tercatat dobel, dan tiga starter kini membawa aturan keamanan. |
