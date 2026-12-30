@@ -25,13 +25,15 @@ Modern industrial and editorial: warm architectural paper in light mode, industr
 ### Signature Elements
 
 - **Engraved background (`EngravedBackground`):** guilloche lines, the pattern that proves a banknote or certificate is genuine. Home, Blueprint, CySec, and Network each have their own engraving, and it morphs once when the area changes. It stands still otherwise. Text placed directly on the canvas uses `ink-muted` or stronger, which keeps at least 4.5:1 even on top of a line.
+- **Terminal backdrop (`TerminalBackdrop`):** short, faint sessions in the two corners the engraving leaves empty, different for each area. It is static CSS text, never a canvas or an animation. Text never passes over the top corner. It can pass over the bottom one below 1440px, where 0.16 is the highest opacity that still keeps 4.5:1. Commands must be real and must not open a suspicious link.
+- **Network globe (`BrandMark`):** half globe, half network of nodes and links. `BrandMark.tsx` and `public/assets/images/juntech-globe.svg` hold the same shapes, and `tests/brand.test.ts` checks that. The PNG icons are the same SVG without rounded corners.
 - **Settings faders (`SettingsFaders`):** the three knobs in the header button show the real language, theme, and motion settings. The options in the settings panel sit on the same side as the knobs, so keep that order when adding one.
 
 ### Selective Accent Discipline
 
 - **Glacier is for:** primary buttons (`cta`), active navigation and tabs, focus rings, interactive links, selected options, and live indicators such as the QRIS scan line, the loading spinner, and the quiz progress bar.
 - **Keep neutral (`ink`, `ink-muted`, `surface`):** passive icons, step and section numbers, labels, informational boxes, and card backgrounds.
-- The hero `<h1>` uses a single ink color. The header logo is an outline shield in `text-ink` with no filled box, and `.AI` in the wordmark uses `text-ink-muted`.
+- The hero `<h1>` uses a single ink color. The header logo is the outline network globe in `text-ink` with no filled box, and `.AI` in the wordmark uses `text-ink-muted`.
 - Text on `--color-cta` always uses `text-cta-ink`, never `text-white`.
 
 ## 3. Design Tokens
@@ -73,7 +75,7 @@ Use semantic tokens across components rather than scattering raw color values. M
 ## 4. Typography and Layout
 
 - Use Bricolage Grotesque for H1 and H2, and Hanken Grotesk for body copy, controls, and smaller headings. Both variable fonts are hosted locally.
-- Reserve the monospace stack for highlighted trigger tokens, URLs, and `.apk` filenames.
+- Reserve the monospace stack for highlighted trigger tokens, URLs, `.apk` filenames, code and terminals, and the one command line above the Home heading. Screen readers get a plain sentence instead of that command.
 - Body copy uses plain Indonesian (or English when toggled), avoiding unexplained security jargon.
 - Desktop uses a centered `max-w-7xl` container. The dashboard hero uses a 7:5 split, the Analyzer and QRIS workbenches use a 5:7 split, and the Quiz gives the scenario 2.2 times the width of the progress sidebar.
 - Mobile (`390px` and down): single-column responsive stacking, ≥40–44px touch targets, quick theme/language controls, and zero horizontal overflow.
