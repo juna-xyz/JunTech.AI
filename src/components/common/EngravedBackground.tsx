@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import type { ActiveTab } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
+import { observeResize } from './observeResize';
 
 /** One woven ring: strands that swing around a circle, each a little out of phase with the last. */
 interface Ring {
@@ -110,11 +111,10 @@ export const EngravedBackground: React.FC<{ tab: ActiveTab }> = ({ tab }) => {
     // One frame later, because the theme class on <html> changes after this effect.
     let frame = requestAnimationFrame(morph);
 
-    const observer = new ResizeObserver(() => drawPlates(canvas, shownRef.current, false));
-    observer.observe(canvas);
+    const stopObserving = observeResize(canvas, () => drawPlates(canvas, shownRef.current, false));
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      stopObserving();
     };
   }, [tab, theme, reducedMotion]);
 
@@ -122,7 +122,7 @@ export const EngravedBackground: React.FC<{ tab: ActiveTab }> = ({ tab }) => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="engraving pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh w-full"
+      className="backdrop pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh w-full"
     />
   );
 };

@@ -312,9 +312,80 @@
   animation: cgModalIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Terminal text in the corners. It fades out toward the content. */
+.terminal-text {
+  position: absolute;
+  z-index: -10;
+  overflow: hidden;
+  color: var(--color-control-line);
+  font: 0.8125rem/1.8 "JetBrains Mono", ui-monospace, monospace;
+  pointer-events: none;
+  white-space: pre;
+}
+
+.terminal-text::before {
+  content: attr(data-code);
+}
+
+/* As wide as the space beside the centered hero or tabs, which is too narrow to use on a tablet. */
+.terminal-top {
+  display: none;
+  top: 6.25rem;
+  left: 1.5rem;
+  width: min(calc(50vw - 21.5rem), 24rem);
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(to right, #000 45%, transparent);
+  mask-image: linear-gradient(to right, #000 45%, transparent);
+}
+
+/* Beside the content on wide screens. On smaller ones text scrolls over it, and 0.16 is the most that
+   still leaves that text 4.5:1 where a line of the engraving crosses. */
+.terminal-bottom {
+  right: 0;
+  bottom: 1.5rem;
+  width: 6.5rem;
+  font-size: 0.75rem;
+  opacity: 0.16;
+}
+
+/* Phones have no free side, so they keep four lines at the very bottom. */
+@media (max-width: 767px) {
+  .terminal-bottom { bottom: 0.5rem; max-height: 7.2em; }
+}
+
+@media (min-width: 1024px) {
+  .terminal-top { display: block; }
+}
+
+@media (min-width: 1440px) {
+  .terminal-bottom { opacity: 0.3; }
+}
+
+/* The hero mesh at rest: only its nodes, on the same 40px grid. They stay out of the heading,
+   and out of the terminal text on wide screens. */
+.hero-nodes {
+  --fade: linear-gradient(to right, #000, transparent 24%, transparent 76%, #000);
+  background-image: radial-gradient(circle, var(--color-control-line) 1.25px, transparent 1.75px);
+  background-position: -20px -20px;
+  background-size: 40px 40px;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+  opacity: 0.55;
+}
+
+@media (min-width: 1024px) {
+  .hero-nodes {
+    --fade: linear-gradient(to right, transparent 17%, #000 24%, transparent 32%, transparent 68%, #000 76%);
+  }
+}
+
 /* Home news ticker: the track holds two identical groups, so moving it by half loops without a seam. */
 .ticker-band {
-  transform: rotate(-1.2deg);
+  transform: rotate(-0.7deg);
+}
+
+@media (min-width: 640px) {
+  .ticker-band { transform: rotate(-1.2deg); }
 }
 
 .ticker-track {
@@ -356,7 +427,7 @@
 .reduced-motion .ticker-clone { display: none; }
 
 @media (prefers-contrast: more) {
-  .engraving { display: none; }
+  .backdrop { display: none; }
 
   :root,
   .dark {

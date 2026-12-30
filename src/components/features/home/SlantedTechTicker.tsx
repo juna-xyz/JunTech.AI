@@ -71,7 +71,7 @@ export const SlantedTechTicker: React.FC = () => {
     : null;
 
   return (
-    <div className="overflow-x-clip pb-8 pt-6">
+    <div className="overflow-x-clip pb-10 pt-7 sm:pb-8 sm:pt-6">
       {/* Slightly wider than the page, so the rotation never exposes a corner. */}
       <div className="ticker-band -mx-2 border-y border-hairline-strong bg-surface px-2">
         <div
@@ -93,7 +93,7 @@ export const SlantedTechTicker: React.FC = () => {
         </div>
       </div>
 
-      <p className="mx-auto mt-5 flex w-full max-w-7xl flex-wrap justify-end gap-x-3 px-4 text-right text-xs leading-relaxed text-ink-muted sm:mt-3 sm:px-6 lg:px-8">
+      <p className="mx-auto mt-4 flex w-full max-w-7xl flex-wrap justify-center gap-x-3 px-4 text-center text-xs leading-relaxed text-ink-muted sm:mt-3 sm:justify-end sm:text-right sm:px-6 lg:px-8">
         <span>{t(feed && !feed.available ? 'tickerFallback' : 'tickerSources')}</span>
         {updatedTime && <span>{t('tickerUpdated').replace('{time}', updatedTime)}</span>}
       </p>
