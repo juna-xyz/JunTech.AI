@@ -5,6 +5,7 @@ import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
 import { ScreenErrorBoundary } from './components/common/ScreenErrorBoundary';
 import { ScreenSkeleton } from './components/common/ScreenSkeleton';
+import { TerminalBackdrop } from './components/common/TerminalBackdrop';
 import { HomeHubScreen } from './components/features/home/HomeHubScreen';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { saveDraft } from './services/blueprint/storage';
@@ -59,6 +60,7 @@ export const AppContent: React.FC = () => {
   return (
     <div className="relative isolate flex min-h-dvh flex-col bg-canvas text-ink">
       <EngravedBackground tab={route.tab} />
+      <TerminalBackdrop tab={route.tab} />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-control focus:bg-cta focus:text-cta-ink focus:font-semibold"

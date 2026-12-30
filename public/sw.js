@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (PRECACHE_ASSETS.includes(url.pathname)) {
-    // Match by path: the browser may add an Origin header, and icon URLs carry ?v=2.
+    // Match by path: the browser may add an Origin header, and icon URLs carry ?v=3.
     const cached = matchShell(url.pathname);
     event.respondWith(
       NEVER_CHANGES.test(url.pathname)

@@ -92,3 +92,17 @@ Plan itu berisi spesifikasi, peta layar, dan arah desain yang ditulis user, jadi
 | Teknologi dobel | `addToStack` membandingkan ID Context7, atau nama bila salah satunya tanpa ID | Teknologi yang sama bisa masuk dua kali lewat pencarian |
 
 Draft starter dari versi 5.1 yang belum diubah tetap dianggap contoh lewat `formerSkillIds`. Tanpa itu, draft tersebut masuk ke "Terakhir" dan bisa menggeser proyek tertua yang asli.
+
+## Revisi 5.3: logo, latar belakang, dan hero (2026-12-30)
+
+Permintaan user sudah merinci desain dan alur rilisnya, jadi checkpoint desain dan Stitch tidak diulang.
+
+| Topik | Keputusan | Alasan |
+| :--- | :--- | :--- |
+| Logo | Separuh globe, separuh jaringan dengan tiga simpul. Berkas berganti nama menjadi `juntech-globe.svg` | Dari 16 opsi yang dirender, ini yang paling cepat terbaca sebagai globe di 16px sampai 512px |
+| Bentuk ganda | `BrandMark.tsx` menyalin bentuk SVG, dijaga `tests/brand.test.ts` | Logo header harus mengikuti `text-ink`, dan itu tidak bisa lewat `<img>` |
+| Latar terminal | Teks CSS statis di dua pojok yang tidak diisi ukiran, bukan canvas kedua | Tidak ada kerja saat diam, tajam di semua layar, dan tidak menambah memori canvas |
+| Kontras latar | Pojok atas 0,3 karena tidak pernah dilewati teks. Pojok bawah 0,16 di bawah 1440px | Diukur per piksel di bawah setiap teks. Nilai 0,2 sudah turun ke 4,35:1 saat bertemu garis ukiran |
+| Hero saat diam | Simpul mesh tampil tanpa garis, di grid 40px yang sama | Perangkat sentuh tidak punya mesh, dan mesh kosong saat kursor pergi |
+| Eyebrow monospace | Satu pengecualian dari aturan `font-mono`, atas permintaan user | Pembaca layar menerima kalimat biasa, bukan perintahnya |
+| Resize canvas | Menunggu 150 ms, dan ukuran awal tidak digambar dua kali | Menggeser jendela dulu menggambar ulang di setiap frame |

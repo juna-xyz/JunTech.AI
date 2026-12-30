@@ -36,7 +36,9 @@ export const TRANSLATIONS = {
 
     // Home hub
     hubHeading: 'Belajar teknologi, pakai AI, tetap aman.',
-    hubLead: 'Susun rencana aplikasi, periksa pesan mencurigakan, dan berlatih jaringan komputer. Gratis di browser, tanpa membuat akun.',
+    hubEyebrow: 'Utamanya berjalan di perangkatmu, tanpa akun.',
+    hubLead: 'Susun rencana aplikasi, cek pesan mencurigakan, dan latihan jaringan. Gratis, langsung di browser.',
+    hubQuickLinks: 'Langsung ke bagian',
     hubBlueprintDesc: 'Tulis idemu, dapatkan rencana yang bisa langsung dikerjakan agent AI.',
     hubBlueprintCta: 'Buka Blueprint',
     hubCysecDesc: 'Cek pesan, tautan, dan kode QR sebelum mengeklik atau membayar.',
@@ -743,7 +745,9 @@ export const TRANSLATIONS = {
 
     // Home hub
     hubHeading: 'Learn tech, use AI, stay safe.',
-    hubLead: 'Plan an app, check suspicious messages, and practice computer networking. Free in your browser, no account needed.',
+    hubEyebrow: 'Runs mainly on your device, no account needed.',
+    hubLead: 'Plan an app, check a suspicious message, or practice networking. Free, right in your browser.',
+    hubQuickLinks: 'Go straight to a section',
     hubBlueprintDesc: 'Write down your idea and get a plan an AI agent can start building.',
     hubBlueprintCta: 'Open Blueprint',
     hubCysecDesc: 'Check messages, links, and QR codes before you click or pay.',

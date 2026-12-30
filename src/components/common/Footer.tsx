@@ -1,6 +1,7 @@
 import React from 'react';
-import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { BrandMark } from './BrandMark';
 
 const reportingLinks = [
   { url: 'https://aduankonten.id', label: 'AduanKonten.id (Komdigi)' },
@@ -16,7 +17,7 @@ export const Footer: React.FC = () => {
         <div className="grid gap-7 sm:grid-cols-2 sm:gap-12">
           <div className="space-y-3">
             <div className="flex items-center gap-2 font-bold tracking-tight">
-              <ShieldCheck className="size-5 text-ink-muted" aria-hidden="true" />
+              <BrandMark className="size-[22px] text-ink-muted" />
               JunTech.AI
             </div>
             <p className="max-w-md text-sm leading-relaxed text-ink-muted">{t('footerDisclaimer')}</p>

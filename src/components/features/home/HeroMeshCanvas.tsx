@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useSettings } from '../../../context/SettingsContext';
+import { observeResize } from '../../common/observeResize';
 
+/** The resting nodes in `.hero-nodes` use the same spacing. */
 const SPACING = 40;
 const RADIUS = 240;
 const BULGE = 22;
@@ -153,14 +155,14 @@ const MeshCanvas: React.FC = () => {
       if (document.hidden) stop();
     };
 
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
+    resize();
+    const stopObserving = observeResize(canvas, resize);
     area.addEventListener('pointermove', handleMove);
     area.addEventListener('pointerleave', handleLeave);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       stop();
-      observer.disconnect();
+      stopObserving();
       area.removeEventListener('pointermove', handleMove);
       area.removeEventListener('pointerleave', handleLeave);
       document.removeEventListener('visibilitychange', handleVisibility);
@@ -168,6 +170,6 @@ const MeshCanvas: React.FC = () => {
   }, []);
 
   return (
-    <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+    <canvas ref={canvasRef} aria-hidden="true" className="backdrop pointer-events-none absolute inset-0 h-full w-full" />
   );
 };
