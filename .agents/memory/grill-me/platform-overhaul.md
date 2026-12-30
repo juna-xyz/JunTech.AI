@@ -105,4 +105,6 @@ Permintaan user sudah merinci desain dan alur rilisnya, jadi checkpoint desain d
 | Kontras latar | Pojok atas 0,3 karena tidak pernah dilewati teks. Pojok bawah 0,16 di bawah 1440px | Diukur per piksel di bawah setiap teks. Nilai 0,2 sudah turun ke 4,35:1 saat bertemu garis ukiran |
 | Hero saat diam | Simpul mesh tampil tanpa garis, di grid 40px yang sama | Perangkat sentuh tidak punya mesh, dan mesh kosong saat kursor pergi |
 | Eyebrow monospace | Satu pengecualian dari aturan `font-mono`, atas permintaan user | Pembaca layar menerima kalimat biasa, bukan perintahnya |
+| Garis latar (5.3.1) | Wireframe globe menggantikan guilloche. Tiap area memutar globe yang sama ke sisi lain | Permintaan user, dan senada dengan logo globe |
+| Persilangan garis (5.3.1) | Setiap lapisan menghapus garis di bawahnya sebelum digambar | Opasitas yang menumpuk menurunkan kontras teks di tema gelap sampai 3,06:1 |
 | Resize canvas | Menunggu 150 ms, dan ukuran awal tidak digambar dua kali | Menggeser jendela dulu menggambar ulang di setiap frame |
