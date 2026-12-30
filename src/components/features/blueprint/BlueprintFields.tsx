@@ -194,7 +194,7 @@ interface TabsProps<T extends string> {
 }
 
 const segmentClass =
-  'min-h-11 min-w-0 flex-1 rounded-badge px-3 text-sm font-semibold text-ink-muted transition-colors duration-150';
+  'min-h-11 min-w-0 rounded-badge px-3 text-sm font-semibold text-ink-muted transition-colors duration-150';
 const segmentGroupClass = 'flex gap-1 rounded-control border border-hairline bg-surface-muted p-1';
 
 export function Tabs<T extends string>({ label, idPrefix, options, value, onChange, className = '' }: TabsProps<T>) {
@@ -220,7 +220,7 @@ export function Tabs<T extends string>({ label, idPrefix, options, value, onChan
           aria-controls={`${idPrefix}-panel-${option.id}`}
           tabIndex={option.id === value ? 0 : -1}
           onClick={() => onChange(option.id)}
-          className={`${segmentClass} aria-selected:bg-brand-soft aria-selected:text-accent aria-selected:ring-1 aria-selected:ring-inset aria-selected:ring-brand-border`}
+          className={`${segmentClass} flex-1 aria-selected:bg-brand-soft aria-selected:text-accent aria-selected:ring-1 aria-selected:ring-inset aria-selected:ring-brand-border`}
         >
           {option.label}
         </button>
@@ -240,7 +240,7 @@ export function Choice<T extends string>({ label, options, value, onChange, clas
           type="button"
           aria-pressed={option.id === value}
           onClick={() => onChange(option.id)}
-          className={`${segmentClass} aria-pressed:bg-brand-soft aria-pressed:text-accent aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-brand-border`}
+          className={`${segmentClass} flex-auto aria-pressed:bg-brand-soft aria-pressed:text-accent aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-brand-border`}
         >
           {option.label}
         </button>

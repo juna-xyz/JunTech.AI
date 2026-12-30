@@ -6,6 +6,7 @@ import {
   compile,
   estimateTokens,
   getFileName,
+  TOKEN_WARNING_LIMIT,
   toMarkdown,
   type Block,
 } from '../src/services/blueprint/compiler.ts';
@@ -152,10 +153,47 @@ test('every preset with its default skills stays under 4000 tokens', () => {
 });
 
 test('skills have unique ids and 4 to 7 rules', () => {
-  assert.equal(new Set(BUILTIN_SKILLS.map((skill) => skill.id)).size, 9);
+  assert.equal(new Set(BUILTIN_SKILLS.map((skill) => skill.id)).size, BUILTIN_SKILLS.length);
   for (const skill of BUILTIN_SKILLS) assert.ok(skill.rules.length >= 4 && skill.rules.length <= 7, skill.id);
   for (const preset of BLUEPRINT_PRESETS) {
     assert.ok(preset.skillIds.every((id) => BUILTIN_SKILLS.some((skill) => skill.id === id)));
+  }
+});
+
+test('starters that handle user data come with the security rules', () => {
+  for (const id of ['web-app', 'api', 'store-dashboard']) {
+    assert.match(markdown(createBlueprint(id, 'id')), /### Security Hardening/, id);
+  }
+});
+
+test('all skills at once stay under the size that triggers the warning', () => {
+  const enabledSkillIds = BUILTIN_SKILLS.map((skill) => skill.id);
+  assert.ok(estimateTokens(markdown({ ...fullState, enabledSkillIds })) < TOKEN_WARNING_LIMIT);
+});
+
+test('active skills with a source get one install command per repository, for the chosen agent', () => {
+  const enabledSkillIds = ['ponytail', 'test-driven-development', 'systematic-debugging', 'code-deslop'];
+  const text = markdown({ ...fullState, agent: 'cursor', enabledSkillIds });
+  assert.match(text, /`npx skills add obra\/superpowers --skill \S+ \S+ --agent cursor`/);
+  assert.match(text, /`npx skills add DietrichGebert\/ponytail --skill ponytail --agent cursor`/);
+  assert.equal(text.match(/npx skills add/g)?.length, 2);
+  // The skills CLI installs without a prompt when an agent runs it, so the file has to rule that out.
+  assert.match(text, /Jangan jalankan sendiri/);
+  assert.match(markdown({ ...fullState, outputLang: 'en', enabledSkillIds }), /Do not run them yourself/);
+});
+
+test('no install command appears when nothing active can be installed', () => {
+  const enabledSkillIds = ['code-deslop', 'measured-experiments', 'llm-app-patterns', 'custom-1'];
+  const text = markdown({ ...fullState, enabledSkillIds });
+  assert.doesNotMatch(text, /npx skills/);
+  assert.match(text, /### Measured Experiments\n\n- /);
+  assert.doesNotMatch(text, /skill `(measured-experiments|llm-app-patterns)`/);
+});
+
+test('skill sources are plain owner/repo names, safe to place in a command', () => {
+  for (const { id, source } of BUILTIN_SKILLS) {
+    assert.match(id, /^[a-z0-9-]+$/);
+    if (source) assert.match(source, /^[\w-]+\/[\w-]+$/, id);
   }
 });
 
