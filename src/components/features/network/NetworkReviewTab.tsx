@@ -53,7 +53,7 @@ export const NetworkReviewTab: React.FC = () => {
           autoCorrect="off"
           autoComplete="off"
           spellCheck={false}
-          className={`${inputClass} block h-72 resize-y py-3 font-mono leading-relaxed placeholder:font-sans sm:text-[13px] lg:h-[26rem]`}
+          className={`${inputClass} block h-72 resize-y py-3 font-mono leading-relaxed placeholder:font-sans [@media(pointer:fine)]:text-[13px] lg:h-[26rem]`}
         />
         <div className="flex flex-wrap items-center gap-2">
           <span id={`${id}-examples`} className="text-sm text-ink-muted">

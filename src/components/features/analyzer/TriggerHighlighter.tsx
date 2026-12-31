@@ -44,7 +44,7 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
           onClick={() => setSelectedSpanIndex(isSelected ? null : idx)}
           aria-pressed={isSelected}
           title={`${span.label} (${isCrit ? t('criticalLabel') : t('warningLabel')})`}
-          className={`inline rounded px-1.5 py-0.5 mx-0.5 font-mono text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer focus-ring break-all ${
+          className={`inline rounded px-1.5 py-0.5 mx-0.5 text-left font-mono text-xs font-semibold transition-colors cursor-pointer focus-ring break-all ${
             isCrit
               ? 'bg-trigger-crit-bg text-trigger-crit-ink border border-trigger-crit-border border-b-2'
               : 'bg-trigger-warn-bg text-trigger-warn-ink border border-trigger-warn-border border-b-2'
@@ -94,7 +94,7 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
                 type="button"
                 onClick={() => setSelectedSpanIndex(null)}
                 aria-label={t('close')}
-                className="min-h-10 min-w-10 inline-flex shrink-0 items-center justify-center rounded text-ink-muted hover:text-ink focus-ring cursor-pointer"
+                className="size-11 inline-flex shrink-0 items-center justify-center rounded text-ink-muted hover:text-ink focus-ring cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -110,7 +110,7 @@ export const TriggerHighlighter: React.FC<TriggerHighlighterProps> = ({
             </p>
           </div>
         ) : (
-          <p className="text-[11px] text-ink-muted flex items-center gap-1.5">
+          <p className="text-xs text-ink-muted flex items-center gap-1.5">
             <Info className="w-3.5 h-3.5 text-ink-muted shrink-0" aria-hidden="true" />
             <span>{t('noTriggerSelectedHint')}</span>
           </p>

@@ -31,7 +31,7 @@ export const RiskRadarGauge: React.FC<RiskRadarGaugeProps> = ({ riskLevel, class
       role="img"
       aria-label={`${t('evidenceStatusTitle')}: ${activeLabel}`}
     >
-      <svg viewBox="0 0 240 138" className="w-44 sm:w-48 h-auto overflow-visible">
+      <svg viewBox="-6 -12 252 152" className="w-48 h-auto overflow-visible">
         {/* Track Background */}
         <path
           d="M 24 114 A 96 96 0 0 1 216 114"
@@ -83,30 +83,30 @@ export const RiskRadarGauge: React.FC<RiskRadarGaugeProps> = ({ riskLevel, class
         {/* Qualitative Labels */}
         <text
           x="26"
-          y="133"
+          y="137"
           textAnchor="middle"
           fill="var(--color-risk-low-ink)"
-          fontSize="10"
+          fontSize="16"
           fontWeight="700"
         >
           {t('riskGaugeLow')}
         </text>
         <text
           x="120"
-          y="12"
+          y="3"
           textAnchor="middle"
           fill="var(--color-risk-medium-ink)"
-          fontSize="10"
+          fontSize="16"
           fontWeight="700"
         >
           {t('riskGaugeMedium')}
         </text>
         <text
           x="214"
-          y="133"
+          y="137"
           textAnchor="middle"
           fill="var(--color-risk-high-ink)"
-          fontSize="10"
+          fontSize="16"
           fontWeight="700"
         >
           {t('riskGaugeHigh')}

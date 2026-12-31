@@ -57,7 +57,7 @@ export const ShareWarningBar: React.FC<ShareWarningBarProps> = ({ report }) => {
           </div>
           <div className="space-y-0.5 min-w-0">
             <h3 className="text-xs font-bold text-ink">{t('shareTitle')}</h3>
-            <p className="text-[11px] text-ink-muted leading-snug">{t('sharePrivacyNote')}</p>
+            <p className="text-xs text-ink-muted leading-snug">{t('sharePrivacyNote')}</p>
           </div>
         </div>
 

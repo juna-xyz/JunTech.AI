@@ -160,7 +160,7 @@ export const ScreenshotUploadPanel: React.FC<ScreenshotUploadPanelProps> = ({
           <button
             type="button"
             onClick={clearImage}
-            className="inline-flex min-h-10 items-center gap-1 text-ink-muted hover:text-risk-high-ink cursor-pointer focus-ring rounded px-2 font-semibold"
+            className="inline-flex min-h-11 items-center gap-1 text-ink-muted hover:text-risk-high-ink cursor-pointer focus-ring rounded px-2 font-semibold"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span>{language === 'en' ? 'Remove image' : 'Hapus gambar'}</span>
@@ -174,7 +174,7 @@ export const ScreenshotUploadPanel: React.FC<ScreenshotUploadPanelProps> = ({
           <span>{t('screenshotPrivacyWarning')}</span>
         </div>
         {prepared && (
-          <label className="flex min-h-10 items-start gap-2 text-sm text-ink font-medium cursor-pointer">
+          <label className="flex min-h-11 items-start gap-2 text-sm text-ink font-medium cursor-pointer">
             <input
               type="checkbox"
               checked={consentChecked}
@@ -195,7 +195,7 @@ export const ScreenshotUploadPanel: React.FC<ScreenshotUploadPanelProps> = ({
           <button
             type="button"
             onClick={onSwitchToText}
-            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-accent hover:underline cursor-pointer focus-ring rounded"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline cursor-pointer focus-ring rounded"
           >
             <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{t('screenshotFallbackTextBtn')}</span>

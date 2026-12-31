@@ -116,7 +116,7 @@ export const AnalyzerInputPanel: React.FC<AnalyzerInputPanelProps> = ({
                 type="button"
                 onClick={onClear}
                 disabled={isLoading}
-                className="min-h-10 text-ink-muted hover:text-risk-high-ink transition-colors inline-flex items-center gap-1 cursor-pointer focus-ring rounded px-2 py-1"
+                className="min-h-11 text-ink-muted hover:text-risk-high-ink transition-colors inline-flex items-center gap-1 cursor-pointer focus-ring rounded px-2 py-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t('clearBtn')}</span>
