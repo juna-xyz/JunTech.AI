@@ -78,11 +78,18 @@ Use semantic tokens across components rather than scattering raw color values. M
 - Reserve the monospace stack for highlighted trigger tokens, URLs, `.apk` filenames, code and terminals, and the one command line above the Home heading. Screen readers get a plain sentence instead of that command.
 - Body copy uses plain Indonesian (or English when toggled), avoiding unexplained security jargon.
 - Desktop uses a centered `max-w-7xl` container. The dashboard hero uses a 7:5 split, the Analyzer and QRIS workbenches use a 5:7 split, and the Quiz gives the scenario 2.2 times the width of the progress sidebar.
-- Mobile (`390px` and down): single-column responsive stacking, ≥40–44px touch targets, quick theme/language controls, and zero horizontal overflow.
+- Mobile (`390px` and down): single-column responsive stacking, touch targets of at least 44px, quick theme/language controls, and zero horizontal overflow. Highlighted words inside a message are the one exception, because they follow the line height of their sentence.
+- Text is never smaller than 12px, except inside illustrations: the miniature previews in Blueprint, and the addresses under the network map, which use 11px on phones so they do not touch. Text fields stay at 16px on touch screens so iOS does not zoom in.
+- Headings fall back to the system font, not to Hanken Grotesk. Hanken often arrives first, and headings would then change shape twice.
 
 ## 5. Screen Requirements
 
-### A. Home / Learning Dashboard (`/`)
+### A. Home (`/`)
+- A centered hero holds one command line, the main heading, and three pills to Blueprint, CySec, and Network.
+- The news ticker runs between the hero and the panels. A pause and resume button is always visible at its right end, and tapping a tip does the same on touch screens. A mouse or keyboard focus only holds it for a moment. It rests while it is out of view, and with reduced motion it becomes a still row that scrolls sideways.
+- Three panels let visitors try Blueprint, CySec, and Network before opening them.
+
+### B. CySec Overview (`/cysec`)
 - The hero opens with *"Pesan ini mencurigakan?"* or *"Is this message suspicious?"* and a message field with examples. The photo carries the *"Think Before You Click."* caption until valid input shows a live evidence preview. The main action sends the message to the Analyzer.
 - The QRIS Inspector has a dedicated entry point directly below the hero.
 - 3-step **Analyze → Explain → Educate** framework.
@@ -90,16 +97,16 @@ Use semantic tokens across components rather than scattering raw color values. M
 - A Quiz entry point follows the playbook.
 - Transparent educational disclaimer explaining results are risk estimates, never absolute guarantees.
 
-### B. Suspicious-Message Analyzer (`/analyzer`)
-- Labeled multiline input (`10`–`2000` chars), 4 realistic test scenarios (including a safe baseline), privacy safety notice, and `Ctrl+Enter` shortcut.
+### C. Suspicious-Message Analyzer (`/cysec/analyzer`)
+- Labeled multiline input (up to `10000` chars), 4 realistic test scenarios (including a safe baseline), privacy safety notice, and `Ctrl+Enter` shortcut.
 - Four explicit UI states: Empty, Loading (clean calm skeleton), Error, and Success.
 - Qualitative risk evaluation (`RiskRadarGauge` + icon-paired `Badge`), high-contrast interactive `TriggerHighlighter` (`[start, end]` span inspection), evidence indicators, psychological tactics, mitigation checklist, and clearly separated optional **Gemini AI** contextual panel with deterministic local fallback.
 
-### C. Interactive Cyber Quiz (`/quiz`)
+### D. Interactive Cyber Quiz (`/cysec/quiz`)
 - One realistic Indonesian/English scenario at a time across 5 channels (`WhatsApp`, `SMS`, `Email`, `Group Chat`, `Telegram`) without threat-level spoilers prior to selection.
 - Keyboard shortcuts (`1–3` and `Enter`), accessible `role="radiogroup"`, instant feedback drawer with Trap Anatomy Breakdown, solid `bg-brand` `0%–100%` progress bar, final Scorecard, and Retake flow.
 
-### D. QRIS Inspector (`/qris`)
+### E. QRIS Inspector (`/cysec/qris`)
 - Inspect a QR code on-device through image upload, camera scan, pasted text, or a fictional example.
 - Show the QRIS merchant details, checksum result, and optional merchant-name comparison. For links and other QR payloads, display inspection findings without opening the destination.
 

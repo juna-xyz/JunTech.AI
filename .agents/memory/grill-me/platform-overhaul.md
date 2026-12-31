@@ -60,7 +60,7 @@ Plan itu berisi spesifikasi, peta layar, dan arah desain yang ditulis user, jadi
 
 | Topik | Keputusan | Alasan |
 | :--- | :--- | :--- |
-| Tombol jeda ticker | Dihapus. Ticker tetap berhenti saat disentuh, disorot, atau difokus, dan diam total saat Kurangi Gerakan aktif | Permintaan user, dan WCAG 2.2.2 tetap terpenuhi |
+| Tombol jeda ticker | Dihapus, lalu dikembalikan di 5.4. Ticker tetap berhenti saat disentuh, disorot, atau difokus, dan diam total saat Kurangi Gerakan aktif | Permintaan user, dan WCAG 2.2.2 tetap terpenuhi |
 | Tombol pengaturan | Tiga fader yang menampilkan bahasa, tema, dan gerakan yang sedang aktif | Ikonnya menyampaikan keadaan, bukan hiasan |
 | Latar belakang | Garis guilloche di satu canvas, tiap area punya ukirannya sendiri | Terkait langsung dengan tema keaslian, tanpa gradasi atau blur |
 | Batas Gemini | Selain per menit, ada batas harian 200 per IP dan 1500 untuk semua, per rute dan per instance | Batas per menit saja masih mengizinkan sekitar 43.000 panggilan sehari dari satu IP |
@@ -109,3 +109,20 @@ Permintaan user sudah merinci desain dan alur rilisnya, jadi checkpoint desain d
 | Garis latar (5.3.2) | Guilloche kembali di kanan atas, globe tetap di kiri bawah. Perhitungan globe pindah ke `globe.ts` | Permintaan user. Satu berkas akan melewati batas 250 baris |
 | Persilangan garis (5.3.1) | Setiap lapisan menghapus garis di bawahnya sebelum digambar | Opasitas yang menumpuk menurunkan kontras teks di tema gelap sampai 3,06:1 |
 | Resize canvas | Menunggu 150 ms, dan ukuran awal tidak digambar dua kali | Menggeser jendela dulu menggambar ulang di setiap frame |
+
+## Revisi 5.4: ticker dan audit lintas perangkat (2026-12-31)
+
+Hasil audit lengkap ada di `.agents/memory/stitch-review/juntech-ai/review-multi-device-2026-12-31.md`.
+
+| Topik | Keputusan | Alasan |
+| :--- | :--- | :--- |
+| Tombol jeda ticker | Kembali, di ujung kanan pita dan pertama di urutan Tab | Permintaan user. Tanpa tombol, ticker bergantung pada fokus, dan fokus menempel setelah tap |
+| Alasan ticker diam | Empat alasan terpisah di `ticker.ts`: `paused`, `hovered`, `focused`, `offscreen`. Melanjutkan menghapus semua yang sementara | Satu tap selalu cukup untuk menjalankannya lagi |
+| Hover | Hanya mouse, di perangkat `(hover: hover) and (pointer: fine)` | Layar sentuh menyimpan hover setelah tap. WebKit bahkan melaporkan mouse setelah tap dan gulir |
+| Nama tombol | `aria-label` tetap, status lewat `aria-pressed`, dan kata "Dijeda" di bawah pita | Label yang ikut berubah bertentangan dengan status "ditekan" |
+| Fokus keyboard | Loop digeser lewat `currentTime`, bukan `animation: none` | Tautan yang difokus terlihat utuh, dan loop lanjut dari tempat yang sama |
+| Berita baru | Menunggu selama ticker ditahan, lalu masuk sebagai elemen baru lewat `key` | Judul yang sedang dibaca tidak berganti. Menggeser elemen lama dihitung sebagai lompatan halaman (CLS 0,26 di layar lebar) |
+| Font judul | Cadangannya font sistem, bukan Hanken Grotesk | Hanken sering tiba lebih dulu, jadi judul berubah bentuk dua kali |
+| Preload font | Dicoba, lalu dibatalkan | Tampilan pertama mundur 370 ms di koneksi 1,6 Mbps |
+| Skeleton halaman | Setinggi layar | Footer melompat saat halaman selesai dimuat (CLS 0,30) |
+| Header di HP mendatar | Tidak menempel bila layar lebih sempit dari 768px dan lebih pendek dari 480px | Dua baris header menutup 31% layar |
