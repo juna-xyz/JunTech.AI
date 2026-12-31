@@ -55,7 +55,7 @@ export const EASY_MONEY =
   /\b(?:dijamin|pasti|guaranteed)\b[^.!?\n]{0,30}\b(?:profit|untung|cair|payout|return)\b|\btanpa\s+risiko\b|\bzero\s+risk\b|\btitip\s+dana\b|\bdeposit\s+(?:modal|awal)\b|\bactivation\s+deposit\b|\b(?:rp\.?\s?|\$\s?)?\d[\d.,]*\s*(?:ribu|rb|k)?\s*(?:\/|per\s+)\s*(?:tugas|task|like|video|ulasan|review|misi|klik)\b|\bcukup\s+(?:like|follow|subscribe)\b|\bpinjaman\b[^.!?\n]{0,40}\b(?:tanpa\s+(?:jaminan|bi)|cair)\b|\bcair\s+(?:dalam\s+)?\d+\s+menit\b/gi;
 
 export const ACCOUNT_THREAT =
-  /\b(?:akan|segera|will\s+be)\s+(?:di(?:putus|cabut|sita|bekukan|nonaktifkan|blokir)|disconnected|cut\s+off)\b[^.!?\n]{0,20}|\b(?:saldo|akun|rekening|account|balance)\b[^.!?\n]{0,20}\b(?:tertahan|dibekukan|on\s+hold|held)\b|\b(?:paket|kiriman|barang|parcel|package)\b[^.!?\n]{0,40}\b(?:ditahan|disita|seized)\b|\bdipidana\b|\b(?:pemutakhiran|pembaruan)\s+data\b|\b(?:klik|tekan|ketuk|click|tap|press)\b[^.!?\n]{0,50}\b(?:batalkan|refund|cancel)\b/gi;
+  /\b(?:akan|segera|will\s+be)\s+(?:di(?:putus|cabut|sita|bekukan|nonaktifkan|blokir)|disconnected|cut\s+off)\b[^.!?\n]{0,25}(?!\w)|\b(?:saldo|akun|rekening|account|balance)\b[^.!?\n]{0,20}\b(?:tertahan|dibekukan|on\s+hold|held)\b|\b(?:paket|kiriman|barang|parcel|package)\b[^.!?\n]{0,40}\b(?:ditahan|disita|seized)\b|\bdipidana\b|\b(?:pemutakhiran|pembaruan)\s+data\b|\b(?:klik|tekan|ketuk|click|tap|press)\b[^.!?\n]{0,50}\b(?:batalkan|refund|cancel)\b/gi;
 
 const PRETEXT = '(?:foto|undangan|paket|resi|tagihan|tilang|surat|bukti|invitation|parcel|package|receipt|invoice|photo)';
 export const FILE_BAIT = new RegExp(

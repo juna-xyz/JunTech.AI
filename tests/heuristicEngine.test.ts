@@ -139,3 +139,13 @@ test('stays fast on long text that is built to slow it down', () => {
     assert.ok(performance.now() - start < 1500);
   }
 });
+
+test('highlights never stop in the middle of a word', () => {
+  for (const language of ['id', 'en'] as const) {
+    for (const { fullText } of getSampleMessages(language)) {
+      for (const { start, end } of analyzeMessageLocally(fullText, language).triggerSpans) {
+        assert.doesNotMatch(fullText.slice(end - 1, end + 1), /^\w\w$/, fullText.slice(start, end + 5));
+      }
+    }
+  }
+});
