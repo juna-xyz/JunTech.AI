@@ -32,7 +32,8 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onNavigate }) => {
 
   return (
     <>
-      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6">
+      {/* On a small phone held sideways, a sticky two-row header would cover a third of the page. */}
+      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 [@media(max-width:767px)_and_(max-height:480px)]:relative">
         <div className="site-header pointer-events-auto mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto] items-center rounded-card border border-hairline-strong bg-surface px-2 shadow-card md:h-14 md:grid-cols-[1fr_auto_1fr] md:rounded-full">
           <AppLink
             to="/"

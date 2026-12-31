@@ -45,7 +45,7 @@ export const QrisShareAlertBar: React.FC<QrisShareAlertBarProps> = ({
         </div>
         <div className="space-y-0.5 min-w-0">
           <h3 className="text-xs font-bold text-ink">{t('qrisShareTitle')}</h3>
-          <p className="text-[11px] text-ink-muted leading-snug">{t('qrisSharePrivacyNote')}</p>
+          <p className="text-xs text-ink-muted leading-snug">{t('qrisSharePrivacyNote')}</p>
         </div>
       </div>
 

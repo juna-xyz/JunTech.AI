@@ -36,7 +36,7 @@ export const ScanHistoryPanel: React.FC<ScanHistoryPanelProps> = ({
           >
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-1.5">
-                <Badge riskLevel={entry.riskLevel} className="text-[10px] py-0.5 px-2" />
+                <Badge riskLevel={entry.riskLevel} className="py-0.5 px-2" />
                 <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
                   {entry.mode === 'url' ? (
                     <Link2 className="w-3 h-3 text-ink-muted" aria-hidden="true" />
@@ -85,7 +85,7 @@ export const ScanHistoryPanel: React.FC<ScanHistoryPanelProps> = ({
           <button
             type="button"
             onClick={onClearAll}
-            className="min-h-10 text-xs font-semibold text-ink-muted hover:text-risk-high-ink transition-colors cursor-pointer focus-ring rounded px-2"
+            className="min-h-11 text-xs font-semibold text-ink-muted hover:text-risk-high-ink transition-colors cursor-pointer focus-ring rounded px-2"
           >
             {t('historyClearAll')}
           </button>
@@ -101,7 +101,7 @@ export const ScanHistoryPanel: React.FC<ScanHistoryPanelProps> = ({
       {entries.length > 0 && (
         historyEnabled ? list : (
           <details>
-            <summary className="min-h-10 rounded-badge py-2 text-sm font-semibold text-accent cursor-pointer focus-ring">
+            <summary className="min-h-11 rounded-badge py-3 text-sm font-semibold text-accent cursor-pointer focus-ring">
               {language === 'en' ? 'Show saved checks' : 'Tampilkan riwayat tersimpan'}
             </summary>
             {list}

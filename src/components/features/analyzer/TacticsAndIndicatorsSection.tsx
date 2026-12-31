@@ -105,7 +105,7 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
                   {ind.detectedSnippet && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                       <span className="text-xs text-ink-muted">{t('triggerWordLabel')}</span>
-                      <code className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline font-semibold text-ink break-all">
+                      <code className="text-xs font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline font-semibold text-ink break-all">
                         "{ind.detectedSnippet}"
                       </code>
                     </div>
@@ -166,7 +166,7 @@ export const TacticsAndIndicatorsSection: React.FC<TacticsAndIndicatorsSectionPr
                   {tactic.matchedSnippet && (
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-xs text-ink-muted">{t('tacticTriggerSnippet')}</span>
-                      <code className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline text-ink-secondary">
+                      <code className="text-xs font-mono px-1.5 py-0.5 rounded bg-surface border border-hairline text-ink-secondary">
                         "{tactic.matchedSnippet}"
                       </code>
                     </div>

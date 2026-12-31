@@ -20,18 +20,18 @@ export const LocalFallbackExplanationCard: React.FC<LocalFallbackExplanationCard
           <BrainCircuit className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
           <span className="text-xs font-bold text-ink">{t('localExplanationTitle')}</span>
         </div>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-badge bg-surface-muted text-ink-muted border border-hairline">
+        <span className="text-xs font-bold px-2 py-0.5 rounded-badge bg-surface-muted text-ink-muted border border-hairline">
           {t('localExplanationBadge')}
         </span>
       </div>
 
-      <div className="flex items-start gap-2 px-3 py-2 rounded-control bg-surface-muted border border-hairline text-[11px] text-ink-muted">
+      <div className="flex items-start gap-2 px-3 py-2 rounded-control bg-surface-muted border border-hairline text-xs text-ink-muted">
         <Info className="w-3.5 h-3.5 shrink-0 text-ink-muted mt-0.5" aria-hidden="true" />
         <span>{t('localExplanationSubtitle')}</span>
       </div>
 
       <div className="space-y-1">
-        <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
+        <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
           {t('localSummaryLabel')}
         </span>
         <p className="text-xs font-bold text-ink">{report.summaryHeading}</p>
@@ -40,7 +40,7 @@ export const LocalFallbackExplanationCard: React.FC<LocalFallbackExplanationCard
 
       {report.detectedTactics.length > 0 && (
         <div className="space-y-2 pt-2 border-t border-hairline">
-          <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
+          <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
             {t('localTacticsLabel')} ({report.detectedTactics.length})
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -60,7 +60,7 @@ export const LocalFallbackExplanationCard: React.FC<LocalFallbackExplanationCard
                     {language === 'en' ? tactic.titleEn : tactic.titleId}
                   </span>
                 </div>
-                <p className="text-[11px] text-ink-muted leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   {language === 'en' ? tactic.explanationEn : tactic.explanationId}
                 </p>
               </div>
@@ -70,7 +70,7 @@ export const LocalFallbackExplanationCard: React.FC<LocalFallbackExplanationCard
       )}
 
       <div className="space-y-1.5 pt-2 border-t border-hairline">
-        <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
+        <span className="text-xs font-bold text-ink-muted uppercase tracking-wider block">
           {t('localSafetyLabel')}
         </span>
         <ul className="space-y-1">

@@ -41,7 +41,7 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
   const warningCount = report.detectedIndicators.filter((i) => i.severity === 'WARNING').length;
 
   return (
-    <div className="space-y-5 animate-cg-fade-up" role="region" aria-label={t('evidenceStatusTitle')}>
+    <div className="space-y-5 animate-cg-fade-up">
       {/* 1. Executive Risk Summary Card + Qualitative Radar Gauge */}
       <Card className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline">
@@ -107,7 +107,7 @@ export const EvidenceReportView: React.FC<EvidenceReportViewProps> = ({
               {screenshotMeta.visualCues.map((cue) => (
                 <span
                   key={cue}
-                  className="text-[11px] px-2 py-0.5 rounded-badge bg-surface border border-hairline text-ink-secondary"
+                  className="text-xs px-2 py-0.5 rounded-badge bg-surface border border-hairline text-ink-secondary"
                 >
                   {cue}
                 </span>

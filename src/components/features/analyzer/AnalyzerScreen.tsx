@@ -103,7 +103,7 @@ export const AnalyzerScreen: React.FC<AnalyzerScreenProps> = ({
               </div>
               <div className="text-center space-y-1 pt-2">
                 <p className="text-xs font-bold text-accent">{t('loadingTitle')}</p>
-                <p className="text-[11px] text-ink-muted">{t('loadingDesc')}</p>
+                <p className="text-xs text-ink-muted">{t('loadingDesc')}</p>
               </div>
             </Card>
           )}

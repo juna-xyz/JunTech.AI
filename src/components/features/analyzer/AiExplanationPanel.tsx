@@ -120,7 +120,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
           <Sparkles className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
           <h3 className="text-xs font-bold text-ink uppercase tracking-wider">{t('aiTitle')}</h3>
         </div>
-        <span className="text-[11px] text-ink-muted font-medium bg-surface-muted px-2.5 py-0.5 rounded-badge border border-hairline">
+        <span className="text-xs text-ink-muted font-medium bg-surface-muted px-2.5 py-0.5 rounded-badge border border-hairline">
           {t('aiOptional')}
         </span>
       </div>
@@ -134,7 +134,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
             <div className="space-y-1">
               <p className="text-xs sm:text-sm font-bold text-ink">{t('aiConsentPrompt')}</p>
               <p className="text-xs text-ink-secondary leading-relaxed">{t('aiConsentDesc')}</p>
-              <p className="text-[11px] text-ink-muted leading-relaxed">{t('aiConsentWarning')}</p>
+              <p className="text-xs text-ink-muted leading-relaxed">{t('aiConsentWarning')}</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -146,7 +146,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
               href="https://policies.google.com/privacy"
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-hairline bg-surface text-xs text-ink-muted hover:text-accent transition-colors focus-ring"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-hairline bg-surface text-xs text-ink-muted hover:text-accent transition-colors focus-ring"
             >
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('privacyPolicy')}</span>
@@ -160,7 +160,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
           <Loader2 className="w-5 h-5 text-brand animate-spin shrink-0" aria-hidden="true" />
           <div className="space-y-0.5 min-w-0 flex-1">
             <p className="text-xs font-bold text-ink">{t('aiLoading')}</p>
-            <p className="text-[11px] text-ink-muted">{t('aiLoadingSub')}</p>
+            <p className="text-xs text-ink-muted">{t('aiLoadingSub')}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={handleReset}>
             {t('cancelBtn')}
@@ -180,7 +180,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="text-xs font-semibold text-accent hover:underline cursor-pointer focus-ring rounded"
+            className="min-h-11 text-xs font-semibold text-accent hover:underline cursor-pointer focus-ring rounded"
           >
             {t('aiBack')}
           </button>
