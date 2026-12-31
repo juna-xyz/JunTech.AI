@@ -397,34 +397,27 @@
 }
 
 .ticker-viewport {
+  overflow: hidden;
+  /* Unlike hidden, clip cannot be scrolled, so keyboard focus never leaves the loop offset. */
+  overflow: clip;
   scroll-padding-inline: 1rem;
-}
-
-/* Tapping, focusing, or hovering the row pauses it, so nobody has to chase a moving link. */
-.ticker-viewport:focus-within .ticker-track {
-  animation-play-state: paused;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ticker-viewport:hover .ticker-track { animation-play-state: paused; }
-}
-
-/* Scrolling cannot reach a link that already left on the left side, so keyboard focus rewinds the loop. */
-.ticker-viewport:has(a:focus-visible) .ticker-track {
-  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ticker-band { transform: none; }
   .ticker-track { animation: none; }
   .ticker-viewport { overflow-x: auto; }
-  .ticker-clone { display: none; }
+  .ticker-clone,
+  .ticker-toggle,
+  .ticker-status { display: none; }
 }
 
 .reduced-motion .ticker-band { transform: none; }
 .reduced-motion .ticker-track { animation: none; }
 .reduced-motion .ticker-viewport { overflow-x: auto; }
-.reduced-motion .ticker-clone { display: none; }
+.reduced-motion .ticker-clone,
+.reduced-motion .ticker-toggle,
+.reduced-motion .ticker-status { display: none; }
 
 @media (prefers-contrast: more) {
   .backdrop { display: none; }
