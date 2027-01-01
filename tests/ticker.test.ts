@@ -24,6 +24,13 @@ test('resuming works even while a hover or focus hold is stuck', () => {
   assert.equal(isMoving(togglePaused(stuck)), true);
 });
 
+test('resuming keeps the hold of a headline that still has keyboard focus', () => {
+  const resumed = togglePaused({ ...NO_HOLDS, paused: true, focused: true }, true);
+  assert.equal(resumed.paused, false);
+  assert.equal(isMoving(resumed), false);
+  assert.equal(canSwapNews({ ...resumed, offscreen: true }), false);
+});
+
 test('the ticker rests while it is scrolled out of view and keeps a chosen pause', () => {
   assert.equal(isMoving({ ...NO_HOLDS, offscreen: true }), false);
   assert.equal(togglePaused({ ...NO_HOLDS, offscreen: true }).offscreen, true);

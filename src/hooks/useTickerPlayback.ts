@@ -13,7 +13,17 @@ export function useTickerPlayback() {
   const [holds, setHolds] = useState(NO_HOLDS);
 
   const hold = (change: Partial<TickerHolds>) => setHolds((current) => ({ ...current, ...change }));
-  const toggle = () => setHolds(togglePaused);
+
+  const hasKeyboardFocus = () => {
+    const active = document.activeElement;
+    return !!active && !!viewportRef.current?.contains(active) && active.matches(':focus-visible');
+  };
+
+  const toggle = () => {
+    // Safari leaves the focus on a headline when the button is clicked.
+    const focusStays = hasKeyboardFocus();
+    setHolds((current) => togglePaused(current, focusStays));
+  };
 
   useEffect(() => {
     if (!viewportRef.current) return;
